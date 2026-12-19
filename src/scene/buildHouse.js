@@ -322,30 +322,72 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn2 = layers['2F'].furniture;
   const ceil2 = layers['2F'].ceilings;
 
-  // 1.07 White turned-spindle stair balustrade
+  // 1.07 North Stairwell ceiling slab (covers open stairwell z=0.18..1.22) + flush round ceiling light
+  addBox(ceil2, 2.05, 0.08, 1.04, 3.175, y2 + h2 + 0.04, 0.7, 'white_plaster', false);
+  const ceilLamp = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.05, 20),
+    getMaterial('led_warm')
+  );
+  ceilLamp.position.set(3.25, y2 + h2 - 0.025, 1.05);
+  ceil2.add(ceilLamp);
+
+  // 1.07 Open Stairwell descending Westward down to 1F (x=2.15..4.20, z=0.18..1.22)
+  const down2Steps = 7;
+  const rise2Down = (y2 - y1) / 13;
+  for (let i = 0; i < down2Steps; i++) {
+    const sx = 3.96 - i * 0.22;
+    const stepTop = y2 - (i + 1) * rise2Down;
+    addBox(fix2, 0.24, rise2Down, 0.96, sx, stepTop + rise2Down / 2 - 0.002, 0.69, 'ribbed_beige_carpet');
+  }
+  // Curved/sloped white handrail along North stairwell wall (z=0.22) descending down to 1F
+  const northRail = addBox(fix2, 1.38, 0.045, 0.05, 3.45, y2 + 0.18, 0.23, 'white_trim', false);
+  northRail.rotation.z = 0.54;
+  // Enclosed stairwell side walls & dark base beneath y2 (flush to y2+0.005 on North wall to seal exterior brick spandrel)
+  const wellDepth = down2Steps * rise2Down + 0.06;
+  addBox(fix2, 2.02, wellDepth + 0.025, 0.04, 3.17, y2 - wellDepth / 2 + 0.005, 0.2, 'white_plaster', false);
+  addBox(fix2, 0.08, wellDepth, 1.02, 4.18, y2 - wellDepth / 2 - 0.02, 0.7, 'white_plaster', false);
+  addBox(fix2, 0.08, wellDepth, 1.02, 2.18, y2 - wellDepth / 2 - 0.02, 0.7, 'white_plaster', false);
+  addBox(fix2, 2.02, wellDepth, 0.08, 3.17, y2 - wellDepth / 2 - 0.02, 1.22, 'white_plaster', false);
+  addBox(fix2, 2.02, 0.06, 1.02, 3.17, y2 - wellDepth - 0.04, 0.7, 'entry_mat_tile', false);
+
+  // 1.07 Protruding built-in white hallway cupboard on West wall (z=1.24..2.22, x=2.15..2.52, right next to balustrade)
+  addBox(fix2, 0.36, h2 - 0.004, 0.96, 2.34, y2 + (h2 - 0.004) / 2, 1.73, 'white_plaster');
+  addBox(fix2, 0.02, 1.94, 0.84, 2.525, y2 + 0.98, 1.73, 'white_trim', false);
+
+  // 1.07 White turned-spindle stair balustrade (running from built-in cupboard NE corner x=2.52 to newel post x=3.18 at z=1.22)
   if (hall2Fixtures.has('white_balustrade')) {
-    addBox(fix2, 0.11, 0.98, 0.11, 3.05, y2 + 0.49, 1.38, 'white_trim');
-    addBox(fix2, 0.88, 0.06, 0.08, 2.62, y2 + 0.92, 1.38, 'white_trim');
-    for (let sx = 2.3; sx <= 2.95; sx += 0.16) {
-      addBox(fix2, 0.03, 0.88, 0.03, sx, y2 + 0.46, 1.38, 'white_trim');
+    addBox(fix2, 0.1, 1.04, 0.1, 3.18, y2 + 0.52, 1.22, 'white_trim');
+    addBox(fix2, 0.68, 0.055, 0.07, 2.85, y2 + 0.92, 1.22, 'white_trim');
+    addBox(fix2, 0.68, 0.04, 0.06, 2.85, y2 + 0.04, 1.22, 'white_trim');
+    for (let sx = 2.62; sx <= 3.08; sx += 0.15) {
+      addBox(fix2, 0.028, 0.86, 0.028, sx, y2 + 0.48, 1.22, 'white_trim');
     }
   }
   if (hall2Fixtures.has('cat_bed')) {
-    addBox(furn2, 0.48, 0.16, 0.42, 3.25, y2 + 0.08, 1.22, 'cat_bed');
+    // Oval/round grey cat bed nestled directly in front of the white balustrade (IMG_107_hallway_north_stairs.jpg)
+    const bedOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 0.28, 0.14, 20),
+      getMaterial('cat_bed')
+    );
+    bedOuter.position.set(2.88, y2 + 0.072, 1.44);
+    bedOuter.castShadow = true;
+    furn2.add(bedOuter);
   }
   if (hall2Fixtures.has('upright_fridge') || hall2Fixtures.has('upright_fridge_alcove')) {
+    // Upright white Liebherr fridge tucked in niche South of built-in cupboard, right in front of 1.10 bedroom door
     addBox(furn2, 0.58, 1.72, 0.6, 2.48, y2 + 0.862, 2.74, 'ceramic_white');
+    addBox(furn2, 0.04, 0.24, 0.05, 2.79, y2 + 1.18, 2.94, 'white_trim', false);
   }
 
-  // 2 Steps up from 1.07 Hallway to 1.08 Sunroom (material driven by preset)
+  // 2 Steps up from 1.07 Hallway to 1.08 Sunroom (aligned with open_107_108 at z=1.36..2.86)
   if (steps2Mat === 'clean_oak_white_risers') {
-    addBox(fix2, 0.34, 0.13, 1.48, 3.92, y2 + 0.067, 1.85, 'white_trim');
-    addBox(fix2, 0.36, 0.03, 1.5, 3.92, y2 + 0.147, 1.85, 'oak_wood');
-    addBox(fix2, 0.24, 0.29, 1.48, 4.06, y2 + 0.147, 1.85, 'white_trim');
-    addBox(fix2, 0.26, 0.03, 1.5, 4.06, y2 + 0.307, 1.85, 'oak_wood');
+    addBox(fix2, 0.34, 0.13, 1.48, 3.88, y2 + 0.067, 2.11, 'white_trim');
+    addBox(fix2, 0.36, 0.03, 1.5, 3.88, y2 + 0.147, 2.11, 'oak_wood');
+    addBox(fix2, 0.24, 0.29, 1.48, 4.04, y2 + 0.147, 2.11, 'white_trim');
+    addBox(fix2, 0.26, 0.03, 1.5, 4.04, y2 + 0.307, 2.11, 'oak_wood');
   } else {
-    addBox(fix2, 0.34, 0.16, 1.48, 3.92, y2 + 0.082, 1.85, 'beech_wood');
-    addBox(fix2, 0.24, 0.32, 1.48, 4.06, y2 + 0.162, 1.85, 'beech_wood');
+    addBox(fix2, 0.34, 0.16, 1.48, 3.88, y2 + 0.082, 2.11, 'beech_wood');
+    addBox(fix2, 0.24, 0.32, 1.48, 4.04, y2 + 0.162, 2.11, 'beech_wood');
   }
 
   // 1.08 Rooftop Sunroom: Pergola timber beams + polycarbonate/glass roof + Lay-Z-Spa + L-sofa (extends to z=4.31)

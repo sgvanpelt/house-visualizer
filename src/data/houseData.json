@@ -157,19 +157,19 @@
           "id": "1.07",
           "name": "1.07 2F Hallway",
           "polygon": [
-            [2.15, 0.18],
-            [4.2, 0.18],
+            [2.15, 1.22],
+            [4.2, 1.22],
             [4.2, 4.31],
             [3.08, 4.31],
             [3.08, 3.45],
             [2.15, 3.45]
           ],
-          "labelPos": [3.2, 2.2],
+          "labelPos": [3.32, 2.38],
           "floorMaterial": "ribbed_beige_carpet",
           "ceilingMaterial": "white_plaster",
           "smokeDetector": {
-            "x": 3.25,
-            "z": 2.65
+            "x": 3.32,
+            "z": 2.72
           }
         },
         {
@@ -823,7 +823,7 @@
         {
           "id": "open_107_108",
           "type": "passage",
-          "offset": 0.92,
+          "offset": 1.18,
           "width": 1.5,
           "height": 1.98,
           "style": "black_string_curtain",
@@ -1200,8 +1200,15 @@
       "id": "107_hall",
       "floor": "2F",
       "label": "1.07 2F Hallway (Looking South)",
-      "pos": [3.35, 7.22, 1.35],
-      "lookAt": [3.25, 7.05, 4.25]
+      "pos": [3.42, 7.22, 1.52],
+      "lookAt": [3.3, 7.05, 4.25]
+    },
+    {
+      "id": "107_hall_north",
+      "floor": "2F",
+      "label": "1.07 2F Hallway (Looking North to Stairs)",
+      "pos": [3.38, 7.22, 3.12],
+      "lookAt": [3.22, 7.02, 0.45]
     },
     {
       "id": "108_sunroom",

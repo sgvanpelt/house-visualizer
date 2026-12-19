@@ -82,8 +82,22 @@ export function renderPlanSVG(svgEl, state) {
   } else if (fid === '2F') {
     // Solid structural infill for 1.10 Bedroom/Office alcove block
     out += `<rect x="${tx(1.3)}" y="${ty(3.35)}" width="${0.85 * scale}" height="${0.77 * scale}" fill="#e2e8f0" stroke="none"/>`;
-    out += `<rect x="${tx(2.22)}" y="${ty(0.28)}" width="${0.85 * scale}" height="${1.08 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 3"/>`;
-    out += `<text x="${tx(2.64)}" y="${ty(0.84)}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAIRS ↓</text>`;
+    // 1.07 Open North Stairwell going down Westward to 1F + balustrade rail
+    out += `<rect x="${tx(2.15)}" y="${ty(0.18)}" width="${2.05 * scale}" height="${1.04 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>`;
+    for (let i = 0; i < 8; i++) {
+      const sx = tx(4.02 - i * 0.22);
+      out += `<line x1="${sx}" y1="${ty(0.22)}" x2="${sx}" y2="${ty(1.18)}" stroke="#64748b" stroke-width="1.2"/>`;
+    }
+    out += `<line x1="${tx(4.05)}" y1="${ty(0.7)}" x2="${tx(2.55)}" y2="${ty(0.7)}" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<polygon points="${tx(2.45)},${ty(0.7)} ${tx(2.6)},${ty(0.64)} ${tx(2.6)},${ty(0.76)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(3.25)}" y="${ty(1.06)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">DOWN 1F ←</text>`;
+    // Balustrade guard line on West side of stairwell (x=2.52..3.18 at z=1.22)
+    out += `<line x1="${tx(2.52)}" y1="${ty(1.22)}" x2="${tx(3.18)}" y2="${ty(1.22)}" stroke="#0f172a" stroke-width="3"/>`;
+    // 1.07 Built-in white hallway cupboard on West wall (z=1.24..2.22)
+    out += `<rect x="${tx(2.16)}" y="${ty(1.24)}" width="${0.36 * scale}" height="${0.96 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>`;
+    // 2 steps up to 1.08 Sunroom along East wall (z=1.36..2.86)
+    out += `<rect x="${tx(3.72)}" y="${ty(1.36)}" width="${0.46 * scale}" height="${1.5 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1"/>`;
+    out += `<line x1="${tx(3.95)}" y1="${ty(1.36)}" x2="${tx(3.95)}" y2="${ty(2.86)}" stroke="#92400e" stroke-width="1"/>`;
     // Loft hatch symbol (dakl.) centered in 1.09 (3.00m x 1.90m)
     out += `<rect x="${tx(4.22)}" y="${ty(4.8)}" width="${0.72 * scale}" height="${0.72 * scale}" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4"/>`;
     out += `<text x="${tx(4.58)}" y="${ty(5.2)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">dakl.</text>`;
