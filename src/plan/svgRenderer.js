@@ -139,15 +139,20 @@ export function renderPlanSVG(svgEl, state) {
         out += `<rect x="${tx(4.9)}" y="${ty(2.99)}" width="${1.12 * scale}" height="${0.14 * scale}" fill="#64748b"/>`;
         out += `<text x="${tx(5.45)}" y="${ty(3.62)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
       }
-      // 1.05 Sofa, Bookcase & Wine fridge (Current only), Display cabinet + Bar Lounge counter + 1.06 Kitchen
+      // 1.05 Sofa, Bookcase/Wine/Display (Current only) + Bar Lounge counter + 1.06 Kitchen
       out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
       if (preset === 'current') {
         out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+      } else {
+        // Desired open kitchen: peninsula bar + South counter + East tall cabinets
+        out += `<rect x="${tx(3.79)}" y="${ty(5.08)}" width="${0.58 * scale}" height="${1.12 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>`;
+        out += `<rect x="${tx(4.37)}" y="${ty(5.61)}" width="${1.04 * scale}" height="${0.58 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(5.4)}" y="${ty(4.14)}" width="${0.6 * scale}" height="${2.04 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.2"/>`;
       }
-      out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
-      out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
     } else if (fid === '2F') {
       out += `<circle cx="${tx(5.12)}" cy="${ty(1.15)}" r="${0.76 * scale}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>`;
       out += `<text x="${tx(5.12)}" y="${ty(1.19)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Spa</text>`;
@@ -192,18 +197,20 @@ export function renderPlanSVG(svgEl, state) {
     if (!w.removed) {
       for (const op of (w.openings || []).filter(o => !o.presetOnly || o.presetOnly === preset)) {
         const opType = preset === 'desired' && op.desiredType ? op.desiredType : op.type;
-        const ox1 = w.x1 + ux * op.offset;
-        const oz1 = w.z1 + uz * op.offset;
-        const ox2 = w.x1 + ux * (op.offset + op.width);
-        const oz2 = w.z1 + uz * (op.offset + op.width);
+        const opOff = preset === 'desired' && op.desiredOffset !== undefined ? op.desiredOffset : op.offset;
+        const opW = preset === 'desired' && op.desiredWidth !== undefined ? op.desiredWidth : op.width;
+        const ox1 = w.x1 + ux * opOff;
+        const oz1 = w.z1 + uz * opOff;
+        const ox2 = w.x1 + ux * (opOff + opW);
+        const oz2 = w.z1 + uz * (opOff + opW);
         out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#ffffff" stroke-width="${sw + 2}" pointer-events="none"/>`;
 
         if (opType === 'window') {
           out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#0284c7" stroke-width="3.5" pointer-events="none"/>`;
         } else if (opType === 'door') {
-          const rPx = op.width * scale;
-          const lx = tx(ox1 + nx * op.width);
-          const ly = ty(oz1 + nz * op.width);
+          const rPx = opW * scale;
+          const lx = tx(ox1 + nx * opW);
+          const ly = ty(oz1 + nz * opW);
           out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${lx}" y2="${ly}" stroke="#0f172a" stroke-width="2" pointer-events="none"/>`;
           out += `<path d="M ${lx} ${ly} A ${rPx} ${rPx} 0 0 1 ${tx(ox2)} ${ty(oz2)}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>`;
         }

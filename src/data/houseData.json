@@ -426,6 +426,7 @@
       "exterior": true,
       "sideA": "dutch_red_brick",
       "sideB": "white_kitchen_tile",
+      "sideBRoom": "1.06",
       "openings": []
     },
     {
@@ -453,6 +454,7 @@
       "thickness": 0.2,
       "exterior": true,
       "sideA": "white_kitchen_tile",
+      "sideARoom": "1.06",
       "sideB": "dutch_red_brick",
       "openings": []
     },
@@ -747,6 +749,7 @@
       "sideA": "cream_marble_tile_with_border",
       "sideARoom": "1.04",
       "sideB": "white_kitchen_tile",
+      "sideBRoom": "1.06",
       "openings": []
     },
     {
@@ -759,6 +762,7 @@
       "z2": 6.22,
       "thickness": 0.12,
       "sideA": "white_kitchen_tile",
+      "sideARoom": "1.06",
       "sideB": "white_plaster",
       "openings": [
         {
@@ -769,7 +773,10 @@
           "height": 2.1,
           "style": "french_8pane_glass",
           "desiredType": "passage",
-          "desiredStyle": "frameless_passage"
+          "desiredStyle": "frameless_passage",
+          "desiredOffset": 0.56,
+          "desiredWidth": 1.41,
+          "desiredHeight": 2.4
         }
       ]
     },
@@ -1136,6 +1143,9 @@
         "1.02": {
           "floorMaterial": "dark_wood_laminate",
           "stairsMaterial": "dark_wood_laminate"
+        },
+        "1.06": {
+          "wallMaterial": "white_plaster"
         },
         "1.04": {
           "floorMaterial": "dark_charcoal_tile",

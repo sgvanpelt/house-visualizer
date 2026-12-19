@@ -42,6 +42,16 @@ function resolveOpeningType(opening, preset) {
   return opening.type;
 }
 
+function resolveOpeningDims(opening, preset) {
+  const isDes = preset === 'desired';
+  return {
+    offset: isDes && opening.desiredOffset !== undefined ? opening.desiredOffset : opening.offset,
+    width: isDes && opening.desiredWidth !== undefined ? opening.desiredWidth : opening.width,
+    height: isDes && opening.desiredHeight !== undefined ? opening.desiredHeight : opening.height,
+    sill: isDes && opening.desiredSill !== undefined ? opening.desiredSill : opening.sill
+  };
+}
+
 /**
  * Build a dual half-thickness ExtrudeGeometry wall with zero z-fighting,
  * crisp frames/casings, blinds/doors/string curtains, and passable collision segments.
@@ -79,10 +89,13 @@ export function buildWallMesh(wall, floorData, context) {
   const windowOpenings = [];
 
   for (const op of openings) {
-    const xStart = Math.max(0.03, Math.min(len - 0.1, op.offset));
-    const xEnd = Math.min(len - 0.03, xStart + op.width);
-    const yBottom = op.type === 'window' ? Math.max(0.05, op.sill ?? 0.85) : 0.0;
-    const yTop = Math.min(h - 0.05, yBottom + op.height);
+    const opType = resolveOpeningType(op, preset);
+    const dims = resolveOpeningDims(op, preset);
+    const xStart = Math.max(0.03, Math.min(len - 0.1, dims.offset));
+    const rawEnd = xStart + dims.width;
+    const xEnd = rawEnd >= len - 0.04 ? len : Math.min(len - 0.03, rawEnd);
+    const yBottom = opType === 'window' ? Math.max(0.05, dims.sill ?? 0.85) : 0.0;
+    const yTop = Math.min(h - 0.05, yBottom + dims.height);
     if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
 
     if (yBottom <= 0.02) {
@@ -98,16 +111,26 @@ export function buildWallMesh(wall, floorData, context) {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
   let cursorX = 0;
+  let endedOpen = false;
   for (const fo of floorOpenings) {
     if (fo.xStart > cursorX + 0.01) {
       shape.lineTo(fo.xStart, 0);
     }
     shape.lineTo(fo.xStart, fo.yTop);
-    shape.lineTo(fo.xEnd, fo.yTop);
-    shape.lineTo(fo.xEnd, 0);
-    cursorX = fo.xEnd;
+    if (fo.xEnd >= len - 0.04) {
+      shape.lineTo(len, fo.yTop);
+      endedOpen = true;
+      cursorX = len;
+      break;
+    } else {
+      shape.lineTo(fo.xEnd, fo.yTop);
+      shape.lineTo(fo.xEnd, 0);
+      cursorX = fo.xEnd;
+    }
   }
-  shape.lineTo(len, 0);
+  if (!endedOpen) {
+    shape.lineTo(len, 0);
+  }
   shape.lineTo(len, h);
   shape.lineTo(0, h);
   shape.closePath();
@@ -162,10 +185,11 @@ export function buildWallMesh(wall, floorData, context) {
 
     for (const op of openings) {
       const opType = resolveOpeningType(op, preset);
-      const ow = op.width;
-      const oy = opType === 'window' ? (op.sill ?? 0.85) : 0;
-      const oh = Math.min(op.height, h - oy - 0.04);
-      const cx = op.offset + ow / 2;
+      const dims = resolveOpeningDims(op, preset);
+      const ow = dims.width;
+      const oy = opType === 'window' ? (dims.sill ?? 0.85) : 0;
+      const oh = Math.min(dims.height, h - oy - 0.04);
+      const cx = dims.offset + ow / 2;
       const frameT = thickness + 0.032;
       const style = resolveOpeningStyle(op, house, preset);
 
@@ -180,9 +204,9 @@ export function buildWallMesh(wall, floorData, context) {
       const topBar = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.08, 0.05, frameT), trimMat);
       topBar.position.set(cx, oy + oh, 0);
       const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
-      leftBar.position.set(op.offset, oy + jambLift + jambH / 2, 0);
+      leftBar.position.set(dims.offset, oy + jambLift + jambH / 2, 0);
       const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
-      rightBar.position.set(op.offset + ow, oy + jambLift + jambH / 2, 0);
+      rightBar.position.set(dims.offset + ow, oy + jambLift + jambH / 2, 0);
       group.add(topBar, leftBar, rightBar);
 
       if (opType === 'window') {
@@ -341,10 +365,8 @@ export function buildWallMesh(wall, floorData, context) {
 
     // Build 2D collision segments (split wall around doors & passages so Walk mode flows through)
     const passable = openings
-      .filter(o => {
-        const t = resolveOpeningType(o, preset);
-        return t === 'door' || t === 'passage';
-      })
+      .map(o => ({ type: resolveOpeningType(o, preset), ...resolveOpeningDims(o, preset) }))
+      .filter(o => o.type === 'door' || o.type === 'passage')
       .sort((a, b) => a.offset - b.offset);
 
     let cursor = 0;

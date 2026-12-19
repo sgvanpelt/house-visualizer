@@ -263,18 +263,46 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(furn1, 0.92, 0.42, 2.25, 0.95, y1 + 0.212, 5.05, 'sofa_charcoal');
   addBox(furn1, 0.22, 0.74, 2.25, 0.56, y1 + 0.372, 5.05, 'sofa_charcoal');
   addBox(furn1, 1.45, 0.42, 0.88, 1.85, y1 + 0.212, 5.74, 'sofa_charcoal');
-  // Wine fridge (Current only; open passage in Desired) + wine rack & tall glass display cabinet flanking kitchen opening
+  // Wine fridge, wine rack & glass display cabinet (Current only; clean open kitchen entrance in Desired)
   if (preset === 'current') {
     addBox(furn1, 0.56, 1.62, 0.34, 2.86, y1 + 0.812, 4.08, 'dark_metal');
+    addBox(furn1, 0.3, 0.84, 0.42, 3.58, y1 + 0.422, 4.54, 'dark_metal');
+    addBox(furn1, 0.4, 1.78, 0.48, 3.52, y1 + 0.892, 5.95, 'oak_wood');
   }
-  addBox(furn1, 0.3, 0.84, 0.42, 3.58, y1 + 0.422, 4.54, 'dark_metal');
-  addBox(furn1, 0.4, 1.78, 0.48, 3.52, y1 + 0.892, 5.95, 'oak_wood');
   // Bar Lounge counter
   addBox(furn1, 1.25, 1.02, 0.48, 1.15, y1 + 0.34 + 0.51, -1.15, 'dark_wood_laminate');
 
-  // 1.06 Kitchen (extends all the way to the East exterior back wall; no exterior window; CV in 1.04)
-  addBox(furn1, 0.6, 0.9, 1.9, 5.7, y1 + 0.452, 5.18, 'white_trim');
-  addBox(furn1, 0.36, 0.72, 1.9, 5.82, y1 + 1.88, 5.18, 'white_trim');
+  // 1.06 Kitchen (Current: East white counters; Desired: Open navy + oak kitchen with peninsula breakfast bar)
+  if (preset === 'current') {
+    addBox(furn1, 0.6, 0.9, 1.9, 5.7, y1 + 0.452, 5.18, 'white_trim');
+    addBox(furn1, 0.36, 0.72, 1.9, 5.82, y1 + 1.88, 5.18, 'white_trim');
+  } else {
+    // Peninsula breakfast bar protruding North from South wall at open kitchen cutout (x=4.05, z=5.06..6.18)
+    addBox(furn1, 0.58, 0.88, 1.12, 4.08, y1 + 0.442, 5.64, 'oak_wood');
+    addBox(furn1, 0.64, 0.04, 1.16, 4.06, y1 + 0.9, 5.64, 'ceramic_white');
+    // 2 bar stools on West (Living) side of peninsula
+    [5.36, 5.9].forEach(sz => {
+      addBox(furn1, 0.34, 0.04, 0.34, 3.62, y1 + 0.66, sz, 'oak_wood');
+      addBox(furn1, 0.06, 0.64, 0.06, 3.62, y1 + 0.322, sz, 'dark_metal');
+      addBox(furn1, 0.28, 0.02, 0.28, 3.62, y1 + 0.012, sz, 'dark_metal', false);
+    });
+    // South wall counter run (sink + cooktop) + floating navy/oak upper cabinets & black angled range hood
+    addBox(furn1, 1.18, 0.88, 0.58, 4.94, y1 + 0.442, 5.9, 'navy_accent_wall');
+    addBox(furn1, 1.22, 0.04, 0.62, 4.94, y1 + 0.9, 5.9, 'ceramic_white');
+    addBox(furn1, 0.54, 0.015, 0.42, 5.02, y1 + 0.925, 5.9, 'dark_metal', false);
+    // Upper navy/oak cabinets along South wall
+    addBox(furn1, 0.86, 0.72, 0.38, 4.46, y1 + 1.84, 6.0, 'oak_wood');
+    addBox(furn1, 0.82, 0.68, 0.04, 4.46, y1 + 1.84, 5.8, 'navy_accent_wall', false);
+    addBox(furn1, 0.5, 0.72, 0.34, 5.18, y1 + 1.98, 6.02, 'dark_metal'); // angled black range hood
+    // East back wall: tall built-in navy fridge tower (NE) + oak open coffee shelving (center) + tall navy oven tower (SE)
+    addBox(furn1, 0.6, 2.18, 0.64, 5.7, y1 + 1.092, 4.46, 'navy_accent_wall');
+    addBox(furn1, 0.58, 0.88, 0.7, 5.71, y1 + 0.442, 5.14, 'navy_accent_wall');
+    addBox(furn1, 0.6, 0.04, 0.72, 5.7, y1 + 0.9, 5.14, 'ceramic_white');
+    addBox(furn1, 0.28, 0.04, 0.68, 5.84, y1 + 1.4, 5.14, 'oak_wood', false);
+    addBox(furn1, 0.28, 0.04, 0.68, 5.84, y1 + 1.76, 5.14, 'oak_wood', false);
+    addBox(furn1, 0.6, 2.18, 0.64, 5.7, y1 + 1.092, 5.86, 'navy_accent_wall');
+    addBox(furn1, 0.03, 0.48, 0.54, 5.39, y1 + 1.32, 5.86, 'dark_metal', false);
+  }
 
   // === 1.04 BATHROOM: CV BOILER (SW CORNER IN CURRENT) + PRESET FIXTURES ===
   if (preset === 'current') {
