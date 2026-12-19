@@ -61,14 +61,14 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
     out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
-    for (let i = 0; i < 9; i++) {
-      const sy = ty(0.45 + i * 0.15);
+    for (let i = 0; i < 8; i++) {
+      const sy = ty(0.38 + i * 0.14);
       out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.0)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
     }
-    out += `<line x1="${tx(2.6)}" y1="${ty(1.7)}" x2="${tx(2.6)}" y2="${ty(0.52)}" stroke="#0f172a" stroke-width="1.4"/>`;
-    out += `<polygon points="${tx(2.6)},${ty(0.42)} ${tx(2.53)},${ty(0.56)} ${tx(2.67)},${ty(0.56)}" fill="#0f172a"/>`;
-    out += `<text x="${tx(2.6)}" y="${ty(0.36)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
-    out += `<text x="${tx(3.62)}" y="${ty(0.95)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
+    out += `<line x1="${tx(2.6)}" y1="${ty(1.42)}" x2="${tx(2.6)}" y2="${ty(0.44)}" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<polygon points="${tx(2.6)},${ty(0.34)} ${tx(2.53)},${ty(0.48)} ${tx(2.67)},${ty(0.48)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(2.6)}" y="${ty(0.3)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
+    out += `<text x="${tx(3.62)}" y="${ty(0.84)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
   } else if (fid === '2F') {
     out += `<rect x="${tx(2.22)}" y="${ty(0.28)}" width="${0.85 * scale}" height="${1.08 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 3"/>`;
     out += `<text x="${tx(2.64)}" y="${ty(0.84)}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAIRS ↓</text>`;

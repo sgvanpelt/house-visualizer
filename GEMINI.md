@@ -66,8 +66,8 @@ Follow this strict precedence order whenever reconciling details:
 ### Level `1F` — First Floor (`y = 2.90 m`)
 * **`1.02` Hallway (`verkeersruimte`)** — Center core:
   * **Floor**: Older beige/terracotta-toned hallway vinyl/carpet with dark rectangular runner mat.
-  * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) with white-painted newel post, handrail, and solid white cheek panel meeting the street-stair door frame.
-  * **North-East (directly opposite `1.03 Toilet`)**: Flush white door (handle on left/West side) at `z = 1.48 m`, spanning between the white stair cheek panel and the `1.04` Bathroom door corner, opening onto the stairs going DOWN to the `0F` West street door, with plastered bulkhead above.
+  * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) aligned cleanly with the North jamb of the `1.05` doorway (`z = 1.42 m`), with white-painted newel post, sloped handrail, and solid white cheek panel meeting the diagonal street-stair door frame at `z = 1.18 m`.
+  * **North-East (slightly diagonal, opposite `1.03 Toilet`)**: Flush white door (handle on left/West side) running diagonally from `(x = 3.04, z = 1.18 m)` at the stair cheek panel to `(x = 4.20, z = 1.50 m)` flush against the `1.04` Bathroom door corner, opening onto the stairs going DOWN to the `0F` West street door, with plastered bulkhead above.
   * **East wall (tightly sandwiched between `z = 1.48 m` street-stair door and `z = 2.46 m` toilet door)**: Door into `1.04` Bathroom (`z = 1.54–2.38 m`) featuring a large frosted/textured upper glass pane, solid lower panel, and a tall **2-door white overhead cupboard (`bovenkast`)** running up to the ceiling.
   * **South wall (`z = 2.46 m`)**: Solid white door into `1.03` Toilet immediately adjacent to the right jamb of the `1.04` Bathroom door.
   * **West wall**: White interior door with lower cat flap into `1.05` Living Room (`z = 1.50–2.36 m`, swinging open into `1.05`), directly facing the frosted `1.04` Bathroom door and revealing the `1F→2F` stair foot right behind it.

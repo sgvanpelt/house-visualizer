@@ -111,22 +111,21 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn1 = layers['1F'].furniture;
   const ceil1 = layers['1F'].ceilings;
 
-  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (foot directly behind 1.05 door at z=1.75)
+  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (bottom step aligned cleanly with left/North jamb of 1.05 doorway at z=1.42)
   const stair1 = house.stairs?.find(s => s.id === 'stair_1f_to_2f');
   const steps1 = stair1?.steps || 13;
   const rise1 = (y2 - y1) / steps1;
   for (let i = 0; i < steps1; i++) {
     const t = i / Math.max(1, steps1 - 1);
     const sx = 2.6 + (t > 0.7 ? (t - 0.7) * 1.6 : 0);
-    const sz = 1.75 - Math.min(t / 0.7, 1.0) * 1.3;
-    addBox(fix1, 0.82, rise1, 0.22, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
+    const sz = 1.42 - Math.min(t / 0.7, 1.0) * 1.06;
+    addBox(fix1, 0.82, rise1, 0.2, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
   }
-  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=1.48
-  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 1.78, 'white_trim');
-  addBox(fix1, 0.08, 1.48, 0.3, 3.04, y1 + 0.74, 1.63, 'white_trim');
-  addBox(fix1, 0.06, 0.06, 0.36, 3.04, y1 + 1.02, 1.62, 'white_trim');
-  // Bulkhead wall above the flush white street-stair door housing upper winder turn to 2F
-  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 1.48, 'white_plaster');
+  // White newel post, sloped handrail & solid white stair-side cheek panel meeting the diagonal 0F door wall at (x=3.04, z=1.18)
+  addBox(fix1, 0.08, 1.06, 0.08, 3.04, y1 + 0.53, 1.44, 'white_trim');
+  addBox(fix1, 0.08, 1.56, 0.26, 3.04, y1 + 0.78, 1.31, 'white_trim');
+  const rail = addBox(fix1, 0.05, 0.05, 0.62, 3.04, y1 + 1.24, 1.22, 'white_trim');
+  rail.rotation.x = 0.68;
 
   // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
   addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');

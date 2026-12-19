@@ -44,21 +44,21 @@
           "name": "1.02 Hallway",
           "polygon": [
             [2.15, 0.18],
-            [3.04, 0.18],
-            [3.04, 1.48],
-            [4.2, 1.48],
+            [3.08, 0.18],
+            [3.08, 1.14],
+            [4.2, 1.46],
             [4.2, 2.46],
             [3.25, 2.46],
             [3.25, 3.18],
             [2.15, 3.18]
           ],
-          "labelPos": [3.16, 2.02],
+          "labelPos": [3.18, 1.98],
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "vluchtafstand: 15m",
           "smokeDetector": {
-            "x": 3.16,
-            "z": 1.94
+            "x": 3.18,
+            "z": 1.9
           }
         },
         {
@@ -566,11 +566,11 @@
     {
       "id": "w_1f_102_street_stair",
       "floor": "1F",
-      "name": "1.02 Street-Stair Door Wall",
+      "name": "1.02 Diagonal Street-Stair Door Wall",
       "x1": 3.04,
-      "z1": 1.48,
+      "z1": 1.18,
       "x2": 4.2,
-      "z2": 1.48,
+      "z2": 1.5,
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -578,11 +578,11 @@
         {
           "id": "door_street_stairs_down",
           "type": "door",
-          "offset": 0.08,
+          "offset": 0.12,
           "width": 0.96,
           "height": 2.02,
           "style": "flush_white_left_handle",
-          "notes": "Directly opposite 1.03 Toilet door and flush with 1.04 Bathroom door corner on the right and stair cheek panel on the left."
+          "notes": "Slightly diagonal wall: left (West) end meets the white stair cheek panel further North (z=1.18), right (East) end attaches flush to the 1.04 Bathroom door corner (z=1.50)."
         }
       ]
     },
@@ -1039,11 +1039,11 @@
       "type": "curved_winder",
       "start": {
         "x": 2.6,
-        "z": 1.75
+        "z": 1.42
       },
       "end": {
         "x": 3.15,
-        "z": 0.45
+        "z": 0.38
       },
       "width": 0.82,
       "steps": 13,
