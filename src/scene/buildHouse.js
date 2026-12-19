@@ -111,10 +111,14 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn1 = layers['1F'].furniture;
   const ceil1 = layers['1F'].ceilings;
 
-  // 1.02 Clean 14-step quarter-turn winder carpeted staircase climbing UP to 2F (West straight -> NW winder -> East top run)
+  // 1.02 Clean 14-step quarter-turn winder staircase climbing UP to 2F (beige carpet in Current, dark wood in Desired)
   const totalSteps1 = 14;
   const rise1 = (y2 - y1) / totalSteps1;
-  const carpetMat = getMaterial(house.stairs?.find(s => s.id === 'stair_1f_to_2f')?.material || 'ribbed_beige_carpet');
+  const stair1MatKey =
+    overrides['1.02']?.stairsMaterial ||
+    house.stairs?.find(s => s.id === 'stair_1f_to_2f')?.material ||
+    'ribbed_beige_carpet';
+  const carpetMat = getMaterial(stair1MatKey);
 
   // Steps 0..6: straight North run along West side (x=2.19..3.01, z=1.40 -> 0.68)
   for (let i = 0; i < 7; i++) {
@@ -196,20 +200,32 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Dark stairwell base floor below descending steps (spans cleanly under stairwell with zero white gap)
   addBox(fix1, 1.94, 0.08, 1.0, 3.19, y1 - downSteps * rise0 - 0.05, 0.7, 'entry_mat_tile', false);
 
-  // Solid structural infill for wall voids around 1.02 SW niche, behind compact 1.03 Toilet (z=3.56..4.25), and left of alcove
-  addBox(fix1, 1.06, h1 - 0.004, 0.66, 2.7, y1 + (h1 - 0.004) / 2, 3.53, 'white_plaster', false);
-  addBox(fix1, 0.29, h1 - 0.004, 0.39, 2.315, y1 + (h1 - 0.004) / 2, 4.035, 'white_plaster', false);
+  // Solid structural infill behind compact 1.03 Toilet (z=3.56..4.25) — both presets
   addBox(fix1, 0.9, h1 - 0.004, 0.67, 3.72, y1 + (h1 - 0.004) / 2, 3.91, 'white_plaster', false);
 
-  // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
-  addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 2.9, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.2, 2.9, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.52, 2.9, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.52, 2.9, 'wicker');
-  addBox(furn1, 0.62, 0.86, 0.04, 2.7, y1 + 1.48, 3.11, 'gold_frame');
-  addBox(furn1, 0.52, 0.76, 0.05, 2.7, y1 + 1.48, 3.1, 'chrome');
-  addBox(furn1, 1.18, 0.015, 0.56, 3.34, y1 + 0.01, 1.98, 'entry_mat_tile', false);
+  if (preset === 'current') {
+    // Current: solid L-shaped wall block between 1.02 SW niche and 1.05 wine-fridge alcove
+    addBox(fix1, 1.06, h1 - 0.004, 0.66, 2.7, y1 + (h1 - 0.004) / 2, 3.53, 'white_plaster', false);
+    addBox(fix1, 0.29, h1 - 0.004, 0.39, 2.315, y1 + (h1 - 0.004) / 2, 4.035, 'white_plaster', false);
+
+    // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
+    addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');
+    addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 2.9, 'wicker');
+    addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.2, 2.9, 'wicker');
+    addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.52, 2.9, 'wicker');
+    addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.52, 2.9, 'wicker');
+    addBox(furn1, 0.62, 0.86, 0.04, 2.7, y1 + 1.48, 3.11, 'gold_frame');
+    addBox(furn1, 0.52, 0.76, 0.05, 2.7, y1 + 1.48, 3.1, 'chrome');
+    addBox(furn1, 1.18, 0.015, 0.56, 3.34, y1 + 0.01, 1.98, 'entry_mat_tile', false);
+  } else {
+    // Desired: left solid structural pier (x=2.15..2.48, z=3.18..4.25) + open frameless walkthrough passage (x=2.48..3.25)
+    addBox(fix1, 0.29, h1 - 0.004, 1.03, 2.315, y1 + (h1 - 0.004) / 2, 3.715, 'white_plaster', false);
+    // Continuous dark wood laminate floor slab bridging the newly opened South passage into 1.02 Hallway
+    addBox(layers['1F'].floors, 0.77, 0.14, 0.7, 2.865, y1 - 0.07, 3.53, 'dark_wood_laminate', false);
+    // Full-depth white plastered ceiling header/soffit over the entire new passage (y=2.04..h1, z=3.18..4.25)
+    const passHeaderH = Math.max(0.2, h1 - 2.044);
+    addBox(fix1, 0.82, passHeaderH, 1.14, 2.865, y1 + 2.04 + passHeaderH / 2, 3.715, 'white_plaster', false);
+  }
   // Light switch beside 1.03 Toilet door
   addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 2.4, 'white_trim', false);
 
@@ -222,11 +238,13 @@ function buildStairsAndFixtures(layers, house, preset) {
   [1.75, 3.15, 4.55].forEach(pz => {
     addBox(fix1, 0.03, h1, 0.03, 0.24, y1 + h1 / 2, pz, 'white_trim', false);
   });
-  // Narrow black bookcase in 1.05 Living North between Bar Lounge steps and hallway door (IMG_105_north_door_closed.jpg)
-  addBox(furn1, 0.24, 1.78, 0.78, 1.97, y1 + 0.892, 1.02, 'dark_metal');
-  // Full-depth solid wall cap above the recessed wine-fridge alcove (y=2.02..h1, z=3.88..4.25) so no overhead slot void shows in 3D
-  const alcoveCapH = Math.max(0.2, h1 - 2.024);
-  addBox(fix1, 0.82, alcoveCapH, 0.44, 2.865, y1 + 2.02 + alcoveCapH / 2, 4.08, 'white_plaster', false);
+  if (preset === 'current') {
+    // Narrow black bookcase in 1.05 Living North between Bar Lounge steps and hallway door (Current)
+    addBox(furn1, 0.24, 1.78, 0.78, 1.97, y1 + 0.892, 1.02, 'dark_metal');
+    // Full-depth solid wall cap above the recessed wine-fridge alcove (Current)
+    const alcoveCapH = Math.max(0.2, h1 - 2.024);
+    addBox(fix1, 0.82, alcoveCapH, 0.44, 2.865, y1 + 2.02 + alcoveCapH / 2, 4.08, 'white_plaster', false);
+  }
   // Recessed white closet/door alcove with raised step on South wall of 1.05 (IMG_105_kitchen_entry_alcove.jpg)
   addBox(fix1, 0.92, 0.12, 0.24, 2.52, y1 + 0.062, 6.1, 'dark_wood_laminate');
   addBox(fix1, 0.82, 2.04, 0.06, 2.52, y1 + 1.12, 6.18, 'white_trim');
@@ -245,8 +263,10 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(furn1, 0.92, 0.42, 2.25, 0.95, y1 + 0.212, 5.05, 'sofa_charcoal');
   addBox(furn1, 0.22, 0.74, 2.25, 0.56, y1 + 0.372, 5.05, 'sofa_charcoal');
   addBox(furn1, 1.45, 0.42, 0.88, 1.85, y1 + 0.212, 5.74, 'sofa_charcoal');
-  // Wine fridge inside recessed alcove + wine rack left of kitchen door + tall glass display cabinet right of kitchen door
-  addBox(furn1, 0.56, 1.62, 0.34, 2.86, y1 + 0.812, 4.08, 'dark_metal');
+  // Wine fridge (Current only; open passage in Desired) + wine rack & tall glass display cabinet flanking kitchen opening
+  if (preset === 'current') {
+    addBox(furn1, 0.56, 1.62, 0.34, 2.86, y1 + 0.812, 4.08, 'dark_metal');
+  }
   addBox(furn1, 0.3, 0.84, 0.42, 3.58, y1 + 0.422, 4.54, 'dark_metal');
   addBox(furn1, 0.4, 1.78, 0.48, 3.52, y1 + 0.892, 5.95, 'oak_wood');
   // Bar Lounge counter
@@ -609,7 +629,7 @@ export function buildHouseScene({
     }
   }
 
-  // Build all walls
+  // Build all walls active in the current preset
   const wallContext = {
     house,
     preset,
@@ -619,6 +639,7 @@ export function buildHouseScene({
     collisionSegments
   };
   for (const wall of house.walls) {
+    if (wall.presetOnly && wall.presetOnly !== preset) continue;
     const floorData = floorsById[wall.floor];
     if (!floorData || !layers[wall.floor]) continue;
     const wallGroup = buildWallMesh(wall, floorData, wallContext);

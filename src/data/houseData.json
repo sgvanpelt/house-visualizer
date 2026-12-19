@@ -526,7 +526,9 @@
           "offset": 1.32,
           "width": 0.86,
           "height": 2.08,
-          "style": "white_catflap_open"
+          "style": "white_catflap_open",
+          "desiredType": "passage",
+          "desiredStyle": "frameless_passage"
         }
       ]
     },
@@ -645,7 +647,8 @@
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
-      "notes": "Back wall of 1.02 SW 4-cubby cabinet & ornate gold mirror niche.",
+      "presetOnly": "current",
+      "notes": "Back wall of 1.02 SW 4-cubby cabinet & ornate gold mirror niche (opened through in Desired).",
       "openings": []
     },
     {
@@ -659,7 +662,8 @@
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
-      "notes": "Back wall of 1.05 recessed wine-fridge alcove.",
+      "presetOnly": "current",
+      "notes": "Back wall of 1.05 recessed wine-fridge alcove (opened through in Desired).",
       "openings": []
     },
     {
@@ -686,6 +690,36 @@
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
+      "presetOnly": "current",
+      "openings": []
+    },
+    {
+      "id": "w_1f_desired_passage_west",
+      "floor": "1F",
+      "name": "1.05 / 1.02 Desired Passage West Wall",
+      "x1": 2.48,
+      "z1": 3.18,
+      "x2": 2.48,
+      "z2": 4.25,
+      "thickness": 0.1,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "presetOnly": "desired",
+      "notes": "Full-depth plastered West wall of the new open walkthrough passage between 1.05 Living (South) and 1.02 Hallway.",
+      "openings": []
+    },
+    {
+      "id": "w_1f_desired_pier_north",
+      "floor": "1F",
+      "name": "1.05 / 1.02 Desired Pier North Face",
+      "x1": 2.15,
+      "z1": 3.18,
+      "x2": 2.48,
+      "z2": 3.18,
+      "thickness": 0.1,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "presetOnly": "desired",
       "openings": []
     },
     {
@@ -733,7 +767,9 @@
           "offset": 0.58,
           "width": 0.86,
           "height": 2.1,
-          "style": "french_8pane_glass"
+          "style": "french_8pane_glass",
+          "desiredType": "passage",
+          "desiredStyle": "frameless_passage"
         }
       ]
     },
@@ -1097,6 +1133,10 @@
     "desired": {
       "label": "Desired Renovation",
       "roomOverrides": {
+        "1.02": {
+          "floorMaterial": "dark_wood_laminate",
+          "stairsMaterial": "dark_wood_laminate"
+        },
         "1.04": {
           "floorMaterial": "dark_charcoal_tile",
           "wallMaterial": "large_warm_grey_concrete_tile",
@@ -1143,8 +1183,8 @@
       "id": "102_stairs_down",
       "floor": "1F",
       "label": "1.02 Hallway (From Stairs Looking South)",
-      "pos": [2.62, 5.05, 1.05],
-      "lookAt": [3.05, 3.85, 2.95]
+      "pos": [2.6, 4.82, 1.38],
+      "lookAt": [3.12, 3.85, 2.95]
     },
     {
       "id": "103_wc",
@@ -1185,8 +1225,8 @@
       "id": "105_south_to_north",
       "floor": "1F",
       "label": "1.05 Living (Looking North)",
-      "pos": [1.8, 4.45, 5.75],
-      "lookAt": [1.25, 4.3, 1.2]
+      "pos": [2.15, 4.42, 5.85],
+      "lookAt": [1.95, 4.28, 1.5]
     },
     {
       "id": "105_north_to_south",

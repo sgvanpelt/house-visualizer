@@ -25,11 +25,21 @@ export function resolveWallMaterials(wall, house, preset) {
  * Resolve effective door/opening style taking preset overrides into account.
  */
 function resolveOpeningStyle(opening, house, preset) {
+  if (preset === 'desired' && opening.desiredStyle) {
+    return opening.desiredStyle;
+  }
   const overrides = house?.renovationPresets?.[preset]?.roomOverrides || {};
   if (opening.roomId && overrides[opening.roomId]?.doorStyle) {
     return overrides[opening.roomId].doorStyle;
   }
   return opening.style || 'flush_white';
+}
+
+function resolveOpeningType(opening, preset) {
+  if (preset === 'desired' && opening.desiredType) {
+    return opening.desiredType;
+  }
+  return opening.type;
 }
 
 /**
@@ -151,12 +161,18 @@ export function buildWallMesh(wall, floorData, context) {
     const trimMat = getMaterial('white_trim');
 
     for (const op of openings) {
+      const opType = resolveOpeningType(op, preset);
       const ow = op.width;
-      const oy = op.type === 'window' ? (op.sill ?? 0.85) : 0;
+      const oy = opType === 'window' ? (op.sill ?? 0.85) : 0;
       const oh = Math.min(op.height, h - oy - 0.04);
       const cx = op.offset + ow / 2;
       const frameT = thickness + 0.032;
       const style = resolveOpeningStyle(op, house, preset);
+
+      // Frameless passage (Desired renovation): clean plastered drywall opening with NO wooden doorframe or door leaf
+      if (style === 'frameless_passage') {
+        continue;
+      }
 
       // Perimeter casing (jambs raised 4mm off floor so bottoms never z-fight floor slabs)
       const jambLift = oy === 0 ? 0.004 : 0;
@@ -169,7 +185,7 @@ export function buildWallMesh(wall, floorData, context) {
       rightBar.position.set(op.offset + ow, oy + jambLift + jambH / 2, 0);
       group.add(topBar, leftBar, rightBar);
 
-      if (op.type === 'window') {
+      if (opType === 'window') {
         const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : trimMat;
         const sill = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.1, 0.04, frameT + 0.08), sillMat);
         sill.position.set(cx, oy, 0);
@@ -200,7 +216,7 @@ export function buildWallMesh(wall, floorData, context) {
             group.add(mullionH);
           }
         }
-      } else if (op.type === 'door') {
+      } else if (opType === 'door') {
         const leafLift = 0.01;
         const leafH = Math.max(0.2, oh - leafLift - 0.02);
         const leafY = leafLift + leafH / 2;
@@ -325,7 +341,10 @@ export function buildWallMesh(wall, floorData, context) {
 
     // Build 2D collision segments (split wall around doors & passages so Walk mode flows through)
     const passable = openings
-      .filter(o => o.type === 'door' || o.type === 'passage')
+      .filter(o => {
+        const t = resolveOpeningType(o, preset);
+        return t === 'door' || t === 'passage';
+      })
       .sort((a, b) => a.offset - b.offset);
 
     let cursor = 0;

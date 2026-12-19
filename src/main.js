@@ -457,7 +457,7 @@ document.querySelectorAll('#preset-seg .btn').forEach(btn => {
     const label = state.house.renovationPresets?.[state.preset]?.label || state.preset;
     showToast(
       state.preset === 'desired'
-        ? `Switched to ${label} (1.04 Bath & 1.07 Hall)`
+        ? `Switched to ${label} (1.04 Bath, 1.05/1.02 Openings & 1.07 Hall)`
         : `Switched to ${label}`
     );
   };

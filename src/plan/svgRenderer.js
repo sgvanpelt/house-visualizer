@@ -7,7 +7,7 @@ export function renderPlanSVG(svgEl, state) {
   if (!floorData) return;
 
   const rooms = floorData.rooms || [];
-  const walls = house.walls.filter(w => w.floor === fid);
+  const walls = house.walls.filter(w => w.floor === fid && (!w.presetOnly || w.presetOnly === preset));
 
   const scale = 82; // px per meter
   const ox = 195;
@@ -61,8 +61,15 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
     out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
-    // Solid structural infill for wall voids (between 1.02 SW niche, behind compact 1.03 Toilet z=3.56..4.25, and left of alcove)
-    out += `<polygon points="${tx(2.15)},${ty(3.18)} ${tx(3.25)},${ty(3.18)} ${tx(3.25)},${ty(3.56)} ${tx(4.2)},${ty(3.56)} ${tx(4.2)},${ty(4.25)} ${tx(3.25)},${ty(4.25)} ${tx(3.25)},${ty(3.88)} ${tx(2.48)},${ty(3.88)} ${tx(2.48)},${ty(4.25)} ${tx(2.15)},${ty(4.25)}" fill="#e2e8f0" stroke="none"/>`;
+    if (preset === 'current') {
+      // Solid structural infill for wall voids (between 1.02 SW niche, behind compact 1.03 Toilet z=3.56..4.25, and left of alcove)
+      out += `<polygon points="${tx(2.15)},${ty(3.18)} ${tx(3.25)},${ty(3.18)} ${tx(3.25)},${ty(3.56)} ${tx(4.2)},${ty(3.56)} ${tx(4.2)},${ty(4.25)} ${tx(3.25)},${ty(4.25)} ${tx(3.25)},${ty(3.88)} ${tx(2.48)},${ty(3.88)} ${tx(2.48)},${ty(4.25)} ${tx(2.15)},${ty(4.25)}" fill="#e2e8f0" stroke="none"/>`;
+    } else {
+      // Desired: open South walkthrough passage (x=2.48..3.25, z=3.18..4.25) with solid left pier & rear of 1.03 Toilet
+      out += `<rect x="${tx(2.48)}" y="${ty(3.18)}" width="${0.77 * scale}" height="${0.7 * scale}" fill="#faf8f3" stroke="none"/>`;
+      out += `<rect x="${tx(2.15)}" y="${ty(3.18)}" width="${0.33 * scale}" height="${1.07 * scale}" fill="#e2e8f0" stroke="none"/>`;
+      out += `<rect x="${tx(3.25)}" y="${ty(3.56)}" width="${0.95 * scale}" height="${0.69 * scale}" fill="#e2e8f0" stroke="none"/>`;
+    }
     // 1F -> 2F upward quarter-turn winder stairs (West straight -> NW winder -> East top)
     for (let i = 0; i < 7; i++) {
       const sy = ty(0.62 + i * 0.13);
@@ -132,10 +139,12 @@ export function renderPlanSVG(svgEl, state) {
         out += `<rect x="${tx(4.9)}" y="${ty(2.99)}" width="${1.12 * scale}" height="${0.14 * scale}" fill="#64748b"/>`;
         out += `<text x="${tx(5.45)}" y="${ty(3.62)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
       }
-      // 1.05 Sofa, Bookcase (North), Wine fridge in alcove, Display cabinet + Bar Lounge counter + 1.06 Kitchen
+      // 1.05 Sofa, Bookcase & Wine fridge (Current only), Display cabinet + Bar Lounge counter + 1.06 Kitchen
       out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
-      out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
-      out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
+      if (preset === 'current') {
+        out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
+      }
       out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
       out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
@@ -182,15 +191,16 @@ export function renderPlanSVG(svgEl, state) {
 
     if (!w.removed) {
       for (const op of (w.openings || []).filter(o => !o.presetOnly || o.presetOnly === preset)) {
+        const opType = preset === 'desired' && op.desiredType ? op.desiredType : op.type;
         const ox1 = w.x1 + ux * op.offset;
         const oz1 = w.z1 + uz * op.offset;
         const ox2 = w.x1 + ux * (op.offset + op.width);
         const oz2 = w.z1 + uz * (op.offset + op.width);
         out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#ffffff" stroke-width="${sw + 2}" pointer-events="none"/>`;
 
-        if (op.type === 'window') {
+        if (opType === 'window') {
           out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#0284c7" stroke-width="3.5" pointer-events="none"/>`;
-        } else if (op.type === 'door') {
+        } else if (opType === 'door') {
           const rPx = op.width * scale;
           const lx = tx(ox1 + nx * op.width);
           const ly = ty(oz1 + nz * op.width);
