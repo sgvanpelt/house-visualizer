@@ -1,0 +1,332 @@
+import * as THREE from 'three';
+import { getMaterial } from '../materials/proceduralMaterials.js';
+
+/**
+ * Resolve effective Side A / Side B material keys taking active renovation preset into account.
+ * Explicit user overrides (manualMatA / manualMatB) from the Renovation Studio take precedence.
+ */
+export function resolveWallMaterials(wall, house, preset) {
+  const overrides = house?.renovationPresets?.[preset]?.roomOverrides || {};
+
+  let matA = wall.manualMatA || wall.sideA || 'white_plaster';
+  let matB = wall.manualMatB || wall.sideB || 'white_plaster';
+
+  if (!wall.manualMatA && wall.sideARoom && overrides[wall.sideARoom]?.wallMaterial) {
+    matA = overrides[wall.sideARoom].wallMaterial;
+  }
+  if (!wall.manualMatB && wall.sideBRoom && overrides[wall.sideBRoom]?.wallMaterial) {
+    matB = overrides[wall.sideBRoom].wallMaterial;
+  }
+
+  return { matA, matB };
+}
+
+/**
+ * Resolve effective door/opening style taking preset overrides into account.
+ */
+function resolveOpeningStyle(opening, house, preset) {
+  const overrides = house?.renovationPresets?.[preset]?.roomOverrides || {};
+  if (opening.roomId && overrides[opening.roomId]?.doorStyle) {
+    return overrides[opening.roomId].doorStyle;
+  }
+  return opening.style || 'flush_white';
+}
+
+/**
+ * Build a dual half-thickness ExtrudeGeometry wall with zero z-fighting,
+ * crisp frames/casings, blinds/doors/string curtains, and passable collision segments.
+ *
+ * Floor-level openings (doors & passages) are carved directly into the outer wall contour
+ * (never as holes touching y=0) so ExtrudeGeometry never creates coplanar bottom triangles
+ * across doorway thresholds.
+ *
+ * Orientation convention (alpha = -atan2(dz, dx)):
+ *   local +X = tangent from (x1,z1) -> (x2,z2)
+ *   local -Z (meshA, [-halfT, 0]) = Side A normal (+uz, -ux)
+ *   local +Z (meshB, [0, +halfT]) = Side B normal (-uz, +ux)
+ */
+export function buildWallMesh(wall, floorData, context) {
+  const { house, preset, selectedWallId, wallHitMeshes, collisionSegments } = context;
+
+  const group = new THREE.Group();
+  const dx = wall.x2 - wall.x1;
+  const dz = wall.z2 - wall.z1;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.05) return group;
+
+  // Tiny 2mm height offset for N-S walls eliminates corner top-cap z-fighting in 3D dollhouse mode
+  const isNorthSouth = Math.abs(dz) > Math.abs(dx);
+  const h = floorData.ceilingHeight - (isNorthSouth ? 0.002 : 0);
+  const y0 = floorData.elevation;
+  const thickness = wall.thickness || 0.14;
+  const halfT = thickness / 2;
+  const angle = Math.atan2(dz, dx);
+
+  const openings = wall.openings || [];
+
+  // Separate floor-level openings (doors & passages) from elevated openings (windows)
+  const floorOpenings = [];
+  const windowOpenings = [];
+
+  for (const op of openings) {
+    const xStart = Math.max(0.03, Math.min(len - 0.1, op.offset));
+    const xEnd = Math.min(len - 0.03, xStart + op.width);
+    const yBottom = op.type === 'window' ? Math.max(0.05, op.sill ?? 0.85) : 0.0;
+    const yTop = Math.min(h - 0.05, yBottom + op.height);
+    if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
+
+    if (yBottom <= 0.02) {
+      floorOpenings.push({ xStart, xEnd, yTop });
+    } else {
+      windowOpenings.push({ xStart, xEnd, yBottom, yTop });
+    }
+  }
+
+  // Sort & merge non-overlapping floor-level openings left-to-right for a clean outer polygon
+  floorOpenings.sort((a, b) => a.xStart - b.xStart);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  let cursorX = 0;
+  for (const fo of floorOpenings) {
+    if (fo.xStart > cursorX + 0.01) {
+      shape.lineTo(fo.xStart, 0);
+    }
+    shape.lineTo(fo.xStart, fo.yTop);
+    shape.lineTo(fo.xEnd, fo.yTop);
+    shape.lineTo(fo.xEnd, 0);
+    cursorX = fo.xEnd;
+  }
+  shape.lineTo(len, 0);
+  shape.lineTo(len, h);
+  shape.lineTo(0, h);
+  shape.closePath();
+
+  // Strictly-interior window holes (never collinear with outer boundary)
+  for (const wo of windowOpenings) {
+    const hole = new THREE.Path();
+    hole.moveTo(wo.xStart, wo.yBottom);
+    hole.lineTo(wo.xEnd, wo.yBottom);
+    hole.lineTo(wo.xEnd, wo.yTop);
+    hole.lineTo(wo.xStart, wo.yTop);
+    hole.closePath();
+    shape.holes.push(hole);
+  }
+
+  const isSelected = selectedWallId === wall.id && (context.allowSelectionHighlight ?? true);
+  const isRemoved = !!wall.removed;
+  const { matA: matAKey, matB: matBKey } = resolveWallMaterials(wall, house, preset);
+
+  const mA = isRemoved
+    ? getMaterial('removed_ghost')
+    : isSelected
+      ? getMaterial('selected_cyan')
+      : getMaterial(matAKey);
+  const mB = isRemoved
+    ? getMaterial('removed_ghost')
+    : isSelected
+      ? getMaterial('selected_cyan')
+      : getMaterial(matBKey);
+
+  const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: halfT, bevelEnabled: false });
+
+  // Side A slab (-halfT to 0 in local Z)
+  const meshA = new THREE.Mesh(extrudeGeo, mA);
+  meshA.position.z = -halfT;
+  meshA.castShadow = !isRemoved;
+  meshA.receiveShadow = !isRemoved;
+  meshA.userData.wallId = wall.id;
+
+  // Side B slab (0 to +halfT in local Z)
+  const meshB = new THREE.Mesh(extrudeGeo, mB);
+  meshB.position.z = 0;
+  meshB.castShadow = !isRemoved;
+  meshB.receiveShadow = !isRemoved;
+  meshB.userData.wallId = wall.id;
+
+  group.add(meshA, meshB);
+  wallHitMeshes.push(meshA, meshB);
+
+  if (!isRemoved) {
+    const trimMat = getMaterial('white_trim');
+
+    for (const op of openings) {
+      const ow = op.width;
+      const oy = op.type === 'window' ? (op.sill ?? 0.85) : 0;
+      const oh = Math.min(op.height, h - oy - 0.04);
+      const cx = op.offset + ow / 2;
+      const frameT = thickness + 0.032;
+      const style = resolveOpeningStyle(op, house, preset);
+
+      // Perimeter casing (jambs raised 4mm off floor so bottoms never z-fight floor slabs)
+      const jambLift = oy === 0 ? 0.004 : 0;
+      const jambH = Math.max(0.1, oh - jambLift);
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.08, 0.05, frameT), trimMat);
+      topBar.position.set(cx, oy + oh, 0);
+      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
+      leftBar.position.set(op.offset, oy + jambLift + jambH / 2, 0);
+      const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
+      rightBar.position.set(op.offset + ow, oy + jambLift + jambH / 2, 0);
+      group.add(topBar, leftBar, rightBar);
+
+      if (op.type === 'window') {
+        const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : trimMat;
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.1, 0.04, frameT + 0.08), sillMat);
+        sill.position.set(cx, oy, 0);
+        group.add(sill);
+
+        const isFrosted = style === 'frosted_interior' || style === 'frosted_high';
+        const pane = new THREE.Mesh(
+          new THREE.BoxGeometry(ow - 0.04, oh - 0.04, 0.02),
+          getMaterial(isFrosted ? 'frosted_glass' : 'glass')
+        );
+        pane.position.set(cx, oy + oh / 2, 0);
+        group.add(pane);
+
+        if (op.blinds === 'black_venetian' || style === 'venetian_black') {
+          const blindMat = getMaterial('black_blind');
+          for (let s = 0.08; s < oh - 0.06; s += 0.09) {
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.06, 0.028, 0.03), blindMat);
+            slat.position.set(cx, oy + s, -0.03);
+            group.add(slat);
+          }
+        } else if (style === '4pane_oak_sill' || style === 'double_casement_white') {
+          const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.04, oh - 0.04, 0.046), trimMat);
+          mullionV.position.set(cx, oy + oh / 2, 0);
+          group.add(mullionV);
+          if (style === '4pane_oak_sill') {
+            const mullionH = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.04, 0.038), trimMat);
+            mullionH.position.set(cx, oy + oh * 0.56, 0);
+            group.add(mullionH);
+          }
+        }
+      } else if (op.type === 'door') {
+        const leafLift = 0.01;
+        const leafH = Math.max(0.2, oh - leafLift - 0.02);
+        const leafY = leafLift + leafH / 2;
+
+        if (style === 'frosted_glass_with_bovenkast') {
+          const lowerH = leafH * 0.38;
+          const lower = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, lowerH, 0.04), trimMat);
+          lower.position.set(cx, leafLift + lowerH / 2, 0);
+          const upperH = leafH * 0.58;
+          const upper = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.08, upperH, 0.02),
+            getMaterial('frosted_glass')
+          );
+          upper.position.set(cx, leafLift + lowerH + upperH / 2, 0);
+          // 2-door white overhead cupboard (bovenkast) on 1.02 hallway side (+Z = West)
+          const bovenH = Math.min(0.54, Math.max(0.2, h - oh - 0.06));
+          const bovenY = Math.min(h - bovenH / 2 - 0.02, oh + bovenH / 2 + 0.03);
+          const boven = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.06, bovenH, 0.28), trimMat);
+          boven.position.set(cx, bovenY, 0.1);
+          const seam = new THREE.Mesh(new THREE.BoxGeometry(0.015, bovenH - 0.02, 0.02), getMaterial('dark_metal'));
+          seam.position.set(cx, bovenY, 0.245);
+          group.add(lower, upper, boven, seam);
+        } else if (style === 'french_8pane_glass') {
+          const pane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.05, leafH, 0.024),
+            getMaterial('glass')
+          );
+          pane.position.set(cx, leafY, 0);
+          group.add(pane);
+          // Distinct depths for vertical vs horizontal muntins prevent crossing z-fighting
+          const mv = new THREE.Mesh(new THREE.BoxGeometry(0.04, leafH, 0.048), trimMat);
+          mv.position.set(cx, leafY, 0);
+          group.add(mv);
+          for (let k = 1; k <= 3; k++) {
+            const mh = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.035, 0.038), trimMat);
+            mh.position.set(cx, leafLift + leafH * (k / 4), 0);
+            group.add(mh);
+          }
+        } else if (style === 'front_transom') {
+          const doorH = Math.min(2.0, oh - 0.3);
+          const leaf = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.04, doorH - leafLift, 0.05),
+            getMaterial('navy_accent_wall')
+          );
+          leaf.position.set(cx, leafLift + (doorH - leafLift) / 2, 0);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(ow, 0.05, frameT), trimMat);
+          bar.position.set(cx, doorH, 0);
+          const transomH = Math.max(0.2, oh - doorH - 0.05);
+          const transom = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.06, transomH, 0.02),
+            getMaterial('glass')
+          );
+          transom.position.set(cx, doorH + 0.03 + transomH / 2, 0);
+          group.add(leaf, bar, transom);
+        } else if (style === 'navy_blue_interior' || style === 'navy_paneled') {
+          // Two-tone door leaf: white facing 1.07 Hallway, deep navy facing 1.10 Bedroom/Office
+          const whiteHalf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.022), trimMat);
+          const navyHalf = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.04, leafH, 0.022),
+            getMaterial('navy_accent_wall')
+          );
+          // For both w_2f_107_west (N->S) and w_2f_107_south_office (W->E):
+          // Side A (-Z) faces 1.07 Hallway (East / North), Side B (+Z) faces 1.10 (West / South)!
+          whiteHalf.position.set(cx, leafY, -0.012);
+          navyHalf.position.set(cx, leafY, 0.012);
+          group.add(whiteHalf, navyHalf);
+        } else {
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
+          leaf.position.set(cx, leafY, 0);
+          group.add(leaf);
+
+          if (style === 'white_catflap') {
+            const flap = new THREE.Mesh(
+              new THREE.BoxGeometry(0.2, 0.22, 0.06),
+              getMaterial('dark_metal')
+            );
+            flap.position.set(cx, 0.24, 0);
+            group.add(flap);
+          }
+          if (style === 'flush_white_with_vent') {
+            const vent = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.05, 0.05, 0.035, 16),
+              trimMat
+            );
+            vent.rotation.x = Math.PI / 2;
+            vent.position.set(cx, Math.min(h - 0.08, oh + 0.1), -halfT - 0.018);
+            group.add(vent);
+          }
+        }
+      } else if (style === 'black_string_curtain' || style === 'string_curtain') {
+        const strMat = getMaterial('black_string');
+        for (let sx = 0.06; sx < ow - 0.04; sx += 0.075) {
+          const strand = new THREE.Mesh(new THREE.BoxGeometry(0.012, oh - 0.08, 0.012), strMat);
+          strand.position.set(op.offset + sx, oh / 2, 0);
+          group.add(strand);
+        }
+      }
+    }
+
+    // Build 2D collision segments (split wall around doors & passages so Walk mode flows through)
+    const passable = openings
+      .filter(o => o.type === 'door' || o.type === 'passage')
+      .sort((a, b) => a.offset - b.offset);
+
+    let cursor = 0;
+    const ux = dx / len;
+    const uz = dz / len;
+    const pushSeg = (a, b) => {
+      if (b - a < 0.08) return;
+      collisionSegments.push({
+        floor: wall.floor,
+        x1: wall.x1 + ux * a,
+        z1: wall.z1 + uz * a,
+        x2: wall.x1 + ux * b,
+        z2: wall.z1 + uz * b
+      });
+    };
+
+    for (const p of passable) {
+      pushSeg(cursor, p.offset);
+      cursor = p.offset + p.width;
+    }
+    pushSeg(cursor, len);
+  }
+
+  group.position.set(wall.x1, y0, wall.z1);
+  group.rotation.y = -angle;
+  return group;
+}

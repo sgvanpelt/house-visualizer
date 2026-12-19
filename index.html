@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dutch Bovenwoning — Architectural Visualizer &amp; Renovation Studio</title>
+</head>
+<body>
+  <div id="viewport-3d"></div>
+  <div id="viewport-plan" class="hidden">
+    <svg id="plan-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="pill brand">
+      <div>
+        <div class="brand-title">Dutch Bovenwoning</div>
+        <div class="brand-sub">6.20 &times; 6.40 m &middot; 3 Levels (0F / 1F / 2F)</div>
+      </div>
+      <div class="divider"></div>
+      <div class="seg" id="preset-seg" title="Switch between Current Reality and Desired Renovation">
+        <button class="btn btn-sm active" data-preset="current">Current</button>
+        <button class="btn btn-sm" data-preset="desired">Desired</button>
+      </div>
+    </div>
+
+    <div class="pill seg" id="floor-seg">
+      <button class="btn" data-floor="0F">0F Entry</button>
+      <button class="btn active" data-floor="1F">1st Floor</button>
+      <button class="btn" data-floor="2F">2nd Floor</button>
+    </div>
+
+    <div class="pill seg" id="mode-seg">
+      <button class="btn" data-mode="plan">Plan</button>
+      <button class="btn active" data-mode="3d">3D</button>
+      <button class="btn" data-mode="interior">Interior</button>
+      <button class="btn" data-mode="walk">Walk</button>
+      <button class="btn" data-mode="exterior">Exterior</button>
+      <div class="divider"></div>
+      <button class="btn" id="btn-renovate">Renovate / Edit</button>
+    </div>
+  </header>
+
+  <!-- Bottom Context Bar -->
+  <footer class="bottombar" id="bottombar"></footer>
+
+  <!-- Walk Virtual Joystick -->
+  <div id="joystick-zone"><div id="joystick-knob"></div></div>
+
+  <!-- Renovation Studio Drawer -->
+  <aside class="drawer closed" id="renovate-drawer">
+    <div class="drawer-header">
+      <h3><span class="status-dot"></span> Renovation Studio</h3>
+      <div class="drawer-header-actions">
+        <button class="btn btn-sm outline" id="btn-undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button class="btn btn-sm outline" id="btn-redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button class="btn btn-sm" id="btn-close-drawer">Close</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="section-box">
+        <div class="section-title">Floor Ceiling Heights</div>
+        <div class="field-row">
+          <span>0F Entry Height (m)</span>
+          <input type="number" step="0.05" min="2.0" max="4.0" id="inp-ceil-0F" />
+        </div>
+        <div class="field-row">
+          <span>1F Ceiling Height (m)</span>
+          <input type="number" step="0.05" min="2.1" max="4.0" id="inp-ceil-1F" />
+        </div>
+        <div class="field-row">
+          <span>2F Ceiling Height (m)</span>
+          <input type="number" step="0.05" min="2.0" max="3.8" id="inp-ceil-2F" />
+        </div>
+      </div>
+
+      <div class="section-box" id="wall-editor-box">
+        <div class="section-title">Selected Wall</div>
+        <div id="no-wall-msg" class="empty-msg">
+          Click any wall in <strong>Plan</strong> or <strong>3D</strong> mode to highlight it in cyan, slide it, remove/restore it, edit coordinates &amp; finishes, or add doors/windows/passages.
+        </div>
+        <div id="wall-controls" class="wall-controls">
+          <div class="field-row">
+            <strong id="sel-wall-name" class="wall-name"></strong>
+            <button class="btn btn-sm outline" id="btn-toggle-wall-removed">Remove Wall</button>
+          </div>
+          <div class="field-row">
+            <span>Slide Wall (&perp;)</span>
+            <div class="btn-group">
+              <button class="btn btn-sm outline" id="btn-slide-neg">&minus;10 cm</button>
+              <button class="btn btn-sm outline" id="btn-slide-pos">+10 cm</button>
+            </div>
+          </div>
+          <div class="coord-grid">
+            <label>X1 (m)<input type="number" step="0.05" id="inp-wall-x1" /></label>
+            <label>Z1 (m)<input type="number" step="0.05" id="inp-wall-z1" /></label>
+            <label>X2 (m)<input type="number" step="0.05" id="inp-wall-x2" /></label>
+            <label>Z2 (m)<input type="number" step="0.05" id="inp-wall-z2" /></label>
+          </div>
+          <div class="field-row">
+            <span>Thickness (m)</span>
+            <input type="number" step="0.02" min="0.06" max="0.45" id="inp-wall-thick" />
+          </div>
+          <div class="field-row">
+            <span>Side A Finish</span>
+            <select id="sel-wall-matA"></select>
+          </div>
+          <div class="field-row">
+            <span>Side B Finish</span>
+            <select id="sel-wall-matB"></select>
+          </div>
+
+          <div class="openings-header">
+            <span class="section-title">Openings</span>
+            <div class="btn-group">
+              <button class="btn btn-sm outline" id="btn-add-door">+ Door</button>
+              <button class="btn btn-sm outline" id="btn-add-win">+ Win</button>
+              <button class="btn btn-sm outline" id="btn-add-pass">+ Open</button>
+            </div>
+          </div>
+          <div id="openings-list" class="openings-list"></div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">Snapshot &amp; JSON</div>
+        <div class="btn-group wrap">
+          <button class="btn btn-sm outline" id="btn-export-json">Export JSON</button>
+          <button class="btn btn-sm outline" id="btn-import-json">Import JSON</button>
+          <button class="btn btn-sm danger outline" id="btn-reset-house">Reset All</button>
+        </div>
+        <input type="file" id="file-import-json" accept=".json" style="display:none;" />
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

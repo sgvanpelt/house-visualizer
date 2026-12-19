@@ -1,0 +1,221 @@
+/**
+ * Parametric 2D CAD SVG Blueprint Renderer driven by houseData.json.
+ */
+export function renderPlanSVG(svgEl, state) {
+  const { house, floor: fid, preset, selectedWallId, planPan, showFurniture, showDimensions, showLabels } = state;
+  const floorData = house.floors.find(f => f.id === fid);
+  if (!floorData) return;
+
+  const rooms = floorData.rooms || [];
+  const walls = house.walls.filter(w => w.floor === fid);
+
+  const scale = 82; // px per meter
+  const ox = 195;
+  const oy = 250;
+  const tx = x => ox + x * scale;
+  const ty = z => oy + z * scale;
+
+  const vbW = 940;
+  const vbH = 1040;
+  const zoom = planPan.zoom;
+  const vw = vbW / zoom;
+  const vh = vbH / zoom;
+  const vx = (vbW - vw) / 2 - planPan.x;
+  const vy = (vbH - vh) / 2 - planPan.y;
+  svgEl.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+
+  let out = `
+    <defs>
+      <pattern id="cad-grid" width="${scale / 2}" height="${scale / 2}" patternUnits="userSpaceOnUse">
+        <path d="M ${scale / 2} 0 L 0 0 0 ${scale / 2}" fill="none" stroke="#eef2f6" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect x="-1400" y="-1400" width="3800" height="3800" fill="url(#cad-grid)" />
+  `;
+
+  // Room fills (supports both polygon and rectangular bounds)
+  for (const r of rooms) {
+    let fill = '#faf8f3';
+    if (r.id === '1.08') fill = '#eef6f0';
+    else if (r.id === '1.04') fill = preset === 'desired' ? '#e5e7eb' : '#f7efe6';
+    else if (r.id === '1.07') fill = preset === 'desired' ? '#ece8e2' : '#f6f0e6';
+    else if (r.id === '0.01') fill = '#f1f5f9';
+
+    if (r.polygon && r.polygon.length >= 3) {
+      const pts = r.polygon.map(([px, pz]) => `${tx(px)},${ty(pz)}`).join(' ');
+      out += `<polygon points="${pts}" fill="${fill}" stroke="#e2e8f0" stroke-width="1"/>`;
+    } else if (r.bounds) {
+      const { x1, z1, x2, z2 } = r.bounds;
+      out += `<rect x="${tx(x1)}" y="${ty(z1)}" width="${(x2 - x1) * scale}" height="${(z2 - z1) * scale}" fill="${fill}" stroke="#e2e8f0" stroke-width="1"/>`;
+    }
+  }
+
+  // Stairs schematic per floor
+  if (fid === '0F') {
+    for (let i = 0; i < 12; i++) {
+      const sx = tx(2.4 + i * 0.12);
+      out += `<line x1="${sx}" y1="${ty(0.32)}" x2="${sx}" y2="${ty(1.12)}" stroke="#64748b" stroke-width="1.4"/>`;
+    }
+    out += `<line x1="${tx(2.45)}" y1="${ty(0.72)}" x2="${tx(3.75)}" y2="${ty(0.72)}" stroke="#0f172a" stroke-width="1.6"/>`;
+    out += `<polygon points="${tx(3.82)},${ty(0.72)} ${tx(3.68)},${ty(0.65)} ${tx(3.68)},${ty(0.79)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(3.12)}" y="${ty(1.04)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
+  } else if (fid === '1F') {
+    for (let i = 0; i < 9; i++) {
+      const sy = ty(0.45 + i * 0.14);
+      out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.02)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
+    }
+    out += `<line x1="${tx(2.62)}" y1="${ty(1.58)}" x2="${tx(2.62)}" y2="${ty(0.5)}" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<polygon points="${tx(2.62)},${ty(0.42)} ${tx(2.55)},${ty(0.56)} ${tx(2.69)},${ty(0.56)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(2.62)}" y="${ty(0.36)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
+    out += `<text x="${tx(3.66)}" y="${ty(0.78)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
+  } else if (fid === '2F') {
+    out += `<rect x="${tx(2.22)}" y="${ty(0.28)}" width="${0.85 * scale}" height="${1.08 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 3"/>`;
+    out += `<text x="${tx(2.64)}" y="${ty(0.84)}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAIRS ↓</text>`;
+    // Loft hatch symbol (dakl.) centered in 1.09 (3.00m x 1.90m)
+    out += `<rect x="${tx(4.22)}" y="${ty(4.8)}" width="${0.72 * scale}" height="${0.72 * scale}" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    out += `<text x="${tx(4.58)}" y="${ty(5.2)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">dakl.</text>`;
+  }
+
+  // Toggleable 2D Furniture & Fixtures line art (synced with Current vs Desired)
+  if (showFurniture) {
+    if (fid === '0F') {
+      out += `<rect x="${tx(2.24)}" y="${ty(1.62)}" width="${0.36 * scale}" height="${0.66 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+      out += `<text x="${tx(2.42)}" y="${ty(1.98)}" text-anchor="middle" font-size="8" font-weight="600" fill="#475569">MK</text>`;
+    } else if (fid === '1F') {
+      if (preset === 'current') {
+        // Current 1.04 Bathroom: North tub, East vanity, SE quarter-round shower, SW curtain
+        out += `<rect x="${tx(4.25)}" y="${ty(0.24)}" width="${1.72 * scale}" height="${0.76 * scale}" rx="6" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+        out += `<text x="${tx(5.11)}" y="${ty(0.65)}" text-anchor="middle" font-size="8.5" fill="#64748b">Tub</text>`;
+        out += `<rect x="${tx(5.52)}" y="${ty(1.78)}" width="${0.46 * scale}" height="${1.02 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+        out += `<path d="M ${tx(6.0)} ${ty(3.15)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.03)} L ${tx(6.0)} ${ty(4.03)} Z" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+      } else {
+        // Desired 1.04 Bathroom: Concrete shower partition, floating oak vanity, stacked W/D, oak shelves
+        out += `<rect x="${tx(5.12)}" y="${ty(0.2)}" width="${0.14 * scale}" height="${1.38 * scale}" fill="#64748b"/>`;
+        out += `<rect x="${tx(4.26)}" y="${ty(0.22)}" width="${0.82 * scale}" height="${0.46 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
+        out += `<text x="${tx(4.67)}" y="${ty(0.49)}" text-anchor="middle" font-size="8" fill="#475569">Vanity</text>`;
+        out += `<text x="${tx(5.62)}" y="${ty(0.85)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
+        out += `<rect x="${tx(4.28)}" y="${ty(3.32)}" width="${0.62 * scale}" height="${0.62 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
+        out += `<text x="${tx(4.59)}" y="${ty(3.67)}" text-anchor="middle" font-size="9" fill="#475569">W/D</text>`;
+        out += `<rect x="${tx(5.55)}" y="${ty(2.98)}" width="${0.42 * scale}" height="${0.92 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+      }
+      // 1.05 Sofa + Bar Lounge counter + 1.06 Kitchen (extends to East wall) + CV
+      out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(3.88)}" y="${ty(5.78)}" width="${0.42 * scale}" height="${0.36 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
+      out += `<text x="${tx(4.09)}" y="${ty(6.0)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">CV</text>`;
+    } else if (fid === '2F') {
+      out += `<circle cx="${tx(5.12)}" cy="${ty(1.15)}" r="${0.76 * scale}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>`;
+      out += `<text x="${tx(5.12)}" y="${ty(1.19)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Spa</text>`;
+      // 1.10 Bedroom bed, side desk & alcove shelf
+      out += `<rect x="${tx(0.32)}" y="${ty(0.5)}" width="${1.4 * scale}" height="${1.9 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(1.63)}" y="${ty(2.36)}" width="${0.42 * scale}" height="${0.88 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
+      out += `<rect x="${tx(0.89)}" y="${ty(3.38)}" width="${0.34 * scale}" height="${0.72 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
+      // 1.10 Home Office pine wardrobe (against alcove South wall) & South-wall desk
+      out += `<rect x="${tx(1.31)}" y="${ty(4.2)}" width="${0.82 * scale}" height="${0.52 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.1"/>`;
+      out += `<rect x="${tx(0.84)}" y="${ty(5.38)}" width="${1.44 * scale}" height="${0.76 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+      // 1.07 Upright Fridge (near SW door corner)
+      out += `<rect x="${tx(2.22)}" y="${ty(2.44)}" width="${0.56 * scale}" height="${0.58 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+      out += `<text x="${tx(2.5)}" y="${ty(2.77)}" text-anchor="middle" font-size="8.5" fill="#475569">Fridge</text>`;
+    }
+  }
+
+  // Walls + Openings (clickable)
+  for (const w of walls) {
+    const dx = w.x2 - w.x1;
+    const dz = w.z2 - w.z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.05) continue;
+
+    const ux = dx / len;
+    const uz = dz / len;
+    const nx = -uz;
+    const nz = ux;
+    const isSel = selectedWallId === w.id;
+    const thickness = w.thickness || 0.14;
+    const sw = Math.max(4, thickness * scale);
+    const stroke = w.removed
+      ? '#fca5a5'
+      : isSel
+        ? '#06b6d4'
+        : w.exterior
+          ? '#0f172a'
+          : '#334155';
+    const dash = w.removed ? 'stroke-dasharray="6 5"' : '';
+
+    out += `<line class="wall-svg" data-wall-id="${w.id}" x1="${tx(w.x1)}" y1="${ty(w.z1)}" x2="${tx(w.x2)}" y2="${ty(w.z2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="square" ${dash}/>`;
+
+    if (!w.removed) {
+      for (const op of w.openings || []) {
+        const ox1 = w.x1 + ux * op.offset;
+        const oz1 = w.z1 + uz * op.offset;
+        const ox2 = w.x1 + ux * (op.offset + op.width);
+        const oz2 = w.z1 + uz * (op.offset + op.width);
+        out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#ffffff" stroke-width="${sw + 2}" pointer-events="none"/>`;
+
+        if (op.type === 'window') {
+          out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#0284c7" stroke-width="3.5" pointer-events="none"/>`;
+        } else if (op.type === 'door') {
+          const rPx = op.width * scale;
+          const lx = tx(ox1 + nx * op.width);
+          const ly = ty(oz1 + nz * op.width);
+          out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${lx}" y2="${ly}" stroke="#0f172a" stroke-width="2" pointer-events="none"/>`;
+          out += `<path d="M ${lx} ${ly} A ${rPx} ${rPx} 0 0 1 ${tx(ox2)} ${ty(oz2)}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>`;
+        }
+      }
+    }
+  }
+
+  // Room Labels & Smoke Detectors
+  if (showLabels) {
+    for (const r of rooms) {
+      if (r.smokeDetector) {
+        out += `<circle cx="${tx(r.smokeDetector.x)}" cy="${ty(r.smokeDetector.z)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>`;
+      }
+      if (r.labelPos) {
+        out += `<text x="${tx(r.labelPos[0])}" y="${ty(r.labelPos[1])}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${r.name}</text>`;
+        if (r.blueprintNote) {
+          out += `<text x="${tx(r.labelPos[0])}" y="${ty(r.labelPos[1]) + 14}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">${r.blueprintNote}</text>`;
+        }
+      }
+      if (r.secondaryLabel) {
+        out += `<text x="${tx(r.secondaryLabel.pos[0])}" y="${ty(r.secondaryLabel.pos[1])}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${r.secondaryLabel.text}</text>`;
+      }
+    }
+  }
+
+  // Metric Dimensions, Scale Bar & North Arrow
+  if (showDimensions) {
+    const fw = house.footprint?.width || 6.2;
+    const fd = house.footprint?.depth || 6.4;
+    out += `
+      <line x1="${tx(0)}" y1="${ty(fd + 0.35)}" x2="${tx(fw)}" y2="${ty(fd + 0.35)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(0)}" y1="${ty(fd + 0.25)}" x2="${tx(0)}" y2="${ty(fd + 0.45)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(fw)}" y1="${ty(fd + 0.25)}" x2="${tx(fw)}" y2="${ty(fd + 0.45)}" stroke="#334155" stroke-width="1.2"/>
+      <text x="${tx(fw / 2)}" y="${ty(fd + 0.55)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${fw.toFixed(2)} m</text>
+
+      <line x1="${tx(-0.48)}" y1="${ty(0)}" x2="${tx(-0.48)}" y2="${ty(fd)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(-0.58)}" y1="${ty(0)}" x2="${tx(-0.38)}" y2="${ty(0)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(-0.58)}" y1="${ty(fd)}" x2="${tx(-0.38)}" y2="${ty(fd)}" stroke="#334155" stroke-width="1.2"/>
+      <text x="${tx(-0.68)}" y="${ty(fd / 2)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ${tx(-0.68)} ${ty(fd / 2)})">${fd.toFixed(2)} m</text>
+
+      <!-- North Compass -->
+      <g transform="translate(${tx(fw + 0.55)}, ${ty(0.55)})">
+        <circle r="18" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
+        <polygon points="0,-12 5,4 0,0 -5,4" fill="#0f172a"/>
+        <text y="-15" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">N</text>
+      </g>
+
+      <!-- Scale Bar (2m) -->
+      <g transform="translate(${tx(fw - 2.0)}, ${ty(fd + 0.85)})">
+        <rect x="0" y="0" width="${scale}" height="6" fill="#0f172a"/>
+        <rect x="${scale}" y="0" width="${scale}" height="6" fill="#fff" stroke="#0f172a" stroke-width="1"/>
+        <text x="0" y="18" font-size="9.5" fill="#475569">0</text>
+        <text x="${scale}" y="18" text-anchor="middle" font-size="9.5" fill="#475569">1m</text>
+        <text x="${scale * 2}" y="18" text-anchor="middle" font-size="9.5" fill="#475569">2m</text>
+      </g>
+    `;
+  }
+
+  svgEl.innerHTML = out;
+}

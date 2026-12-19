@@ -1,0 +1,336 @@
+import { MATERIAL_OPTIONS, normalizeMaterialKey } from '../materials/proceduralMaterials.js';
+import { resolveWallMaterials } from '../scene/wallBuilder.js';
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+/**
+ * Interactive Renovation Studio: wall selection, perpendicular sliding, coordinate/thickness edits,
+ * remove/restore, Side A/B material finishes, opening CRUD, floor ceiling heights, undo/redo, JSON import/export.
+ */
+export class RenovationStudio {
+  constructor({ state, baselineHouse, onChange, onToast }) {
+    this.state = state;
+    this.baselineHouse = baselineHouse;
+    this.onChange = onChange;
+    this.onToast = onToast;
+
+    this.undoStack = [];
+    this.redoStack = [];
+    this.maxHistory = 40;
+
+    this.drawerEl = document.getElementById('renovate-drawer');
+    this.btnToggle = document.getElementById('btn-renovate');
+    this.btnClose = document.getElementById('btn-close-drawer');
+    this.btnUndo = document.getElementById('btn-undo');
+    this.btnRedo = document.getElementById('btn-redo');
+
+    this.bindUI();
+  }
+
+  pushHistory() {
+    this.undoStack.push(deepClone(this.state.house));
+    if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
+    this.redoStack.length = 0;
+    this.updateHistoryButtons();
+  }
+
+  undo() {
+    if (!this.undoStack.length) return;
+    this.redoStack.push(deepClone(this.state.house));
+    this.state.house = this.undoStack.pop();
+    this.updateHistoryButtons();
+    this.onChange();
+    this.onToast('Undid last change');
+  }
+
+  redo() {
+    if (!this.redoStack.length) return;
+    this.undoStack.push(deepClone(this.state.house));
+    this.state.house = this.redoStack.pop();
+    this.updateHistoryButtons();
+    this.onChange();
+    this.onToast('Redid change');
+  }
+
+  updateHistoryButtons() {
+    if (this.btnUndo) this.btnUndo.disabled = this.undoStack.length === 0;
+    if (this.btnRedo) this.btnRedo.disabled = this.redoStack.length === 0;
+  }
+
+  toggleDrawer(force) {
+    this.state.renovateOpen = typeof force === 'boolean' ? force : !this.state.renovateOpen;
+    this.drawerEl.classList.toggle('closed', !this.state.renovateOpen);
+    this.btnToggle.classList.toggle('cyan-active', this.state.renovateOpen);
+    if (!this.state.renovateOpen && this.state.selectedWallId) {
+      this.state.selectedWallId = null;
+      this.onChange();
+    }
+  }
+
+  selectWall(wallId) {
+    this.state.selectedWallId = wallId;
+    if (wallId && !this.state.renovateOpen) {
+      this.toggleDrawer(true);
+    }
+    this.onChange();
+  }
+
+  getSelectedWall() {
+    return this.state.house.walls.find(w => w.id === this.state.selectedWallId) || null;
+  }
+
+  refreshUI() {
+    this.updateHistoryButtons();
+
+    for (const f of this.state.house.floors) {
+      const inp = document.getElementById(`inp-ceil-${f.id}`);
+      if (inp) inp.value = f.ceilingHeight.toFixed(2);
+    }
+
+    const wall = this.getSelectedWall();
+    const noMsg = document.getElementById('no-wall-msg');
+    const ctrls = document.getElementById('wall-controls');
+
+    if (!wall) {
+      noMsg.style.display = 'block';
+      ctrls.style.display = 'none';
+      return;
+    }
+
+    noMsg.style.display = 'none';
+    ctrls.style.display = 'flex';
+    document.getElementById('sel-wall-name').textContent = `${wall.name || wall.id} (${wall.floor})`;
+
+    const remBtn = document.getElementById('btn-toggle-wall-removed');
+    remBtn.textContent = wall.removed ? 'Restore Wall' : 'Remove Wall';
+    remBtn.classList.toggle('danger', !wall.removed);
+
+    document.getElementById('inp-wall-x1').value = wall.x1.toFixed(2);
+    document.getElementById('inp-wall-z1').value = wall.z1.toFixed(2);
+    document.getElementById('inp-wall-x2').value = wall.x2.toFixed(2);
+    document.getElementById('inp-wall-z2').value = wall.z2.toFixed(2);
+    document.getElementById('inp-wall-thick').value = (wall.thickness || 0.14).toFixed(2);
+
+    const { matA, matB } = resolveWallMaterials(wall, this.state.house, this.state.preset);
+    const fillSelect = (elId, currentVal) => {
+      const sel = document.getElementById(elId);
+      const normVal = normalizeMaterialKey(currentVal);
+      sel.innerHTML = MATERIAL_OPTIONS.map(
+        ([k, lbl]) => `<option value="${k}" ${k === normVal ? 'selected' : ''}>${lbl}</option>`
+      ).join('');
+    };
+    fillSelect('sel-wall-matA', matA);
+    fillSelect('sel-wall-matB', matB);
+
+    const list = document.getElementById('openings-list');
+    list.innerHTML = '';
+    (wall.openings || []).forEach((op, idx) => {
+      const div = document.createElement('div');
+      div.className = 'opening-item';
+      div.innerHTML = `
+        <div class="opening-head">
+          <span>${op.type.toUpperCase()} #${idx + 1}</span>
+          <button class="btn btn-sm danger" data-del="${idx}">Delete</button>
+        </div>
+        <div class="opening-grid">
+          <label>Offset (m)<input type="number" step="0.05" value="${op.offset.toFixed(2)}" data-k="offset" /></label>
+          <label>Width (m)<input type="number" step="0.05" value="${op.width.toFixed(2)}" data-k="width" /></label>
+          <label>Height (m)<input type="number" step="0.05" value="${op.height.toFixed(2)}" data-k="height" /></label>
+          ${
+            op.type === 'window'
+              ? `<label>Sill (m)<input type="number" step="0.05" value="${(op.sill ?? 0.85).toFixed(2)}" data-k="sill" /></label>`
+              : ''
+          }
+        </div>
+      `;
+      div.querySelector('[data-del]').onclick = () => {
+        this.pushHistory();
+        wall.openings.splice(idx, 1);
+        this.onChange();
+      };
+      div.querySelectorAll('input').forEach(inp => {
+        inp.onchange = () => {
+          this.pushHistory();
+          op[inp.dataset.k] = Math.max(0.05, parseFloat(inp.value) || 0.5);
+          this.onChange();
+        };
+      });
+      list.appendChild(div);
+    });
+  }
+
+  slideSelectedWall(delta) {
+    const wall = this.getSelectedWall();
+    if (!wall) return;
+    const len = Math.hypot(wall.x2 - wall.x1, wall.z2 - wall.z1);
+    if (len < 0.05) return;
+
+    this.pushHistory();
+    const nx = -(wall.z2 - wall.z1) / len;
+    const nz = (wall.x2 - wall.x1) / len;
+    wall.x1 = Number((wall.x1 + nx * delta).toFixed(3));
+    wall.x2 = Number((wall.x2 + nx * delta).toFixed(3));
+    wall.z1 = Number((wall.z1 + nz * delta).toFixed(3));
+    wall.z2 = Number((wall.z2 + nz * delta).toFixed(3));
+    this.onChange();
+  }
+
+  addOpening(type) {
+    const wall = this.getSelectedWall();
+    if (!wall) return;
+
+    this.pushHistory();
+    const len = Math.hypot(wall.x2 - wall.x1, wall.z2 - wall.z1);
+    const width = Math.min(0.9, Math.max(0.45, len * 0.4));
+    wall.openings = wall.openings || [];
+    wall.openings.push({
+      id: `op_${Date.now()}`,
+      type,
+      offset: Number(Math.max(0.15, (len - width) / 2).toFixed(2)),
+      width: Number(width.toFixed(2)),
+      sill: type === 'window' ? 0.85 : 0,
+      height: type === 'window' ? 1.25 : 2.08,
+      style: type === 'door' ? 'flush_white' : 'standard'
+    });
+    this.onChange();
+  }
+
+  bindUI() {
+    this.btnToggle.onclick = () => this.toggleDrawer();
+    this.btnClose.onclick = () => this.toggleDrawer(false);
+    this.btnUndo.onclick = () => this.undo();
+    this.btnRedo.onclick = () => this.redo();
+
+    // Keyboard shortcuts for Undo/Redo
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        if (this.undoStack.length) {
+          e.preventDefault();
+          this.undo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        if (this.redoStack.length) {
+          e.preventDefault();
+          this.redo();
+        }
+      }
+    });
+
+    // Floor ceiling heights
+    ['0F', '1F', '2F'].forEach(fid => {
+      const inp = document.getElementById(`inp-ceil-${fid}`);
+      if (!inp) return;
+      inp.onchange = e => {
+        const floor = this.state.house.floors.find(f => f.id === fid);
+        if (!floor) return;
+        this.pushHistory();
+        floor.ceilingHeight = Math.max(2.0, Math.min(4.2, parseFloat(e.target.value) || 2.6));
+        this.onChange();
+      };
+    });
+
+    // Wall actions
+    document.getElementById('btn-toggle-wall-removed').onclick = () => {
+      const wall = this.getSelectedWall();
+      if (!wall) return;
+      this.pushHistory();
+      wall.removed = !wall.removed;
+      this.onChange();
+    };
+
+    document.getElementById('btn-slide-neg').onclick = () => this.slideSelectedWall(-0.1);
+    document.getElementById('btn-slide-pos').onclick = () => this.slideSelectedWall(0.1);
+
+    ['x1', 'z1', 'x2', 'z2'].forEach(coord => {
+      document.getElementById(`inp-wall-${coord}`).onchange = e => {
+        const wall = this.getSelectedWall();
+        const val = parseFloat(e.target.value);
+        if (!wall || Number.isNaN(val)) return;
+        this.pushHistory();
+        wall[coord] = Number(val.toFixed(3));
+        this.onChange();
+      };
+    });
+
+    document.getElementById('inp-wall-thick').onchange = e => {
+      const wall = this.getSelectedWall();
+      if (!wall) return;
+      this.pushHistory();
+      wall.thickness = Math.max(0.06, Math.min(0.45, parseFloat(e.target.value) || 0.14));
+      this.onChange();
+    };
+
+    document.getElementById('sel-wall-matA').onchange = e => {
+      const wall = this.getSelectedWall();
+      if (!wall) return;
+      this.pushHistory();
+      wall.sideA = e.target.value;
+      wall.manualMatA = e.target.value;
+      this.onChange();
+    };
+
+    document.getElementById('sel-wall-matB').onchange = e => {
+      const wall = this.getSelectedWall();
+      if (!wall) return;
+      this.pushHistory();
+      wall.sideB = e.target.value;
+      wall.manualMatB = e.target.value;
+      this.onChange();
+    };
+
+    document.getElementById('btn-add-door').onclick = () => this.addOpening('door');
+    document.getElementById('btn-add-win').onclick = () => this.addOpening('window');
+    document.getElementById('btn-add-pass').onclick = () => this.addOpening('passage');
+
+    // JSON Export / Import / Reset
+    document.getElementById('btn-export-json').onclick = () => {
+      const payload = { ...this.state.house, activePreset: this.state.preset };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'dutch-bovenwoning-design.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      this.onToast('Exported houseData JSON');
+    };
+
+    const fileInp = document.getElementById('file-import-json');
+    document.getElementById('btn-import-json').onclick = () => fileInp.click();
+    fileInp.onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.floors) && Array.isArray(parsed.walls)) {
+            this.pushHistory();
+            this.state.house = parsed;
+            if (parsed.activePreset === 'current' || parsed.activePreset === 'desired') {
+              this.state.preset = parsed.activePreset;
+            }
+            this.state.selectedWallId = null;
+            this.onChange();
+            this.onToast('Imported houseData JSON');
+          } else {
+            this.onToast('Invalid houseData JSON structure');
+          }
+        } catch {
+          this.onToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+      fileInp.value = '';
+    };
+
+    document.getElementById('btn-reset-house').onclick = () => {
+      this.pushHistory();
+      this.state.house = deepClone(this.baselineHouse);
+      this.state.selectedWallId = null;
+      this.onChange();
+      this.onToast('Reset to baseline houseData.json');
+    };
+  }
+}
