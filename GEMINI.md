@@ -67,11 +67,11 @@ Follow this strict precedence order whenever reconciling details:
 * **`1.02` Hallway (`verkeersruimte`)** — Center core:
   * **Floor**: Older beige/terracotta-toned hallway vinyl/carpet with dark rectangular runner mat.
   * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) with white-painted newel post, handrail, and solid white cheek panel meeting the street-stair door frame.
-  * **North-East (directly opposite `1.03 Toilet`)**: Flush white door (handle on left/West side) spanning between the white stair cheek panel and the `1.04` Bathroom door corner, opening onto the stairs going DOWN Westward to the `0F` West street door, with plastered bulkhead above.
-  * **East wall (immediately adjacent to `z = 1.22` corner)**: Door into `1.04` Bathroom featuring a large frosted/textured upper glass pane, solid lower panel, and a tall **2-door white overhead cupboard (`bovenkast`)** running up to the ceiling.
-  * **South wall**: Solid white door into `1.03` Toilet.
-  * **West wall**: Open doorway into `1.05` Living Room.
-  * **South-West corner niche** (immediately South of the `1.05` doorway): White 4-cubby shelf with woven wicker baskets and an ornate gold-framed rectangular mirror above it.
+  * **North-East (directly opposite `1.03 Toilet`)**: Flush white door (handle on left/West side) at `z = 2.18 m`, spanning between the white stair cheek panel and the `1.04` Bathroom door corner, opening onto the landing/stairs going DOWN to the `0F` West street door, with plastered bulkhead above.
+  * **East wall (tightly sandwiched between `z = 2.18 m` street-stair door and `z = 3.15 m` toilet door)**: Door into `1.04` Bathroom (`z = 2.23–3.07 m`) featuring a large frosted/textured upper glass pane, solid lower panel, and a tall **2-door white overhead cupboard (`bovenkast`)** running up to the ceiling.
+  * **South wall (`z = 3.15 m`)**: Solid white door into `1.03` Toilet immediately adjacent to the right jamb of the `1.04` Bathroom door.
+  * **West wall**: Open doorway into `1.05` Living Room (`z = 2.48–3.36 m`), directly facing the frosted `1.04` Bathroom door.
+  * **South-West corner niche** (`z = 3.15–3.88 m`, recessed between `1.03` and the `1.05` doorway): White 4-cubby shelf with woven wicker baskets and an ornate gold-framed rectangular mirror above it.
   * **Blueprint markers**: Ceiling smoke detector, `vluchtafstand: 15m`.
 * **`1.03` Toilet (`toiletruimte`)** — Compact WC South of `1.02`:
   * Entered from `1.02` South wall.
@@ -82,7 +82,7 @@ Follow this strict precedence order whenever reconciling details:
     * **North wall**: Full-width built-in white bathtub with tiled front apron and wall-mounted chrome thermostatic mixer + handheld shower.
     * **East wall**: White vertical ladder towel radiator near the tub, framed print + chrome towel ring, beech-wood vanity cabinet with integrated white sink, mirror with beech 4-spotlight canopy above, and right-side beech drawers/shelves.
     * **South-East corner**: Quarter-round curved glass corner shower enclosure with white frame and white shower tray.
-    * **South-West corner**: Utility/pipe alcove behind a hanging printed fabric curtain.
+    * **South-West corner**: Utility/pipe alcove containing the **CV boiler (`CV`)** behind a hanging printed fabric curtain.
     * **West wall**: Frosted-glass door to `1.02`, slatted bamboo towel shelf, tall beech glass-door cabinet, and small high frosted window above the cabinet into `1.03`.
   * **`desired` Preset (Renovation Target)**:
     * **Finishes**: Large-format warm grey concrete wall tiles, dark charcoal-grey floor tiles, smooth white ceiling with 3 recessed warm spotlights.
@@ -93,14 +93,14 @@ Follow this strict precedence order whenever reconciling details:
 * **`1.05` Living Room (`verblijfsruimte`)** — L-shaped West & South bay:
   * **Floor**: Dark espresso/charcoal wood laminate flooring.
   * **West exterior wall**: 4 tall windows fitted with **black Venetian blinds**, continuous white windowsill/radiator boxing running the full length, and vertical white heating pipes between window bays.
-  * **Center core South face**: Built-in full-height rectangular recessed alcove/niche facing South into the main living bay.
+  * **Center core South face (`z = 4.25 m`)**: Built-in full-height rectangular recessed alcove/niche (`x = 2.48–3.25 m`, recessed North to `z = 3.88 m`) housing the wine fridge, with flush left/right wall piers meeting the kitchen wall at a 90° corner.
   * **Lighting**: White ceiling fan with central globe light in the South living bay; 3-spot linear ceiling light toward the North window corridor.
-  * **South-East wall**: 8-pane white-framed French glass door opening into `1.06`.
-  * **South wall**: Solid wall (marked `opstelplaats kooktoestel` on the older blueprint).
+  * **South-East wall (`x = 3.80 m`)**: Centered 8-pane white-framed French glass door (`z = 4.83–5.69 m`) opening into `1.06` Kitchen, flanked by wine rack on the North side and tall glass display cabinet on the South side.
+  * **South wall (`z = 6.31 m`)**: Recessed white closet/door alcove with raised step near the SE corner.
   * **North end of West passage**: Doorway with **2 dark steps going up** (door includes a lower cat flap) leading into the enclosed raised **North Bar Lounge**.
-* **`1.06` Tech Room / Current Kitchen (`tech. ruimte`)** — South-East corner of `1F`:
-  * Accessed through the 8-pane French glass door from `1.05`.
-  * Extends all the way back to the East exterior wall (`x = 3.80–6.02 m`, `z = 4.10–6.22 m`) with continuous dark kitchen tile flooring, white ceramic tiled walls, utility/kitchen counters & upper cabinets, and CV boiler (`CV`) in the SW corner.
+* **`1.06` Kitchen** — South-East corner of `1F`:
+  * Accessed through the centered 8-pane French glass door from `1.05`.
+  * Extends all the way back to the East exterior wall (`x = 3.80–6.02 m`, `z = 4.10–6.22 m`) with continuous dark kitchen tile flooring, white ceramic tiled walls, East exterior window, and kitchen counters/upper cabinets (`CV` boiler is in `1.04` Bathroom SW corner).
 
 ### Level `2F` — Second Floor (`y = 5.85 m`)
 * **`1.07` 2F Hallway (`verkeersruimte`)** — Center landing with South-East corridor jog:

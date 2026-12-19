@@ -111,51 +111,54 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn1 = layers['1F'].furniture;
   const ceil1 = layers['1F'].ceilings;
 
-  // 1.02 Curved/winder carpeted staircase climbing UP to 2F
+  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (foot right beside 1.05 doorway at z=2.45)
   const stair1 = house.stairs?.find(s => s.id === 'stair_1f_to_2f');
   const steps1 = stair1?.steps || 13;
   const rise1 = (y2 - y1) / steps1;
   for (let i = 0; i < steps1; i++) {
     const t = i / Math.max(1, steps1 - 1);
-    const sx = 2.62 + (t > 0.65 ? (t - 0.65) * 1.4 : 0);
-    const sz = 1.65 - Math.min(t / 0.65, 1.0) * 1.15;
+    const sx = 2.6 + (t > 0.7 ? (t - 0.7) * 1.6 : 0);
+    const sz = 2.45 - Math.min(t / 0.7, 1.0) * 1.85;
     addBox(fix1, 0.82, rise1, 0.22, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
   }
-  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=1.22
-  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 1.66, 'white_trim');
-  addBox(fix1, 0.08, 1.48, 0.44, 3.04, y1 + 0.74, 1.44, 'white_trim');
-  addBox(fix1, 0.06, 0.06, 0.52, 3.04, y1 + 1.02, 1.42, 'white_trim');
+  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=2.18
+  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 2.48, 'white_trim');
+  addBox(fix1, 0.08, 1.48, 0.3, 3.04, y1 + 0.74, 2.33, 'white_trim');
+  addBox(fix1, 0.06, 0.06, 0.36, 3.04, y1 + 1.02, 2.32, 'white_trim');
   // Bulkhead wall above the flush white street-stair door housing upper winder turn to 2F
-  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 1.22, 'white_plaster');
+  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 2.18, 'white_plaster');
 
-  // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror + dark doormat
-  addBox(furn1, 0.72, 0.72, 0.34, 2.65, y1 + 0.36, 3.98, 'white_trim');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.48, y1 + 0.2, 3.96, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.82, y1 + 0.2, 3.96, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.48, y1 + 0.52, 3.96, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.82, y1 + 0.52, 3.96, 'wicker');
-  addBox(furn1, 0.62, 0.86, 0.04, 2.65, y1 + 1.48, 4.14, 'gold_frame');
-  addBox(furn1, 0.52, 0.76, 0.05, 2.65, y1 + 1.48, 4.13, 'chrome');
-  addBox(furn1, 0.58, 0.015, 1.32, 3.62, y1 + 0.01, 2.15, 'entry_mat_tile', false);
+  // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.88 niche wall) + dark W-E runner mat
+  addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 3.64, 'white_trim');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 3.6, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.2, 3.6, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.52, 3.6, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.52, 3.6, 'wicker');
+  addBox(furn1, 0.62, 0.86, 0.04, 2.7, y1 + 1.48, 3.81, 'gold_frame');
+  addBox(furn1, 0.52, 0.76, 0.05, 2.7, y1 + 1.48, 3.8, 'chrome');
+  addBox(furn1, 1.18, 0.015, 0.56, 3.34, y1 + 0.01, 2.7, 'entry_mat_tile', false);
+  // Light switch beside 1.03 Toilet door
+  addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 3.09, 'white_trim', false);
 
   // 1.03 Toilet WC
   addBox(furn1, 0.38, 0.42, 0.54, 3.72, y1 + 0.21, 3.9, 'ceramic_white');
   addBox(furn1, 0.38, 0.42, 0.16, 3.72, y1 + 0.62, 4.1, 'ceramic_white');
 
-  // 1.05 Living Room: continuous white sill/radiator boxing + heating pipes + recessed alcove + 2 steps up to Bar Lounge
-  addBox(fix1, 0.28, 0.64, 5.95, 0.32, y1 + 0.32, 3.18, 'white_trim');
+  // 1.05 Living Room: continuous white sill/radiator boxing + heating pipes + recessed wine-fridge alcove lintel + 2 steps up to Bar Lounge
+  addBox(fix1, 0.28, 0.64, 5.95, 0.32, y1 + 0.322, 3.18, 'white_trim');
   [1.75, 3.15, 4.55].forEach(pz => {
     addBox(fix1, 0.03, h1, 0.03, 0.24, y1 + h1 / 2, pz, 'white_trim', false);
   });
-  // Built-in recessed alcove surround on South face of 1.02 core
-  addBox(fix1, 0.42, h1, 0.36, 2.38, y1 + h1 / 2, 4.44, 'white_plaster');
-  addBox(fix1, 0.42, h1, 0.36, 3.55, y1 + h1 / 2, 4.44, 'white_plaster');
-  addBox(fix1, 0.8, Math.max(0.2, h1 - 2.02), 0.36, 2.96, y1 + 2.02 + Math.max(0.2, h1 - 2.02) / 2, 4.44, 'white_plaster');
+  // Recessed wine-fridge alcove header lintel flush at z=4.25 (between x=2.48 and x=3.25)
+  addBox(fix1, 0.82, Math.max(0.2, h1 - 2.02), 0.14, 2.865, y1 + 2.02 + Math.max(0.2, h1 - 2.02) / 2, 4.25, 'white_plaster');
+  // Recessed white closet/door alcove with raised step on South wall of 1.05 (IMG_105_kitchen_entry_alcove.jpg)
+  addBox(fix1, 0.92, 0.12, 0.24, 2.52, y1 + 0.062, 6.1, 'dark_wood_laminate');
+  addBox(fix1, 0.82, 2.04, 0.06, 2.52, y1 + 1.12, 6.18, 'white_trim');
   // 2 dark steps up into North Bar Lounge
-  addBox(fix1, 0.96, 0.17, 0.28, 1.15, y1 + 0.085, 0.34, 'dark_wood_laminate');
-  addBox(fix1, 0.96, 0.34, 0.26, 1.15, y1 + 0.17, 0.14, 'dark_wood_laminate');
+  addBox(fix1, 0.96, 0.17, 0.28, 1.15, y1 + 0.087, 0.34, 'dark_wood_laminate');
+  addBox(fix1, 0.96, 0.34, 0.26, 1.15, y1 + 0.172, 0.14, 'dark_wood_laminate');
 
-  // 1.05 Ceiling Fan + 3-spot linear rail + Lounge sofa + Bar Lounge counter
+  // 1.05 Ceiling Fan + 3-spot linear rail + Lounge sofa + Wine fridge, Wine rack, Display cabinet + Bar Lounge counter
   const fanY = y1 + h1 - 0.22;
   addBox(ceil1, 0.06, 0.22, 0.06, 1.45, fanY + 0.1, 5.1, 'white_trim', false);
   addBox(ceil1, 1.15, 0.02, 0.14, 1.45, fanY, 5.1, 'white_trim', false);
@@ -163,18 +166,28 @@ function buildStairsAndFixtures(layers, house, preset) {
   // 3-spot linear ceiling light in North window corridor
   addBox(ceil1, 0.08, 0.04, 0.72, 1.15, y1 + h1 - 0.04, 2.15, 'chrome', false);
 
-  addBox(furn1, 0.92, 0.42, 2.25, 0.95, y1 + 0.21, 5.05, 'sofa_charcoal');
-  addBox(furn1, 0.22, 0.74, 2.25, 0.56, y1 + 0.37, 5.05, 'sofa_charcoal');
-  addBox(furn1, 1.45, 0.42, 0.88, 1.85, y1 + 0.21, 5.74, 'sofa_charcoal');
+  addBox(furn1, 0.92, 0.42, 2.25, 0.95, y1 + 0.212, 5.05, 'sofa_charcoal');
+  addBox(furn1, 0.22, 0.74, 2.25, 0.56, y1 + 0.372, 5.05, 'sofa_charcoal');
+  addBox(furn1, 1.45, 0.42, 0.88, 1.85, y1 + 0.212, 5.74, 'sofa_charcoal');
+  // Wine fridge inside recessed alcove + wine rack left of kitchen door + tall glass display cabinet right of kitchen door
+  addBox(furn1, 0.56, 1.62, 0.34, 2.86, y1 + 0.812, 4.08, 'dark_metal');
+  addBox(furn1, 0.3, 0.84, 0.42, 3.58, y1 + 0.422, 4.54, 'dark_metal');
+  addBox(furn1, 0.4, 1.78, 0.48, 3.52, y1 + 0.892, 5.95, 'oak_wood');
   // Bar Lounge counter
   addBox(furn1, 1.25, 1.02, 0.48, 1.15, y1 + 0.34 + 0.51, -1.15, 'dark_wood_laminate');
 
-  // 1.06 Tech Room / Current Kitchen (extends all the way to the East exterior back wall)
+  // 1.06 Kitchen (extends all the way to the East exterior back wall; CV moved to 1.04 Bathroom SW corner)
   addBox(furn1, 0.6, 0.9, 1.9, 5.7, y1 + 0.452, 5.18, 'white_trim');
-  addBox(furn1, 0.36, 0.72, 1.9, 5.82, y1 + 1.88, 5.18, 'white_trim');
-  addBox(furn1, 0.42, 0.78, 0.34, 4.08, y1 + 1.65, 5.98, 'ceramic_white'); // CV boiler
+  addBox(furn1, 0.36, 0.72, 0.54, 5.82, y1 + 1.88, 4.42, 'white_trim');
 
-  // === 1.04 BATHROOM FIXTURES DRIVEN BY houseData.json renovationPresets ===
+  // === 1.04 BATHROOM: CV BOILER (SW CORNER) + PRESET FIXTURES ===
+  // CV Boiler in bottom-left (SW) corner of 1.04 Bathroom (mounted higher in Desired above stacked W/D)
+  const cvY = preset === 'desired' ? y1 + 2.15 : y1 + 1.56;
+  addBox(fix1, 0.44, 0.72, 0.32, 4.5, cvY, 3.88, 'ceramic_white');
+  if (preset === 'current') {
+    addBox(fix1, 0.03, 1.15, 0.03, 4.44, y1 + 0.62, 3.88, 'chrome', false);
+    addBox(fix1, 0.03, 1.15, 0.03, 4.56, y1 + 0.62, 3.88, 'chrome', false);
+  }
   if (bathFixtures.has('builtin_tub_north')) {
     addBox(fix1, 1.78, 0.56, 0.82, 5.11, y1 + 0.28, 0.6, 'cream_marble_tile_with_border');
     addBox(fix1, 1.66, 0.06, 0.7, 5.11, y1 + 0.57, 0.6, 'ceramic_white');
@@ -200,13 +213,13 @@ function buildStairsAndFixtures(layers, house, preset) {
     fix1.add(cyl);
   }
   if (bathFixtures.has('printed_curtain_alcove_sw')) {
-    addBox(furn1, 0.58, 2.1, 0.06, 4.58, y1 + 1.05, 3.45, 'curtain_fabric');
+    addBox(furn1, 0.58, 2.1, 0.04, 4.56, y1 + 1.052, 3.64, 'curtain_fabric');
   }
   if (bathFixtures.has('beech_glass_cabinet_west')) {
-    addBox(furn1, 0.36, 1.65, 0.62, 4.42, y1 + 0.822, 2.96, 'beech_wood');
+    addBox(furn1, 0.36, 1.65, 0.48, 4.42, y1 + 0.822, 3.36, 'beech_wood');
   }
   if (bathFixtures.has('bamboo_shelf_west')) {
-    addBox(furn1, 0.32, 0.95, 0.38, 4.4, y1 + 0.477, 2.4, 'oak_wood');
+    addBox(furn1, 0.32, 0.95, 0.38, 4.4, y1 + 0.477, 1.86, 'oak_wood');
   }
 
   // DESIRED 1.04 Bathroom fixtures (IMG_5159 & IMG_5165)

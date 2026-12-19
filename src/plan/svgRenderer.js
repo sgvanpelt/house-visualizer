@@ -61,14 +61,14 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
     out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
-    for (let i = 0; i < 9; i++) {
-      const sy = ty(0.45 + i * 0.14);
-      out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.02)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
+    for (let i = 0; i < 11; i++) {
+      const sy = ty(0.55 + i * 0.18);
+      out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.0)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
     }
-    out += `<line x1="${tx(2.62)}" y1="${ty(1.58)}" x2="${tx(2.62)}" y2="${ty(0.5)}" stroke="#0f172a" stroke-width="1.4"/>`;
-    out += `<polygon points="${tx(2.62)},${ty(0.42)} ${tx(2.55)},${ty(0.56)} ${tx(2.69)},${ty(0.56)}" fill="#0f172a"/>`;
-    out += `<text x="${tx(2.62)}" y="${ty(0.36)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
-    out += `<text x="${tx(3.66)}" y="${ty(0.78)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
+    out += `<line x1="${tx(2.6)}" y1="${ty(2.4)}" x2="${tx(2.6)}" y2="${ty(0.6)}" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<polygon points="${tx(2.6)},${ty(0.5)} ${tx(2.53)},${ty(0.64)} ${tx(2.67)},${ty(0.64)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(2.6)}" y="${ty(0.42)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
+    out += `<text x="${tx(3.62)}" y="${ty(1.62)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
   } else if (fid === '2F') {
     out += `<rect x="${tx(2.22)}" y="${ty(0.28)}" width="${0.85 * scale}" height="${1.08 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 3"/>`;
     out += `<text x="${tx(2.64)}" y="${ty(0.84)}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAIRS ↓</text>`;
@@ -101,12 +101,15 @@ export function renderPlanSVG(svgEl, state) {
         out += `<text x="${tx(4.59)}" y="${ty(3.67)}" text-anchor="middle" font-size="9" fill="#475569">W/D</text>`;
         out += `<rect x="${tx(5.55)}" y="${ty(2.98)}" width="${0.42 * scale}" height="${0.92 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
       }
-      // 1.05 Sofa + Bar Lounge counter + 1.06 Kitchen (extends to East wall) + CV
+      // CV boiler in 1.04 Bathroom bottom-left (SW) corner
+      out += `<rect x="${tx(4.28)}" y="${ty(3.68)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
+      out += `<text x="${tx(4.5)}" y="${ty(3.89)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
+      // 1.05 Sofa, Wine fridge in alcove, Display cabinet + Bar Lounge counter + 1.06 Kitchen (extends to East wall)
       out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
+      out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
       out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
-      out += `<rect x="${tx(3.88)}" y="${ty(5.78)}" width="${0.42 * scale}" height="${0.36 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
-      out += `<text x="${tx(4.09)}" y="${ty(6.0)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">CV</text>`;
     } else if (fid === '2F') {
       out += `<circle cx="${tx(5.12)}" cy="${ty(1.15)}" r="${0.76 * scale}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>`;
       out += `<text x="${tx(5.12)}" y="${ty(1.19)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Spa</text>`;
