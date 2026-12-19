@@ -111,34 +111,34 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn1 = layers['1F'].furniture;
   const ceil1 = layers['1F'].ceilings;
 
-  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (foot right beside 1.05 doorway at z=2.45)
+  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (foot directly behind 1.05 door at z=1.75)
   const stair1 = house.stairs?.find(s => s.id === 'stair_1f_to_2f');
   const steps1 = stair1?.steps || 13;
   const rise1 = (y2 - y1) / steps1;
   for (let i = 0; i < steps1; i++) {
     const t = i / Math.max(1, steps1 - 1);
     const sx = 2.6 + (t > 0.7 ? (t - 0.7) * 1.6 : 0);
-    const sz = 2.45 - Math.min(t / 0.7, 1.0) * 1.85;
+    const sz = 1.75 - Math.min(t / 0.7, 1.0) * 1.3;
     addBox(fix1, 0.82, rise1, 0.22, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
   }
-  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=2.18
-  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 2.48, 'white_trim');
-  addBox(fix1, 0.08, 1.48, 0.3, 3.04, y1 + 0.74, 2.33, 'white_trim');
-  addBox(fix1, 0.06, 0.06, 0.36, 3.04, y1 + 1.02, 2.32, 'white_trim');
+  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=1.48
+  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 1.78, 'white_trim');
+  addBox(fix1, 0.08, 1.48, 0.3, 3.04, y1 + 0.74, 1.63, 'white_trim');
+  addBox(fix1, 0.06, 0.06, 0.36, 3.04, y1 + 1.02, 1.62, 'white_trim');
   // Bulkhead wall above the flush white street-stair door housing upper winder turn to 2F
-  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 2.18, 'white_plaster');
+  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 1.48, 'white_plaster');
 
-  // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.88 niche wall) + dark W-E runner mat
-  addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 3.64, 'white_trim');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 3.6, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.2, 3.6, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.52, 3.6, 'wicker');
-  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.52, 3.6, 'wicker');
-  addBox(furn1, 0.62, 0.86, 0.04, 2.7, y1 + 1.48, 3.81, 'gold_frame');
-  addBox(furn1, 0.52, 0.76, 0.05, 2.7, y1 + 1.48, 3.8, 'chrome');
-  addBox(furn1, 1.18, 0.015, 0.56, 3.34, y1 + 0.01, 2.7, 'entry_mat_tile', false);
+  // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
+  addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 2.9, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.2, 2.9, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.52, 2.9, 'wicker');
+  addBox(furn1, 0.28, 0.28, 0.3, 2.87, y1 + 0.52, 2.9, 'wicker');
+  addBox(furn1, 0.62, 0.86, 0.04, 2.7, y1 + 1.48, 3.11, 'gold_frame');
+  addBox(furn1, 0.52, 0.76, 0.05, 2.7, y1 + 1.48, 3.1, 'chrome');
+  addBox(furn1, 1.18, 0.015, 0.56, 3.34, y1 + 0.01, 1.98, 'entry_mat_tile', false);
   // Light switch beside 1.03 Toilet door
-  addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 3.09, 'white_trim', false);
+  addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 2.4, 'white_trim', false);
 
   // 1.03 Toilet WC
   addBox(furn1, 0.38, 0.42, 0.54, 3.72, y1 + 0.21, 3.9, 'ceramic_white');
@@ -149,6 +149,8 @@ function buildStairsAndFixtures(layers, house, preset) {
   [1.75, 3.15, 4.55].forEach(pz => {
     addBox(fix1, 0.03, h1, 0.03, 0.24, y1 + h1 / 2, pz, 'white_trim', false);
   });
+  // Narrow black bookcase in 1.05 Living North between Bar Lounge steps and hallway door (IMG_105_north_door_closed.jpg)
+  addBox(furn1, 0.24, 1.78, 0.78, 1.97, y1 + 0.892, 1.02, 'dark_metal');
   // Recessed wine-fridge alcove header lintel flush at z=4.25 (between x=2.48 and x=3.25)
   addBox(fix1, 0.82, Math.max(0.2, h1 - 2.02), 0.14, 2.865, y1 + 2.02 + Math.max(0.2, h1 - 2.02) / 2, 4.25, 'white_plaster');
   // Recessed white closet/door alcove with raised step on South wall of 1.05 (IMG_105_kitchen_entry_alcove.jpg)
@@ -214,10 +216,10 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.58, 2.1, 0.04, 4.56, y1 + 1.052, 3.64, 'curtain_fabric');
   }
   if (bathFixtures.has('beech_glass_cabinet_west')) {
-    addBox(furn1, 0.36, 1.65, 0.48, 4.42, y1 + 0.822, 3.36, 'beech_wood');
+    addBox(furn1, 0.36, 1.65, 0.56, 4.42, y1 + 0.822, 3.12, 'beech_wood');
   }
   if (bathFixtures.has('bamboo_shelf_west')) {
-    addBox(furn1, 0.32, 0.95, 0.38, 4.4, y1 + 0.477, 1.86, 'oak_wood');
+    addBox(furn1, 0.32, 0.95, 0.36, 4.4, y1 + 0.477, 2.6, 'oak_wood');
   }
 
   // DESIRED 1.04 Bathroom fixtures (IMG_5159 looking East & IMG_5165 looking West)
@@ -239,18 +241,18 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(fix1, 0.06, 0.015, 0.78, 5.84, y1 + 0.01, 3.6, 'chrome', false);
   }
   if (bathFixtures.has('floating_oak_vanity_2drawer')) {
-    // Floating 2-drawer oak vanity on East wall facing West (directly opposite West entrance door)
-    addBox(fix1, 0.46, 0.5, 0.92, 5.76, y1 + 0.62, 2.08, 'oak_wood');
-    addBox(fix1, 0.012, 0.015, 0.9, 5.525, y1 + 0.62, 2.08, 'dark_metal', false);
-    addBox(fix1, 0.48, 0.09, 0.94, 5.75, y1 + 0.915, 2.08, 'ceramic_white');
-    addBox(fix1, 0.08, 0.14, 0.04, 5.88, y1 + 1.02, 2.08, 'chrome');
-    addBox(fix1, 0.12, 0.44, 0.05, 5.68, y1 + 0.58, 1.59, 'navy_accent_wall');
+    // Floating 2-drawer oak vanity on East wall facing West (directly opposite West entrance door at z=1.54..2.38)
+    addBox(fix1, 0.46, 0.5, 0.92, 5.76, y1 + 0.62, 1.96, 'oak_wood');
+    addBox(fix1, 0.012, 0.015, 0.9, 5.525, y1 + 0.62, 1.96, 'dark_metal', false);
+    addBox(fix1, 0.48, 0.09, 0.94, 5.75, y1 + 0.915, 1.96, 'ceramic_white');
+    addBox(fix1, 0.08, 0.14, 0.04, 5.88, y1 + 1.02, 1.96, 'chrome');
+    addBox(fix1, 0.12, 0.44, 0.05, 5.68, y1 + 0.58, 1.47, 'navy_accent_wall');
   }
   if (bathFixtures.has('backlit_led_mirror_vertical_bars')) {
     // Backlit LED mirror with vertical light bars on East wall above vanity
-    addBox(fix1, 0.04, 0.68, 0.9, 5.99, y1 + 1.54, 2.08, 'chrome');
-    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 1.69, 'led_warm', false);
-    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 2.47, 'led_warm', false);
+    addBox(fix1, 0.04, 0.68, 0.9, 5.99, y1 + 1.54, 1.96, 'chrome');
+    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 1.57, 'led_warm', false);
+    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 2.35, 'led_warm', false);
   }
   if (bathFixtures.has('stacked_washer_dryer_left')) {
     // Stacked white front-loading washer & dryer in NE corner, front-loading doors facing South (+Z)

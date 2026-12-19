@@ -267,6 +267,20 @@ export function buildWallMesh(wall, floorData, context) {
           whiteHalf.position.set(cx, leafY, -0.012);
           navyHalf.position.set(cx, leafY, 0.012);
           group.add(whiteHalf, navyHalf);
+        } else if (style === 'white_catflap_open') {
+          // White interior door with lower cat flap swung open ~105° NW into 1.05 Living Room
+          const pivot = new THREE.Group();
+          pivot.position.set(op.offset + 0.02, 0, 0);
+          pivot.rotation.y = -Math.PI * 0.58;
+          const lw = ow - 0.04;
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw, leafH, 0.04), trimMat);
+          leaf.position.set(lw / 2, leafY, 0);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.055), getMaterial('dark_metal'));
+          flap.position.set(lw / 2, 0.24, 0);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.08), getMaterial('chrome'));
+          handle.position.set(lw - 0.1, 1.02, 0);
+          pivot.add(leaf, flap, handle);
+          group.add(pivot);
         } else {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);

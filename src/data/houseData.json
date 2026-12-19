@@ -45,20 +45,20 @@
           "polygon": [
             [2.15, 0.18],
             [3.04, 0.18],
-            [3.04, 2.18],
-            [4.2, 2.18],
-            [4.2, 3.15],
-            [3.25, 3.15],
-            [3.25, 3.88],
-            [2.15, 3.88]
+            [3.04, 1.48],
+            [4.2, 1.48],
+            [4.2, 2.46],
+            [3.25, 2.46],
+            [3.25, 3.18],
+            [2.15, 3.18]
           ],
-          "labelPos": [3.16, 2.75],
+          "labelPos": [3.16, 2.02],
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "vluchtafstand: 15m",
           "smokeDetector": {
             "x": 3.16,
-            "z": 2.65
+            "z": 1.94
           }
         },
         {
@@ -66,11 +66,11 @@
           "name": "1.03 Toilet",
           "bounds": {
             "x1": 3.25,
-            "z1": 3.15,
+            "z1": 2.46,
             "x2": 4.2,
             "z2": 4.25
           },
-          "labelPos": [3.72, 3.72],
+          "labelPos": [3.72, 3.35],
           "floorMaterial": "terracotta_tile",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "7dm3/s"
@@ -522,11 +522,11 @@
       "openings": [
         {
           "id": "door_102_105",
-          "type": "passage",
-          "offset": 2.3,
-          "width": 0.88,
-          "height": 2.1,
-          "style": "cased_opening"
+          "type": "door",
+          "offset": 1.32,
+          "width": 0.86,
+          "height": 2.08,
+          "style": "white_catflap_open"
         }
       ]
     },
@@ -546,7 +546,7 @@
         {
           "id": "door_102_104",
           "type": "door",
-          "offset": 2.05,
+          "offset": 1.36,
           "width": 0.84,
           "height": 2.06,
           "style": "frosted_glass_with_bovenkast",
@@ -555,8 +555,8 @@
         {
           "id": "win_103_104",
           "type": "window",
-          "offset": 3.22,
-          "width": 0.44,
+          "offset": 2.4,
+          "width": 0.4,
           "sill": 1.84,
           "height": 0.54,
           "style": "frosted_interior"
@@ -568,9 +568,9 @@
       "floor": "1F",
       "name": "1.02 Street-Stair Door Wall",
       "x1": 3.04,
-      "z1": 2.18,
+      "z1": 1.48,
       "x2": 4.2,
-      "z2": 2.18,
+      "z2": 1.48,
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -591,9 +591,9 @@
       "floor": "1F",
       "name": "1.03 Toilet Front Wall",
       "x1": 3.25,
-      "z1": 3.15,
+      "z1": 2.46,
       "x2": 4.2,
-      "z2": 3.15,
+      "z2": 2.46,
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -613,7 +613,7 @@
       "floor": "1F",
       "name": "1.03 Toilet West Wall",
       "x1": 3.25,
-      "z1": 3.15,
+      "z1": 2.46,
       "x2": 3.25,
       "z2": 4.25,
       "thickness": 0.1,
@@ -624,15 +624,29 @@
     {
       "id": "w_1f_102_niche_back",
       "floor": "1F",
-      "name": "1.02 SW Niche / 1.05 Alcove Back Wall",
+      "name": "1.02 SW Niche Back Wall",
       "x1": 2.15,
+      "z1": 3.18,
+      "x2": 3.25,
+      "z2": 3.18,
+      "thickness": 0.1,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "notes": "Back wall of 1.02 SW 4-cubby cabinet & ornate gold mirror niche.",
+      "openings": []
+    },
+    {
+      "id": "w_1f_105_alcove_back",
+      "floor": "1F",
+      "name": "1.05 Recessed Alcove Back Wall",
+      "x1": 2.48,
       "z1": 3.88,
       "x2": 3.25,
       "z2": 3.88,
       "thickness": 0.1,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
-      "notes": "Separates 1.02 SW 4-cubby cabinet & mirror niche from 1.05 recessed wine-fridge alcove.",
+      "notes": "Back wall of 1.05 recessed wine-fridge alcove.",
       "openings": []
     },
     {
@@ -1025,11 +1039,11 @@
       "type": "curved_winder",
       "start": {
         "x": 2.6,
-        "z": 2.45
+        "z": 1.75
       },
       "end": {
         "x": 3.15,
-        "z": 0.55
+        "z": 0.45
       },
       "width": 0.82,
       "steps": 13,
@@ -1109,29 +1123,29 @@
       "id": "102_entry",
       "floor": "1F",
       "label": "1.02 Hallway (From Living Looking East)",
-      "pos": [2.22, 4.38, 2.86],
-      "lookAt": [4.15, 4.25, 2.65]
+      "pos": [2.22, 4.38, 1.98],
+      "lookAt": [4.15, 4.25, 1.96]
     },
     {
       "id": "102_stairs_down",
       "floor": "1F",
       "label": "1.02 Hallway (From Stairs Looking South)",
-      "pos": [2.62, 5.1, 1.55],
-      "lookAt": [3.05, 3.85, 3.65]
+      "pos": [2.62, 5.05, 1.05],
+      "lookAt": [3.05, 3.85, 2.95]
     },
     {
       "id": "103_wc",
       "floor": "1F",
       "label": "1.03 Toilet",
-      "pos": [3.72, 4.35, 3.35],
-      "lookAt": [3.72, 4.1, 4.15]
+      "pos": [3.72, 4.35, 2.85],
+      "lookAt": [3.72, 4.1, 4.05]
     },
     {
       "id": "104_bath",
       "floor": "1F",
       "label": "1.04 Bathroom (Facing Vanity & Shower)",
-      "pos": [4.38, 4.38, 2.15],
-      "lookAt": [5.95, 4.22, 2.15]
+      "pos": [4.38, 4.38, 2.02],
+      "lookAt": [5.95, 4.22, 2.02]
     },
     {
       "id": "104_bath_north",
@@ -1144,8 +1158,8 @@
       "id": "104_bath_west",
       "floor": "1F",
       "label": "1.04 Bathroom (Facing Door & Shower)",
-      "pos": [5.72, 4.38, 2.25],
-      "lookAt": [4.25, 4.22, 2.35]
+      "pos": [5.72, 4.38, 2.08],
+      "lookAt": [4.25, 4.22, 2.25]
     },
     {
       "id": "105_kitchen_entry",
