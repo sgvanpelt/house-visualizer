@@ -111,15 +111,45 @@ function buildStairsAndFixtures(layers, house, preset) {
   const furn1 = layers['1F'].furniture;
   const ceil1 = layers['1F'].ceilings;
 
-  // 1.02 Curved/winder carpeted staircase climbing UP to 2F (bottom step aligned cleanly with left/North jamb of 1.05 doorway at z=1.42)
-  const stair1 = house.stairs?.find(s => s.id === 'stair_1f_to_2f');
-  const steps1 = stair1?.steps || 13;
-  const rise1 = (y2 - y1) / steps1;
-  for (let i = 0; i < steps1; i++) {
-    const t = i / Math.max(1, steps1 - 1);
-    const sx = 2.6 + (t > 0.7 ? (t - 0.7) * 1.6 : 0);
-    const sz = 1.42 - Math.min(t / 0.7, 1.0) * 1.06;
-    addBox(fix1, 0.82, rise1, 0.2, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
+  // 1.02 Clean 14-step quarter-turn winder carpeted staircase climbing UP to 2F (West straight -> NW winder -> East top run)
+  const totalSteps1 = 14;
+  const rise1 = (y2 - y1) / totalSteps1;
+  const carpetMat = getMaterial(house.stairs?.find(s => s.id === 'stair_1f_to_2f')?.material || 'ribbed_beige_carpet');
+
+  // Steps 0..6: straight North run along West side (x=2.19..3.01, z=1.40 -> 0.68)
+  for (let i = 0; i < 7; i++) {
+    const sz = 1.4 - i * 0.12;
+    addBox(fix1, 0.82, rise1, 0.13, 2.6, y1 + (i + 0.5) * rise1, sz, carpetMat);
+  }
+
+  // Steps 7..9: exact triangular/quad winder wedges inside NW corner [2.19..3.01] x [0.19..0.62]
+  const winderPolys = [
+    [[3.01, 0.62], [2.19, 0.62], [2.19, 0.34]],
+    [[3.01, 0.62], [2.19, 0.34], [2.19, 0.19], [2.6, 0.19]],
+    [[3.01, 0.62], [2.6, 0.19], [3.01, 0.19]]
+  ];
+  winderPolys.forEach((pts, idx) => {
+    const stepIdx = 7 + idx;
+    const s = new THREE.Shape();
+    pts.forEach(([px, pz], k) => {
+      if (k === 0) s.moveTo(px, -pz);
+      else s.lineTo(px, -pz);
+    });
+    s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: rise1, bevelEnabled: false });
+    const mesh = new THREE.Mesh(geo, carpetMat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = y1 + stepIdx * rise1;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    fix1.add(mesh);
+  });
+
+  // Steps 10..13: straight East top run along North wall (z=0.19..1.01, x=3.14 -> 3.92) arriving at 2F stairwell opening
+  for (let j = 0; j < 4; j++) {
+    const stepIdx = 10 + j;
+    const sx = 3.14 + j * 0.26;
+    addBox(fix1, 0.27, rise1, 0.82, sx, y1 + (stepIdx + 0.5) * rise1, 0.6, carpetMat);
   }
   // White newel post, sloped handrail & solid white stair-side cheek panel meeting the diagonal 0F door wall at (x=3.04, z=1.18)
   addBox(fix1, 0.08, 1.06, 0.08, 3.04, y1 + 0.53, 1.44, 'white_trim');
@@ -163,12 +193,13 @@ function buildStairsAndFixtures(layers, house, preset) {
   southLedge.rotation.x = -Math.PI / 2;
   southLedge.position.y = y1 - 0.142;
   fix1.add(southLedge);
-  // Dark stairwell base floor below descending steps (sits cleanly inside 1F stairwell void)
-  addBox(fix1, 1.18, 0.08, 0.96, 3.55, y1 - downSteps * rise0 - 0.05, 0.7, 'entry_mat_tile', false);
+  // Dark stairwell base floor below descending steps (spans cleanly under stairwell with zero white gap)
+  addBox(fix1, 1.94, 0.08, 1.0, 3.19, y1 - downSteps * rise0 - 0.05, 0.7, 'entry_mat_tile', false);
 
-  // Solid structural infill for the L-shaped wall void between 1.02 SW niche, 1.03 Toilet, and 1.05 wine-fridge alcove
+  // Solid structural infill for wall voids around 1.02 SW niche, behind compact 1.03 Toilet (z=3.56..4.25), and left of alcove
   addBox(fix1, 1.06, h1 - 0.004, 0.66, 2.7, y1 + (h1 - 0.004) / 2, 3.53, 'white_plaster', false);
   addBox(fix1, 0.29, h1 - 0.004, 0.39, 2.315, y1 + (h1 - 0.004) / 2, 4.035, 'white_plaster', false);
+  addBox(fix1, 0.9, h1 - 0.004, 0.67, 3.72, y1 + (h1 - 0.004) / 2, 3.91, 'white_plaster', false);
 
   // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
   addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');
@@ -182,19 +213,20 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Light switch beside 1.03 Toilet door
   addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 2.4, 'white_trim', false);
 
-  // 1.03 Toilet WC
-  addBox(furn1, 0.38, 0.42, 0.54, 3.72, y1 + 0.21, 3.9, 'ceramic_white');
-  addBox(furn1, 0.38, 0.42, 0.16, 3.72, y1 + 0.62, 4.1, 'ceramic_white');
+  // 1.03 Toilet WC (compact 1.10m depth against back wall z=3.56)
+  addBox(furn1, 0.38, 0.42, 0.52, 3.72, y1 + 0.21, 3.24, 'ceramic_white');
+  addBox(furn1, 0.38, 0.42, 0.16, 3.72, y1 + 0.62, 3.44, 'ceramic_white');
 
-  // 1.05 Living Room: continuous white sill/radiator boxing + heating pipes + recessed wine-fridge alcove lintel + 2 steps up to Bar Lounge
+  // 1.05 Living Room: continuous white sill/radiator boxing + heating pipes + recessed wine-fridge alcove top fill + 2 steps up to Bar Lounge
   addBox(fix1, 0.28, 0.64, 5.95, 0.32, y1 + 0.322, 3.18, 'white_trim');
   [1.75, 3.15, 4.55].forEach(pz => {
     addBox(fix1, 0.03, h1, 0.03, 0.24, y1 + h1 / 2, pz, 'white_trim', false);
   });
   // Narrow black bookcase in 1.05 Living North between Bar Lounge steps and hallway door (IMG_105_north_door_closed.jpg)
   addBox(furn1, 0.24, 1.78, 0.78, 1.97, y1 + 0.892, 1.02, 'dark_metal');
-  // Recessed wine-fridge alcove header lintel flush at z=4.25 (between x=2.48 and x=3.25)
-  addBox(fix1, 0.82, Math.max(0.2, h1 - 2.02), 0.14, 2.865, y1 + 2.02 + Math.max(0.2, h1 - 2.02) / 2, 4.25, 'white_plaster');
+  // Full-depth solid wall cap above the recessed wine-fridge alcove (y=2.02..h1, z=3.88..4.25) so no overhead slot void shows in 3D
+  const alcoveCapH = Math.max(0.2, h1 - 2.024);
+  addBox(fix1, 0.82, alcoveCapH, 0.44, 2.865, y1 + 2.02 + alcoveCapH / 2, 4.08, 'white_plaster', false);
   // Recessed white closet/door alcove with raised step on South wall of 1.05 (IMG_105_kitchen_entry_alcove.jpg)
   addBox(fix1, 0.92, 0.12, 0.24, 2.52, y1 + 0.062, 6.1, 'dark_wood_laminate');
   addBox(fix1, 0.82, 2.04, 0.06, 2.52, y1 + 1.12, 6.18, 'white_trim');

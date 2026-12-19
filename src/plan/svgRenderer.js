@@ -61,16 +61,19 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
     out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
-    // Solid structural infill for L-shaped wall void (between 1.02 SW niche, 1.03 Toilet, and 1.05 alcove)
-    out += `<polygon points="${tx(2.15)},${ty(3.18)} ${tx(3.25)},${ty(3.18)} ${tx(3.25)},${ty(3.88)} ${tx(2.48)},${ty(3.88)} ${tx(2.48)},${ty(4.25)} ${tx(2.15)},${ty(4.25)}" fill="#e2e8f0" stroke="none"/>`;
-    // 1F -> 2F upward stairs (West side of 1.02)
-    for (let i = 0; i < 8; i++) {
-      const sy = ty(0.38 + i * 0.14);
-      out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.0)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
+    // Solid structural infill for wall voids (between 1.02 SW niche, behind compact 1.03 Toilet z=3.56..4.25, and left of alcove)
+    out += `<polygon points="${tx(2.15)},${ty(3.18)} ${tx(3.25)},${ty(3.18)} ${tx(3.25)},${ty(3.56)} ${tx(4.2)},${ty(3.56)} ${tx(4.2)},${ty(4.25)} ${tx(3.25)},${ty(4.25)} ${tx(3.25)},${ty(3.88)} ${tx(2.48)},${ty(3.88)} ${tx(2.48)},${ty(4.25)} ${tx(2.15)},${ty(4.25)}" fill="#e2e8f0" stroke="none"/>`;
+    // 1F -> 2F upward quarter-turn winder stairs (West straight -> NW winder -> East top)
+    for (let i = 0; i < 7; i++) {
+      const sy = ty(0.62 + i * 0.13);
+      out += `<line x1="${tx(2.19)}" y1="${sy}" x2="${tx(3.01)}" y2="${sy}" stroke="#64748b" stroke-width="1.2"/>`;
     }
-    out += `<line x1="${tx(2.6)}" y1="${ty(1.42)}" x2="${tx(2.6)}" y2="${ty(0.44)}" stroke="#0f172a" stroke-width="1.4"/>`;
-    out += `<polygon points="${tx(2.6)},${ty(0.34)} ${tx(2.53)},${ty(0.48)} ${tx(2.67)},${ty(0.48)}" fill="#0f172a"/>`;
-    out += `<text x="${tx(2.6)}" y="${ty(0.3)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
+    out += `<line x1="${tx(3.01)}" y1="${ty(0.62)}" x2="${tx(2.19)}" y2="${ty(0.34)}" stroke="#64748b" stroke-width="1.2"/>`;
+    out += `<line x1="${tx(3.01)}" y1="${ty(0.62)}" x2="${tx(2.6)}" y2="${ty(0.19)}" stroke="#64748b" stroke-width="1.2"/>`;
+    out += `<line x1="${tx(3.01)}" y1="${ty(0.62)}" x2="${tx(3.01)}" y2="${ty(0.19)}" stroke="#64748b" stroke-width="1.2"/>`;
+    out += `<line x1="${tx(2.6)}" y1="${ty(1.42)}" x2="${tx(2.6)}" y2="${ty(0.46)}" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<polygon points="${tx(2.6)},${ty(0.36)} ${tx(2.53)},${ty(0.5)} ${tx(2.67)},${ty(0.5)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(2.6)}" y="${ty(0.3)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 2F ↑</text>`;
     // 1F -> 0F downward stairs behind diagonal street-stair door
     for (let i = 0; i < 5; i++) {
       const sx = tx(3.72 - i * 0.16);
