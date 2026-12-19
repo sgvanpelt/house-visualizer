@@ -215,13 +215,13 @@ export function buildWallMesh(wall, floorData, context) {
             getMaterial('frosted_glass')
           );
           upper.position.set(cx, leafLift + lowerH + upperH / 2, 0);
-          // 2-door white overhead cupboard (bovenkast) on 1.02 hallway side (+Z = West)
-          const bovenH = Math.min(0.54, Math.max(0.2, h - oh - 0.06));
-          const bovenY = Math.min(h - bovenH / 2 - 0.02, oh + bovenH / 2 + 0.03);
-          const boven = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.06, bovenH, 0.28), trimMat);
-          boven.position.set(cx, bovenY, 0.1);
-          const seam = new THREE.Mesh(new THREE.BoxGeometry(0.015, bovenH - 0.02, 0.02), getMaterial('dark_metal'));
-          seam.position.set(cx, bovenY, 0.245);
+          // 2-door white overhead cupboard (bovenkast) on 1.02 hallway side (+Z = West), full height to ceiling
+          const bovenH = Math.min(0.64, Math.max(0.24, h - oh - 0.03));
+          const bovenY = oh + bovenH / 2 + 0.025;
+          const boven = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.06, bovenH, 0.24), trimMat);
+          boven.position.set(cx, bovenY, 0.08);
+          const seam = new THREE.Mesh(new THREE.BoxGeometry(0.014, bovenH - 0.06, 0.016), getMaterial('dark_metal'));
+          seam.position.set(cx, bovenY, 0.205);
           group.add(lower, upper, boven, seam);
         } else if (style === 'french_8pane_glass') {
           const pane = new THREE.Mesh(
@@ -272,6 +272,15 @@ export function buildWallMesh(wall, floorData, context) {
           leaf.position.set(cx, leafY, 0);
           group.add(leaf);
 
+          if (style === 'flush_white_left_handle') {
+            // Silver handle on left (West) side near the stair cheek wall (+Z faces South into 1.02)
+            const handle = new THREE.Mesh(
+              new THREE.BoxGeometry(0.11, 0.025, 0.05),
+              getMaterial('chrome')
+            );
+            handle.position.set(op.offset + 0.12, 1.02, 0.035);
+            group.add(handle);
+          }
           if (style === 'white_catflap') {
             const flap = new THREE.Mesh(
               new THREE.BoxGeometry(0.2, 0.22, 0.06),

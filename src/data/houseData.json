@@ -18,17 +18,17 @@
       "rooms": [
         {
           "id": "0.01",
-          "name": "0.01 Street Entry",
+          "name": "1.01 Street Entry",
           "bounds": {
-            "x1": 2.15,
-            "z1": 0.1,
-            "x2": 4.28,
-            "z2": 2.55
+            "x1": 0.18,
+            "z1": 0.18,
+            "x2": 4.2,
+            "z2": 1.28
           },
-          "labelPos": [3.2, 1.45],
+          "labelPos": [1.52, 0.72],
           "floorMaterial": "entry_mat_tile",
           "ceilingMaterial": "white_plaster",
-          "notes": "Street front door with transom glass, meterkast, straight steep carpeted stair climbing to 1.02 flush white door opposite 1.03 Toilet."
+          "notes": "Street front door on West exterior wall (left street side), meterkast (MK) on North wall, straight steep carpeted stair climbing West-to-East to 1.02 flush white door."
         }
       ]
     },
@@ -44,19 +44,21 @@
           "name": "1.02 Hallway",
           "polygon": [
             [2.15, 0.18],
-            [4.2, 0.18],
+            [3.04, 0.18],
+            [3.04, 1.22],
+            [4.2, 1.22],
             [4.2, 3.15],
             [3.25, 3.15],
             [3.25, 4.25],
             [2.15, 4.25]
           ],
-          "labelPos": [3.12, 2.05],
+          "labelPos": [3.12, 2.38],
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "vluchtafstand: 15m",
           "smokeDetector": {
             "x": 3.12,
-            "z": 1.95
+            "z": 2.05
           }
         },
         {
@@ -230,49 +232,49 @@
     {
       "id": "w_0f_north",
       "floor": "0F",
-      "name": "0F Street Facade",
-      "x1": 2.15,
-      "z1": 0.1,
-      "x2": 4.28,
-      "z2": 0.1,
-      "thickness": 0.22,
+      "name": "0F North Entry Wall",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 4.2,
+      "z2": 0.09,
+      "thickness": 0.2,
       "exterior": true,
       "sideA": "dutch_red_brick",
       "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "w_0f_west",
+      "floor": "0F",
+      "name": "0F Street Facade (West Entry Door)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 1.28,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "dutch_red_brick",
       "openings": [
         {
           "id": "door_front_street",
           "type": "door",
-          "offset": 0.45,
-          "width": 0.96,
+          "offset": 0.14,
+          "width": 0.92,
           "height": 2.35,
           "style": "front_transom"
         }
       ]
     },
     {
-      "id": "w_0f_west",
-      "floor": "0F",
-      "name": "0F West Entry Wall",
-      "x1": 2.15,
-      "z1": 0.1,
-      "x2": 2.15,
-      "z2": 2.55,
-      "thickness": 0.18,
-      "exterior": false,
-      "sideA": "white_plaster",
-      "sideB": "white_plaster",
-      "openings": []
-    },
-    {
       "id": "w_0f_east",
       "floor": "0F",
       "name": "0F East Entry Wall",
-      "x1": 4.28,
-      "z1": 0.1,
-      "x2": 4.28,
-      "z2": 2.55,
-      "thickness": 0.18,
+      "x1": 4.2,
+      "z1": 0.09,
+      "x2": 4.2,
+      "z2": 1.28,
+      "thickness": 0.16,
       "exterior": false,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -282,11 +284,11 @@
       "id": "w_0f_south",
       "floor": "0F",
       "name": "0F South Entry Wall",
-      "x1": 2.15,
-      "z1": 2.55,
-      "x2": 4.28,
-      "z2": 2.55,
-      "thickness": 0.18,
+      "x1": 0.09,
+      "z1": 1.28,
+      "x2": 4.2,
+      "z2": 1.28,
+      "thickness": 0.16,
       "exterior": false,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -539,9 +541,9 @@
         {
           "id": "door_102_104",
           "type": "door",
-          "offset": 1.8,
+          "offset": 1.14,
           "width": 0.84,
-          "height": 2.08,
+          "height": 2.06,
           "style": "frosted_glass_with_bovenkast",
           "roomId": "1.04"
         },
@@ -560,7 +562,7 @@
       "id": "w_1f_102_street_stair",
       "floor": "1F",
       "name": "1.02 Street-Stair Door Wall",
-      "x1": 3.12,
+      "x1": 3.04,
       "z1": 1.22,
       "x2": 4.2,
       "z2": 1.22,
@@ -571,11 +573,11 @@
         {
           "id": "door_street_stairs_down",
           "type": "door",
-          "offset": 0.12,
-          "width": 0.84,
-          "height": 2.06,
-          "style": "flush_white",
-          "notes": "Directly opposite 1.03 Toilet door; leads down to 0F street front door."
+          "offset": 0.1,
+          "width": 0.96,
+          "height": 2.02,
+          "style": "flush_white_left_handle",
+          "notes": "Flush between stair cheek panel on the left and 1.04 bathroom door corner on the right; leads down West-to-East stairs to 1.01 street door."
         }
       ]
     },
@@ -960,17 +962,17 @@
       "toFloor": "1F",
       "type": "straight_steep",
       "start": {
-        "x": 2.45,
-        "z": 0.72
+        "x": 1.72,
+        "z": 0.7
       },
       "end": {
-        "x": 3.77,
-        "z": 0.72
+        "x": 3.92,
+        "z": 0.7
       },
-      "width": 0.84,
+      "width": 0.86,
       "steps": 13,
       "material": "ribbed_beige_carpet",
-      "notes": "Climbs from street entry vestibule up to flush white door on North wall of 1.02."
+      "notes": "Climbs West-to-East from street entry vestibule (1.01) up behind flush white door on North side of 1.02."
     },
     {
       "id": "stair_1f_to_2f",
@@ -1055,16 +1057,16 @@
     {
       "id": "001_entry",
       "floor": "0F",
-      "label": "0.01 Street Entry Vestibule",
-      "pos": [2.65, 1.52, 2.15],
-      "lookAt": [3.25, 1.45, 0.55]
+      "label": "1.01 Street Entry Vestibule",
+      "pos": [0.45, 1.48, 0.78],
+      "lookAt": [3.55, 1.85, 0.68]
     },
     {
       "id": "102_entry",
       "floor": "1F",
       "label": "1.02 Hallway (Facing Stairs & Bath)",
-      "pos": [2.7, 4.45, 3.05],
-      "lookAt": [3.55, 4.3, 1.25]
+      "pos": [3.12, 4.42, 3.02],
+      "lookAt": [3.62, 4.25, 1.15]
     },
     {
       "id": "102_sw",

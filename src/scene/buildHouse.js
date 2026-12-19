@@ -90,18 +90,21 @@ function buildStairsAndFixtures(layers, house, preset) {
   const stair0 = house.stairs?.find(s => s.id === 'stair_0f_to_1f');
   const steps0 = stair0?.steps || 13;
   const rise0 = (y1 - y0) / steps0;
-  const sx0 = stair0?.start?.x ?? 2.45;
-  const ex0 = stair0?.end?.x ?? 3.77;
-  const sz0 = stair0?.start?.z ?? 0.72;
-  const sw0 = stair0?.width ?? 0.84;
+  const sx0 = stair0?.start?.x ?? 1.72;
+  const ex0 = stair0?.end?.x ?? 3.92;
+  const sz0 = stair0?.start?.z ?? 0.7;
+  const sw0 = stair0?.width ?? 0.86;
   for (let i = 0; i < steps0; i++) {
     const t = i / Math.max(1, steps0 - 1);
     const sx = sx0 + t * (ex0 - sx0);
     const sy = y0 + (i + 0.5) * rise0;
-    addBox(fix0, 0.14, rise0, sw0, sx, sy, sz0, stair0?.material || 'ribbed_beige_carpet');
+    addBox(fix0, 0.19, rise0, sw0, sx, sy, sz0, stair0?.material || 'ribbed_beige_carpet');
   }
-  // Meterkast utility cupboard on West entry wall
-  addBox(furn0, 0.38, 2.05, 0.65, 2.42, y0 + 1.02, 1.95, 'white_trim');
+  // Top landing step behind 1.02 flush white street-stair door (x=3.92..4.18)
+  addBox(fix0, 0.26, 0.12, 0.96, 4.05, y1 - 0.06, sz0, 'hallway_vinyl_beige');
+  // Meterkast (MK) utility cupboard on North wall right inside West street door + entry mat
+  addBox(furn0, 0.78, 2.08, 0.34, 0.76, y0 + 1.04, 0.36, 'white_trim');
+  addBox(fix0, 0.58, 0.015, 0.74, 0.58, y0 + 0.01, 0.76, 'entry_mat_tile', false);
 
   // --- 1F Fixtures & Furniture ---
   const fix1 = layers['1F'].fixtures;
@@ -118,8 +121,12 @@ function buildStairsAndFixtures(layers, house, preset) {
     const sz = 1.65 - Math.min(t / 0.65, 1.0) * 1.15;
     addBox(fix1, 0.82, rise1, 0.22, sx, y1 + (i + 0.5) * rise1, sz, stair1?.material || 'ribbed_beige_carpet');
   }
-  // White newel post & handrail at 1F stair foot
-  addBox(fix1, 0.1, 1.05, 0.1, 3.04, y1 + 0.52, 1.62, 'white_trim');
+  // White newel post, handrail & solid white stair-side cheek panel meeting the flush street-stair door at z=1.22
+  addBox(fix1, 0.09, 1.08, 0.09, 3.04, y1 + 0.54, 1.66, 'white_trim');
+  addBox(fix1, 0.08, 1.48, 0.44, 3.04, y1 + 0.74, 1.44, 'white_trim');
+  addBox(fix1, 0.06, 0.06, 0.52, 3.04, y1 + 1.02, 1.42, 'white_trim');
+  // Bulkhead wall above the flush white street-stair door housing upper winder turn to 2F
+  addBox(fix1, 1.12, Math.max(0.2, h1 - 2.04), 0.12, 3.6, y1 + 2.04 + Math.max(0.2, h1 - 2.04) / 2, 1.22, 'white_plaster');
 
   // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror + dark doormat
   addBox(furn1, 0.72, 0.72, 0.34, 2.65, y1 + 0.36, 3.98, 'white_trim');
@@ -129,7 +136,7 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(furn1, 0.28, 0.28, 0.3, 2.82, y1 + 0.52, 3.96, 'wicker');
   addBox(furn1, 0.62, 0.86, 0.04, 2.65, y1 + 1.48, 4.14, 'gold_frame');
   addBox(furn1, 0.52, 0.76, 0.05, 2.65, y1 + 1.48, 4.13, 'chrome');
-  addBox(furn1, 0.6, 0.015, 0.95, 2.95, y1 + 0.01, 2.75, 'entry_mat_tile', false);
+  addBox(furn1, 0.58, 0.015, 1.32, 3.62, y1 + 0.01, 2.15, 'entry_mat_tile', false);
 
   // 1.03 Toilet WC
   addBox(furn1, 0.38, 0.42, 0.54, 3.72, y1 + 0.21, 3.9, 'ceramic_white');
@@ -196,10 +203,10 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.58, 2.1, 0.06, 4.58, y1 + 1.05, 3.45, 'curtain_fabric');
   }
   if (bathFixtures.has('beech_glass_cabinet_west')) {
-    addBox(furn1, 0.36, 1.65, 0.68, 4.42, y1 + 0.82, 2.75, 'beech_wood');
+    addBox(furn1, 0.36, 1.65, 0.62, 4.42, y1 + 0.822, 2.96, 'beech_wood');
   }
   if (bathFixtures.has('bamboo_shelf_west')) {
-    addBox(furn1, 0.32, 0.95, 0.42, 4.4, y1 + 0.48, 1.38, 'oak_wood');
+    addBox(furn1, 0.32, 0.95, 0.38, 4.4, y1 + 0.477, 2.4, 'oak_wood');
   }
 
   // DESIRED 1.04 Bathroom fixtures (IMG_5159 & IMG_5165)
@@ -349,11 +356,10 @@ function buildExteriorEnvironment(exteriorEnvGroup) {
   addBox(exteriorEnvGroup, 6.2, 8.6, 5.6, 3.1, 4.3, 9.28, 'neighbor_ghost', true);
   addBox(exteriorEnvGroup, 6.2, 8.6, 5.6, 3.1, 4.3, -4.6, 'neighbor_ghost', true);
 
-  // Ground-floor brick massing under 1F (leaving 0.01 entry open) + exterior floor-slab trim bands
+  // Ground-floor brick massing under 1F (leaving 1.01 West-to-East street entry corridor open)
   const brickBand = getMaterial('dutch_red_brick');
-  addBox(exteriorEnvGroup, 2.1, 2.88, 6.32, 1.08, 1.44, 3.2, brickBand, true);
-  addBox(exteriorEnvGroup, 1.92, 2.88, 6.32, 5.2, 1.44, 3.2, brickBand, true);
-  addBox(exteriorEnvGroup, 2.1, 2.88, 3.8, 3.18, 1.44, 4.46, brickBand, true);
+  addBox(exteriorEnvGroup, 6.18, 2.88, 5.06, 3.1, 1.44, 3.87, brickBand, true);
+  addBox(exteriorEnvGroup, 1.9, 2.88, 1.32, 5.24, 1.44, 0.68, brickBand, true);
   // Perimeter floor-slab spandrel bands strictly between slabs (no overlap with walls/floors)
   [2.798, 5.748].forEach(by => {
     addBox(exteriorEnvGroup, 0.194, 0.192, 6.4, 0.09, by, 3.2, brickBand, true);

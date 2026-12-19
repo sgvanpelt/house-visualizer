@@ -59,16 +59,16 @@ Follow this strict precedence order whenever reconciling details:
 ## 4. Exhaustive Room-by-Room Specification
 
 ### Level `0F` — Ground Entry (`y = 0.00 m`)
-* **Street Entrance Vestibule & Entry Stair**:
-  * Street-level front door with overhead transom glass panel, `meterkast` utility cupboard, and dark entryway mat.
-  * Steep, straight carpeted staircase climbing from the street vestibule up to `1F`, terminating at the flush white door on the North wall of `1.02` Hallway (directly opposite `1.03 Toilet`).
+* **`1.01` Street Entrance Vestibule & Entry Stair (`verkeers.r.`)**:
+  * Street-level front door (`ENTREE`) on the **West exterior wall (left street side, NW corner)** with overhead transom glass panel, dark/green entryway mat, and `meterkast` (`MK`) utility cupboard on the North wall.
+  * Steep, straight carpeted staircase climbing **West → East** along the North edge of the building up to `1F`, terminating behind the flush white door on the North side of `1.02` Hallway.
 
 ### Level `1F` — First Floor (`y = 2.90 m`)
 * **`1.02` Hallway (`verkeersruimte`)** — Center core:
-  * **Floor**: Older beige/terracotta-toned hallway vinyl/carpet with dark rectangular floor mat.
-  * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) with white-painted newel post and side handrail.
-  * **North-East (directly opposite `1.03 Toilet`)**: Flush white door opening onto the stairs going DOWN to the `0F` street door.
-  * **East wall**: Door into `1.04` Bathroom featuring a large frosted/textured upper glass pane, solid lower panel, and a **2-door white overhead cupboard (`bovenkast`)** mounted above the door frame.
+  * **Floor**: Older beige/terracotta-toned hallway vinyl/carpet with dark rectangular runner mat.
+  * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) with white-painted newel post, handrail, and solid white cheek panel meeting the street-stair door frame.
+  * **North-East (directly opposite `1.03 Toilet`)**: Flush white door (handle on left/West side) spanning between the white stair cheek panel and the `1.04` Bathroom door corner, opening onto the stairs going DOWN Westward to the `0F` West street door, with plastered bulkhead above.
+  * **East wall (immediately adjacent to `z = 1.22` corner)**: Door into `1.04` Bathroom featuring a large frosted/textured upper glass pane, solid lower panel, and a tall **2-door white overhead cupboard (`bovenkast`)** running up to the ceiling.
   * **South wall**: Solid white door into `1.03` Toilet.
   * **West wall**: Open doorway into `1.05` Living Room.
   * **South-West corner niche** (immediately South of the `1.05` doorway): White 4-cubby shelf with woven wicker baskets and an ornate gold-framed rectangular mirror above it.

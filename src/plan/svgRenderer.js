@@ -52,13 +52,14 @@ export function renderPlanSVG(svgEl, state) {
 
   // Stairs schematic per floor
   if (fid === '0F') {
-    for (let i = 0; i < 12; i++) {
-      const sx = tx(2.4 + i * 0.12);
-      out += `<line x1="${sx}" y1="${ty(0.32)}" x2="${sx}" y2="${ty(1.12)}" stroke="#64748b" stroke-width="1.4"/>`;
+    for (let i = 0; i < 13; i++) {
+      const sx = tx(1.72 + i * 0.18);
+      out += `<line x1="${sx}" y1="${ty(0.24)}" x2="${sx}" y2="${ty(1.16)}" stroke="#64748b" stroke-width="1.3"/>`;
     }
-    out += `<line x1="${tx(2.45)}" y1="${ty(0.72)}" x2="${tx(3.75)}" y2="${ty(0.72)}" stroke="#0f172a" stroke-width="1.6"/>`;
-    out += `<polygon points="${tx(3.82)},${ty(0.72)} ${tx(3.68)},${ty(0.65)} ${tx(3.68)},${ty(0.79)}" fill="#0f172a"/>`;
-    out += `<text x="${tx(3.12)}" y="${ty(1.04)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
+    out += `<line x1="${tx(1.75)}" y1="${ty(0.7)}" x2="${tx(3.85)}" y2="${ty(0.7)}" stroke="#0f172a" stroke-width="1.6"/>`;
+    out += `<polygon points="${tx(3.92)},${ty(0.7)} ${tx(3.78)},${ty(0.63)} ${tx(3.78)},${ty(0.77)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
+    out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
     for (let i = 0; i < 9; i++) {
       const sy = ty(0.45 + i * 0.14);
@@ -79,8 +80,10 @@ export function renderPlanSVG(svgEl, state) {
   // Toggleable 2D Furniture & Fixtures line art (synced with Current vs Desired)
   if (showFurniture) {
     if (fid === '0F') {
-      out += `<rect x="${tx(2.24)}" y="${ty(1.62)}" width="${0.36 * scale}" height="${0.66 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
-      out += `<text x="${tx(2.42)}" y="${ty(1.98)}" text-anchor="middle" font-size="8" font-weight="600" fill="#475569">MK</text>`;
+      // Green/dark entry mat inside West street door + MK cupboard on North wall
+      out += `<rect x="${tx(0.28)}" y="${ty(0.42)}" width="${0.56 * scale}" height="${0.68 * scale}" fill="#d1fae5" stroke="#065f46" stroke-width="1.1"/>`;
+      out += `<rect x="${tx(0.37)}" y="${ty(0.18)}" width="${0.78 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+      out += `<text x="${tx(0.76)}" y="${ty(0.39)}" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">MK</text>`;
     } else if (fid === '1F') {
       if (preset === 'current') {
         // Current 1.04 Bathroom: North tub, East vanity, SE quarter-round shower, SW curtain
