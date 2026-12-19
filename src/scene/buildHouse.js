@@ -176,15 +176,13 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Bar Lounge counter
   addBox(furn1, 1.25, 1.02, 0.48, 1.15, y1 + 0.34 + 0.51, -1.15, 'dark_wood_laminate');
 
-  // 1.06 Kitchen (extends all the way to the East exterior back wall; CV moved to 1.04 Bathroom SW corner)
+  // 1.06 Kitchen (extends all the way to the East exterior back wall; no exterior window; CV in 1.04)
   addBox(furn1, 0.6, 0.9, 1.9, 5.7, y1 + 0.452, 5.18, 'white_trim');
-  addBox(furn1, 0.36, 0.72, 0.54, 5.82, y1 + 1.88, 4.42, 'white_trim');
+  addBox(furn1, 0.36, 0.72, 1.9, 5.82, y1 + 1.88, 5.18, 'white_trim');
 
-  // === 1.04 BATHROOM: CV BOILER (SW CORNER) + PRESET FIXTURES ===
-  // CV Boiler in bottom-left (SW) corner of 1.04 Bathroom (mounted higher in Desired above stacked W/D)
-  const cvY = preset === 'desired' ? y1 + 2.15 : y1 + 1.56;
-  addBox(fix1, 0.44, 0.72, 0.32, 4.5, cvY, 3.88, 'ceramic_white');
+  // === 1.04 BATHROOM: CV BOILER (SW CORNER IN CURRENT) + PRESET FIXTURES ===
   if (preset === 'current') {
+    addBox(fix1, 0.44, 0.72, 0.32, 4.5, y1 + 1.56, 3.88, 'ceramic_white');
     addBox(fix1, 0.03, 1.15, 0.03, 4.44, y1 + 0.62, 3.88, 'chrome', false);
     addBox(fix1, 0.03, 1.15, 0.03, 4.56, y1 + 0.62, 3.88, 'chrome', false);
   }
@@ -222,35 +220,57 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.32, 0.95, 0.38, 4.4, y1 + 0.477, 1.86, 'oak_wood');
   }
 
-  // DESIRED 1.04 Bathroom fixtures (IMG_5159 & IMG_5165)
+  // DESIRED 1.04 Bathroom fixtures (IMG_5159 looking East & IMG_5165 looking West)
   if (bathFixtures.has('walkin_shower_partition_wall')) {
-    addBox(fix1, 0.14, h1, 1.38, 5.18, y1 + h1 / 2, 0.88, 'large_warm_grey_concrete_tile');
+    // Full-height concrete partition running East->West at z=3.06 (separating SE walk-in shower from vanity)
+    addBox(fix1, 1.12, h1 - 0.004, 0.14, 5.45, y1 + h1 / 2, 3.06, 'large_warm_grey_concrete_tile');
   }
   if (bathFixtures.has('white_ladder_radiator_on_partition')) {
-    addBox(fix1, 0.07, 1.58, 0.56, 5.08, y1 + 1.32, 1.1, 'ceramic_white');
+    // White vertical ladder towel radiator on North (vanity-facing) side of shower partition
+    addBox(fix1, 0.54, 1.56, 0.06, 5.36, y1 + 1.25, 2.95, 'ceramic_white');
   }
   if (bathFixtures.has('rain_shower_linear_drain')) {
-    addBox(fix1, 0.04, 1.35, 0.04, 5.65, y1 + 1.55, 0.24, 'chrome');
-    addBox(fix1, 0.26, 0.03, 0.26, 5.65, y1 + 2.22, 0.44, 'chrome');
-    addBox(fix1, 0.68, 0.015, 0.06, 5.6, y1 + 0.01, 0.42, 'chrome', false);
+    // Rain showerhead + handheld wand + mixer mounted on East wall in SE shower bay, projecting West
+    addBox(fix1, 0.03, 1.32, 0.03, 5.95, y1 + 1.56, 3.6, 'chrome');
+    addBox(fix1, 0.3, 0.03, 0.03, 5.8, y1 + 2.22, 3.6, 'chrome');
+    addBox(fix1, 0.26, 0.025, 0.26, 5.66, y1 + 2.19, 3.6, 'chrome');
+    addBox(fix1, 0.08, 0.05, 0.26, 5.92, y1 + 1.08, 3.6, 'chrome');
+    // Linear stainless floor drain along East floor edge inside walk-in shower
+    addBox(fix1, 0.06, 0.015, 0.78, 5.84, y1 + 0.01, 3.6, 'chrome', false);
   }
   if (bathFixtures.has('floating_oak_vanity_2drawer')) {
-    addBox(fix1, 0.92, 0.52, 0.48, 4.65, y1 + 0.62, 0.44, 'oak_wood');
-    addBox(fix1, 0.94, 0.09, 0.5, 4.65, y1 + 0.92, 0.44, 'ceramic_white');
-    addBox(fix1, 0.04, 0.14, 0.08, 4.65, y1 + 1.02, 0.28, 'chrome');
+    // Floating 2-drawer oak vanity on East wall facing West (directly opposite West entrance door)
+    addBox(fix1, 0.46, 0.5, 0.92, 5.76, y1 + 0.62, 2.08, 'oak_wood');
+    addBox(fix1, 0.012, 0.015, 0.9, 5.525, y1 + 0.62, 2.08, 'dark_metal', false);
+    addBox(fix1, 0.48, 0.09, 0.94, 5.75, y1 + 0.915, 2.08, 'ceramic_white');
+    addBox(fix1, 0.08, 0.14, 0.04, 5.88, y1 + 1.02, 2.08, 'chrome');
+    addBox(fix1, 0.12, 0.44, 0.05, 5.68, y1 + 0.58, 1.59, 'navy_accent_wall');
   }
   if (bathFixtures.has('backlit_led_mirror_vertical_bars')) {
-    addBox(fix1, 0.88, 0.68, 0.04, 4.65, y1 + 1.52, 0.22, 'chrome');
-    addBox(fix1, 0.03, 0.56, 0.05, 4.28, y1 + 1.52, 0.23, 'led_warm', false);
-    addBox(fix1, 0.03, 0.56, 0.05, 5.02, y1 + 1.52, 0.23, 'led_warm', false);
+    // Backlit LED mirror with vertical light bars on East wall above vanity
+    addBox(fix1, 0.04, 0.68, 0.9, 5.99, y1 + 1.54, 2.08, 'chrome');
+    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 1.69, 'led_warm', false);
+    addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 2.47, 'led_warm', false);
   }
   if (bathFixtures.has('stacked_washer_dryer_left')) {
-    addBox(furn1, 0.62, 0.85, 0.62, 4.55, y1 + 0.425, 3.65, 'ceramic_white');
-    addBox(furn1, 0.62, 0.85, 0.62, 4.55, y1 + 1.285, 3.65, 'ceramic_white');
+    // Stacked white front-loading washer & dryer in NE corner, front-loading doors facing South (+Z)
+    addBox(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 0.427, 0.56, 'ceramic_white');
+    addBox(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 1.287, 0.56, 'ceramic_white');
+    [y1 + 0.46, y1 + 1.32].forEach(dy => {
+      const drum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.2, 0.03, 20),
+        getMaterial('dark_metal')
+      );
+      drum.rotation.x = Math.PI / 2;
+      drum.position.set(5.66, dy, 0.88);
+      furn1.add(drum);
+    });
   }
   if (bathFixtures.has('oak_open_shelf_and_upper_cabinet_left')) {
-    addBox(furn1, 0.42, 0.82, 0.92, 5.76, y1 + 0.41, 3.45, 'oak_wood');
-    addBox(furn1, 0.34, 0.62, 0.92, 5.8, y1 + 1.55, 3.45, 'oak_wood');
+    // Oak open-shelf base cabinet & 2-door wall upper cabinet along North wall beneath Desired high window
+    addBox(furn1, 0.96, 0.84, 0.44, 4.78, y1 + 0.422, 0.44, 'oak_wood');
+    addBox(furn1, 0.96, 0.58, 0.34, 4.78, y1 + 1.5, 0.38, 'oak_wood');
+    addBox(furn1, 0.015, 0.54, 0.015, 4.78, y1 + 1.5, 0.555, 'dark_metal', false);
   }
 
   // --- 2F Fixtures & Furniture ---
@@ -271,10 +291,6 @@ function buildStairsAndFixtures(layers, house, preset) {
   }
   if (hall2Fixtures.has('upright_fridge') || hall2Fixtures.has('upright_fridge_alcove')) {
     addBox(furn2, 0.58, 1.72, 0.6, 2.48, y2 + 0.862, 2.74, 'ceramic_white');
-    if (hall2Fixtures.has('upright_fridge_alcove')) {
-      // Tidy white fridge alcove trim in Desired preset
-      addBox(fix2, 0.64, 0.06, 0.66, 2.48, y2 + 1.76, 2.74, 'white_trim');
-    }
   }
 
   // 2 Steps up from 1.07 Hallway to 1.08 Sunroom (material driven by preset)

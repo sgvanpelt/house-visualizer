@@ -62,7 +62,7 @@ export function buildWallMesh(wall, floorData, context) {
   const halfT = thickness / 2;
   const angle = Math.atan2(dz, dx);
 
-  const openings = wall.openings || [];
+  const openings = (wall.openings || []).filter(op => !op.presetOnly || op.presetOnly === preset);
 
   // Separate floor-level openings (doors & passages) from elevated openings (windows)
   const floorOpenings = [];

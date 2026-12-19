@@ -386,7 +386,18 @@
       "sideA": "dutch_red_brick",
       "sideB": "cream_marble_tile_with_border",
       "sideBRoom": "1.04",
-      "openings": []
+      "openings": [
+        {
+          "id": "win_104_north_desired",
+          "type": "window",
+          "offset": 0.24,
+          "width": 0.68,
+          "sill": 1.94,
+          "height": 0.48,
+          "style": "frosted_interior",
+          "presetOnly": "desired"
+        }
+      ]
     },
     {
       "id": "w_1f_east_bath",
@@ -401,17 +412,7 @@
       "sideA": "dutch_red_brick",
       "sideB": "cream_marble_tile_with_border",
       "sideBRoom": "1.04",
-      "openings": [
-        {
-          "id": "win_104_high",
-          "type": "window",
-          "offset": 3.1,
-          "width": 0.65,
-          "sill": 1.85,
-          "height": 0.52,
-          "style": "frosted_interior"
-        }
-      ]
+      "openings": []
     },
     {
       "id": "w_1f_east_south",
@@ -425,17 +426,7 @@
       "exterior": true,
       "sideA": "dutch_red_brick",
       "sideB": "white_kitchen_tile",
-      "openings": [
-        {
-          "id": "win_106_east",
-          "type": "window",
-          "offset": 0.62,
-          "width": 0.96,
-          "sill": 0.95,
-          "height": 1.25,
-          "style": "double_casement_white"
-        }
-      ]
+      "openings": []
     },
     {
       "id": "w_1f_south_living",
@@ -1138,9 +1129,23 @@
     {
       "id": "104_bath",
       "floor": "1F",
-      "label": "1.04 Bathroom",
-      "pos": [4.88, 4.45, 3.45],
-      "lookAt": [5.12, 4.25, 0.75]
+      "label": "1.04 Bathroom (Facing Vanity & Shower)",
+      "pos": [4.38, 4.38, 2.15],
+      "lookAt": [5.95, 4.22, 2.15]
+    },
+    {
+      "id": "104_bath_north",
+      "floor": "1F",
+      "label": "1.04 Bathroom (Facing North)",
+      "pos": [4.95, 4.42, 3.35],
+      "lookAt": [5.12, 4.22, 0.75]
+    },
+    {
+      "id": "104_bath_west",
+      "floor": "1F",
+      "label": "1.04 Bathroom (Facing Door & Shower)",
+      "pos": [5.72, 4.38, 2.25],
+      "lookAt": [4.25, 4.22, 2.35]
     },
     {
       "id": "105_kitchen_entry",

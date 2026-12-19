@@ -86,10 +86,10 @@ Follow this strict precedence order whenever reconciling details:
     * **West wall**: Frosted-glass door to `1.02`, slatted bamboo towel shelf, tall beech glass-door cabinet, and small high frosted window above the cabinet into `1.03`.
   * **`desired` Preset (Renovation Target)**:
     * **Finishes**: Large-format warm grey concrete wall tiles, dark charcoal-grey floor tiles, smooth white ceiling with 3 recessed warm spotlights.
-    * **Vanity wall**: Floating 2-drawer oak vanity with white rectangular sink & chrome tap, rectangular backlit LED mirror (vertical light bars left & right).
-    * **Walk-in Shower (right side)**: Full-height concrete-tiled shower partition wall with white vertical ladder towel radiator mounted on the vanity-facing side; open walk-in shower recess with brushed/chrome rain showerhead + handheld wand and linear stainless floor drain.
-    * **Laundry & Storage (left side)**: Stacked white front-loading washer & dryer in back-left corner; oak open-shelf base cabinet and matching wall-mounted 2-door oak upper cabinet along left wall; small high exterior window above upper cabinet.
-    * **Entrance wall**: Solid white interior door (replacing frosted glass door) with small high rectangular frosted interior window beside it toward `1.03`.
+    * **East wall (center)**: Floating 2-drawer oak vanity with white rectangular sink & chrome tap, rectangular backlit LED mirror (vertical light bars left & right) directly opposite the West entrance door.
+    * **Walk-in Shower (South end)**: Full-height concrete-tiled shower partition wall running East–West from the East wall with white vertical ladder towel radiator mounted on the North (vanity-facing) side; open walk-in shower recess on the South side with brushed/chrome rain showerhead + handheld wand mounted on the East wall and linear stainless floor drain.
+    * **Laundry & Storage (North wall)**: Stacked white front-loading washer & dryer in NE corner facing South; oak open-shelf base cabinet and matching wall-mounted 2-door oak upper cabinet along North wall; small high exterior window above upper cabinet on North wall (Desired preset only — no exterior window in Current).
+    * **Entrance wall (West)**: Solid white interior door (replacing frosted glass door) with small high rectangular frosted interior window beside it toward `1.03`.
 * **`1.05` Living Room (`verblijfsruimte`)** — L-shaped West & South bay:
   * **Floor**: Dark espresso/charcoal wood laminate flooring.
   * **West exterior wall**: 4 tall windows fitted with **black Venetian blinds**, continuous white windowsill/radiator boxing running the full length, and vertical white heating pipes between window bays.
@@ -100,7 +100,7 @@ Follow this strict precedence order whenever reconciling details:
   * **North end of West passage**: Doorway with **2 dark steps going up** (door includes a lower cat flap) leading into the enclosed raised **North Bar Lounge**.
 * **`1.06` Kitchen** — South-East corner of `1F`:
   * Accessed through the centered 8-pane French glass door from `1.05`.
-  * Extends all the way back to the East exterior wall (`x = 3.80–6.02 m`, `z = 4.10–6.22 m`) with continuous dark kitchen tile flooring, white ceramic tiled walls, East exterior window, and kitchen counters/upper cabinets (`CV` boiler is in `1.04` Bathroom SW corner).
+  * Extends all the way back to the East exterior wall (`x = 3.80–6.02 m`, `z = 4.10–6.22 m`) with continuous dark kitchen tile flooring, white ceramic tiled walls (no exterior window), and kitchen counters/upper cabinets (`CV` boiler is in `1.04` Bathroom SW corner).
 
 ### Level `2F` — Second Floor (`y = 5.85 m`)
 * **`1.07` 2F Hallway (`verkeersruimte`)** — Center landing with South-East corridor jog:

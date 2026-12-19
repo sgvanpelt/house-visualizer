@@ -86,24 +86,23 @@ export function renderPlanSVG(svgEl, state) {
       out += `<text x="${tx(0.76)}" y="${ty(0.39)}" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">MK</text>`;
     } else if (fid === '1F') {
       if (preset === 'current') {
-        // Current 1.04 Bathroom: North tub, East vanity, SE quarter-round shower, SW curtain
+        // Current 1.04 Bathroom: North tub, East vanity, SE quarter-round shower, SW CV boiler
         out += `<rect x="${tx(4.25)}" y="${ty(0.24)}" width="${1.72 * scale}" height="${0.76 * scale}" rx="6" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
         out += `<text x="${tx(5.11)}" y="${ty(0.65)}" text-anchor="middle" font-size="8.5" fill="#64748b">Tub</text>`;
         out += `<rect x="${tx(5.52)}" y="${ty(1.78)}" width="${0.46 * scale}" height="${1.02 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
         out += `<path d="M ${tx(6.0)} ${ty(3.15)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.03)} L ${tx(6.0)} ${ty(4.03)} Z" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+        out += `<rect x="${tx(4.28)}" y="${ty(3.68)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
+        out += `<text x="${tx(4.5)}" y="${ty(3.89)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
       } else {
-        // Desired 1.04 Bathroom: Concrete shower partition, floating oak vanity, stacked W/D, oak shelves
-        out += `<rect x="${tx(5.12)}" y="${ty(0.2)}" width="${0.14 * scale}" height="${1.38 * scale}" fill="#64748b"/>`;
-        out += `<rect x="${tx(4.26)}" y="${ty(0.22)}" width="${0.82 * scale}" height="${0.46 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
-        out += `<text x="${tx(4.67)}" y="${ty(0.49)}" text-anchor="middle" font-size="8" fill="#475569">Vanity</text>`;
-        out += `<text x="${tx(5.62)}" y="${ty(0.85)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
-        out += `<rect x="${tx(4.28)}" y="${ty(3.32)}" width="${0.62 * scale}" height="${0.62 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
-        out += `<text x="${tx(4.59)}" y="${ty(3.67)}" text-anchor="middle" font-size="9" fill="#475569">W/D</text>`;
-        out += `<rect x="${tx(5.55)}" y="${ty(2.98)}" width="${0.42 * scale}" height="${0.92 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+        // Desired 1.04 Bathroom (IMG_5159 & IMG_5165): North oak cabinet + NE W/D, East vanity, SE walk-in shower + E-W partition
+        out += `<rect x="${tx(4.3)}" y="${ty(0.22)}" width="${0.96 * scale}" height="${0.44 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+        out += `<rect x="${tx(5.35)}" y="${ty(0.25)}" width="${0.62 * scale}" height="${0.62 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
+        out += `<text x="${tx(5.66)}" y="${ty(0.6)}" text-anchor="middle" font-size="9" fill="#475569">W/D</text>`;
+        out += `<rect x="${tx(5.52)}" y="${ty(1.62)}" width="${0.48 * scale}" height="${0.92 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
+        out += `<text x="${tx(5.76)}" y="${ty(2.11)}" text-anchor="middle" font-size="7.5" fill="#475569">Vanity</text>`;
+        out += `<rect x="${tx(4.9)}" y="${ty(2.99)}" width="${1.12 * scale}" height="${0.14 * scale}" fill="#64748b"/>`;
+        out += `<text x="${tx(5.45)}" y="${ty(3.62)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
       }
-      // CV boiler in 1.04 Bathroom bottom-left (SW) corner
-      out += `<rect x="${tx(4.28)}" y="${ty(3.68)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
-      out += `<text x="${tx(4.5)}" y="${ty(3.89)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
       // 1.05 Sofa, Wine fridge in alcove, Display cabinet + Bar Lounge counter + 1.06 Kitchen (extends to East wall)
       out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
       out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
@@ -152,7 +151,7 @@ export function renderPlanSVG(svgEl, state) {
     out += `<line class="wall-svg" data-wall-id="${w.id}" x1="${tx(w.x1)}" y1="${ty(w.z1)}" x2="${tx(w.x2)}" y2="${ty(w.z2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="square" ${dash}/>`;
 
     if (!w.removed) {
-      for (const op of w.openings || []) {
+      for (const op of (w.openings || []).filter(o => !o.presetOnly || o.presetOnly === preset)) {
         const ox1 = w.x1 + ux * op.offset;
         const oz1 = w.z1 + uz * op.offset;
         const ox2 = w.x1 + ux * (op.offset + op.width);
