@@ -126,9 +126,9 @@ export function renderPlanSVG(svgEl, state) {
         out += `<rect x="${tx(4.25)}" y="${ty(0.24)}" width="${1.72 * scale}" height="${0.76 * scale}" rx="6" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
         out += `<text x="${tx(5.11)}" y="${ty(0.65)}" text-anchor="middle" font-size="8.5" fill="#64748b">Tub</text>`;
         out += `<rect x="${tx(5.52)}" y="${ty(1.78)}" width="${0.46 * scale}" height="${1.02 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
-        out += `<path d="M ${tx(6.0)} ${ty(3.15)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.03)} L ${tx(6.0)} ${ty(4.03)} Z" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
-        out += `<rect x="${tx(4.28)}" y="${ty(3.68)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
-        out += `<text x="${tx(4.5)}" y="${ty(3.89)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
+        out += `<path d="M ${tx(6.0)} ${ty(3.28)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.16)} L ${tx(6.0)} ${ty(4.16)} Z" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+        out += `<rect x="${tx(4.28)}" y="${ty(3.78)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
+        out += `<text x="${tx(4.5)}" y="${ty(3.99)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
       } else {
         // Desired 1.04 Bathroom (IMG_5159 & IMG_5165): North oak cabinet + NE W/D, East vanity, SE walk-in shower + E-W partition
         out += `<rect x="${tx(4.3)}" y="${ty(0.22)}" width="${0.96 * scale}" height="${0.44 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
@@ -145,12 +145,12 @@ export function renderPlanSVG(svgEl, state) {
         out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
-        out += `<rect x="${tx(5.4)}" y="${ty(4.23)}" width="${0.58 * scale}" height="${1.9 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+        out += `<rect x="${tx(5.4)}" y="${ty(4.36)}" width="${0.58 * scale}" height="${1.8 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
       } else {
         // Desired open kitchen: peninsula bar + South counter + East tall cabinets
         out += `<rect x="${tx(3.79)}" y="${ty(5.08)}" width="${0.58 * scale}" height="${1.12 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>`;
         out += `<rect x="${tx(4.37)}" y="${ty(5.61)}" width="${1.04 * scale}" height="${0.58 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.1"/>`;
-        out += `<rect x="${tx(5.4)}" y="${ty(4.14)}" width="${0.6 * scale}" height="${2.04 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.2"/>`;
+        out += `<rect x="${tx(5.4)}" y="${ty(4.36)}" width="${0.6 * scale}" height="${1.8 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.2"/>`;
       }
       out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
     } else if (fid === '2F') {

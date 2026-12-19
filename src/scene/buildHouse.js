@@ -200,8 +200,8 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Dark stairwell base floor below descending steps (spans cleanly under stairwell with zero white gap)
   addBox(fix1, 1.94, 0.08, 1.0, 3.19, y1 - downSteps * rise0 - 0.05, 0.7, 'entry_mat_tile', false);
 
-  // Solid structural infill behind compact 1.03 Toilet (z=3.56..4.25) — both presets
-  addBox(fix1, 0.9, h1 - 0.004, 0.67, 3.72, y1 + (h1 - 0.004) / 2, 3.91, 'white_plaster', false);
+  // Solid structural infill behind compact 1.03 Toilet (z=3.56..4.17) — both presets
+  addBox(fix1, 0.88, h1 - 0.004, 0.6, 3.72, y1 + (h1 - 0.004) / 2, 3.89, 'white_plaster', false);
 
   if (preset === 'current') {
     // Current: solid L-shaped wall block between 1.02 SW niche and 1.05 wine-fridge alcove
@@ -274,8 +274,8 @@ function buildStairsAndFixtures(layers, house, preset) {
 
   // 1.06 Kitchen (Current: East white counters; Desired: Open navy + oak kitchen with peninsula breakfast bar)
   if (preset === 'current') {
-    addBox(furn1, 0.6, 0.9, 1.9, 5.7, y1 + 0.452, 5.18, 'white_trim');
-    addBox(furn1, 0.36, 0.72, 1.9, 5.82, y1 + 1.88, 5.18, 'white_trim');
+    addBox(furn1, 0.6, 0.9, 1.8, 5.7, y1 + 0.452, 5.26, 'white_trim');
+    addBox(furn1, 0.36, 0.72, 1.8, 5.82, y1 + 1.88, 5.26, 'white_trim');
   } else {
     // Peninsula breakfast bar protruding North from South wall at open kitchen cutout (x=4.05, z=5.06..6.18)
     addBox(furn1, 0.58, 0.88, 1.12, 4.08, y1 + 0.442, 5.64, 'oak_wood');
@@ -295,20 +295,20 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.82, 0.68, 0.04, 4.46, y1 + 1.84, 5.8, 'navy_accent_wall', false);
     addBox(furn1, 0.5, 0.72, 0.34, 5.18, y1 + 1.98, 6.02, 'dark_metal'); // angled black range hood
     // East back wall: tall built-in navy fridge tower (NE) + oak open coffee shelving (center) + tall navy oven tower (SE)
-    addBox(furn1, 0.6, 2.18, 0.64, 5.7, y1 + 1.092, 4.46, 'navy_accent_wall');
-    addBox(furn1, 0.58, 0.88, 0.7, 5.71, y1 + 0.442, 5.14, 'navy_accent_wall');
-    addBox(furn1, 0.6, 0.04, 0.72, 5.7, y1 + 0.9, 5.14, 'ceramic_white');
-    addBox(furn1, 0.28, 0.04, 0.68, 5.84, y1 + 1.4, 5.14, 'oak_wood', false);
-    addBox(furn1, 0.28, 0.04, 0.68, 5.84, y1 + 1.76, 5.14, 'oak_wood', false);
-    addBox(furn1, 0.6, 2.18, 0.64, 5.7, y1 + 1.092, 5.86, 'navy_accent_wall');
-    addBox(furn1, 0.03, 0.48, 0.54, 5.39, y1 + 1.32, 5.86, 'dark_metal', false);
+    addBox(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 4.65, 'navy_accent_wall');
+    addBox(furn1, 0.58, 0.88, 0.62, 5.71, y1 + 0.442, 5.26, 'navy_accent_wall');
+    addBox(furn1, 0.6, 0.04, 0.64, 5.7, y1 + 0.9, 5.26, 'ceramic_white');
+    addBox(furn1, 0.28, 0.04, 0.6, 5.84, y1 + 1.4, 5.26, 'oak_wood', false);
+    addBox(furn1, 0.28, 0.04, 0.6, 5.84, y1 + 1.76, 5.26, 'oak_wood', false);
+    addBox(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 5.87, 'navy_accent_wall');
+    addBox(furn1, 0.03, 0.48, 0.48, 5.39, y1 + 1.32, 5.87, 'dark_metal', false);
   }
 
   // === 1.04 BATHROOM: CV BOILER (SW CORNER IN CURRENT) + PRESET FIXTURES ===
   if (preset === 'current') {
-    addBox(fix1, 0.44, 0.72, 0.32, 4.5, y1 + 1.56, 3.88, 'ceramic_white');
-    addBox(fix1, 0.03, 1.15, 0.03, 4.44, y1 + 0.62, 3.88, 'chrome', false);
-    addBox(fix1, 0.03, 1.15, 0.03, 4.56, y1 + 0.62, 3.88, 'chrome', false);
+    addBox(fix1, 0.44, 0.72, 0.32, 4.5, y1 + 1.56, 3.98, 'ceramic_white');
+    addBox(fix1, 0.03, 1.15, 0.03, 4.44, y1 + 0.62, 3.98, 'chrome', false);
+    addBox(fix1, 0.03, 1.15, 0.03, 4.56, y1 + 0.62, 3.98, 'chrome', false);
   }
   if (bathFixtures.has('builtin_tub_north')) {
     addBox(fix1, 1.78, 0.56, 0.82, 5.11, y1 + 0.28, 0.6, 'cream_marble_tile_with_border');
@@ -326,16 +326,16 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.24, 0.08, 1.05, 5.88, y1 + 2.04, 2.28, 'beech_wood');
   }
   if (bathFixtures.has('quarter_round_shower_se')) {
-    addBox(fix1, 0.92, 0.14, 0.92, 5.54, y1 + 0.07, 3.58, 'ceramic_white');
+    addBox(fix1, 0.92, 0.14, 0.92, 5.54, y1 + 0.07, 3.7, 'ceramic_white');
     const cyl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.88, 0.88, 1.92, 18, 1, true, Math.PI, Math.PI / 2),
       getMaterial('glass')
     );
-    cyl.position.set(6.0, y1 + 1.08, 4.04);
+    cyl.position.set(6.0, y1 + 1.08, 4.16);
     fix1.add(cyl);
   }
   if (bathFixtures.has('printed_curtain_alcove_sw')) {
-    addBox(furn1, 0.58, 2.1, 0.04, 4.56, y1 + 1.052, 3.64, 'curtain_fabric');
+    addBox(furn1, 0.58, 2.1, 0.04, 4.56, y1 + 1.052, 3.7, 'curtain_fabric');
   }
   if (bathFixtures.has('beech_glass_cabinet_west')) {
     addBox(furn1, 0.36, 1.65, 0.56, 4.42, y1 + 0.822, 3.12, 'beech_wood');
