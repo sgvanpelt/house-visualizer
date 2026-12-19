@@ -61,6 +61,9 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(2.82)}" y="${ty(0.98)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">UP 1F →</text>`;
     out += `<text x="${tx(-0.18)}" y="${ty(0.73)}" text-anchor="end" font-size="9" font-weight="700" fill="#0f172a">ENTREE →</text>`;
   } else if (fid === '1F') {
+    // Solid structural infill for L-shaped wall void (between 1.02 SW niche, 1.03 Toilet, and 1.05 alcove)
+    out += `<polygon points="${tx(2.15)},${ty(3.18)} ${tx(3.25)},${ty(3.18)} ${tx(3.25)},${ty(3.88)} ${tx(2.48)},${ty(3.88)} ${tx(2.48)},${ty(4.25)} ${tx(2.15)},${ty(4.25)}" fill="#e2e8f0" stroke="none"/>`;
+    // 1F -> 2F upward stairs (West side of 1.02)
     for (let i = 0; i < 8; i++) {
       const sy = ty(0.38 + i * 0.14);
       out += `<line x1="${tx(2.22)}" y1="${sy}" x2="${tx(3.0)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
@@ -68,8 +71,17 @@ export function renderPlanSVG(svgEl, state) {
     out += `<line x1="${tx(2.6)}" y1="${ty(1.42)}" x2="${tx(2.6)}" y2="${ty(0.44)}" stroke="#0f172a" stroke-width="1.4"/>`;
     out += `<polygon points="${tx(2.6)},${ty(0.34)} ${tx(2.53)},${ty(0.48)} ${tx(2.67)},${ty(0.48)}" fill="#0f172a"/>`;
     out += `<text x="${tx(2.6)}" y="${ty(0.3)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">UP 2F ↑</text>`;
-    out += `<text x="${tx(3.62)}" y="${ty(0.84)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">DOWN 0F ↓</text>`;
+    // 1F -> 0F downward stairs behind diagonal street-stair door
+    for (let i = 0; i < 5; i++) {
+      const sx = tx(3.72 - i * 0.16);
+      out += `<line x1="${sx}" y1="${ty(0.28)}" x2="${sx}" y2="${ty(1.12)}" stroke="#64748b" stroke-width="1.2"/>`;
+    }
+    out += `<line x1="${tx(3.86)}" y1="${ty(0.72)}" x2="${tx(3.16)}" y2="${ty(0.72)}" stroke="#0f172a" stroke-width="1.3"/>`;
+    out += `<polygon points="${tx(3.08)},${ty(0.72)} ${tx(3.2)},${ty(0.66)} ${tx(3.2)},${ty(0.78)}" fill="#0f172a"/>`;
+    out += `<text x="${tx(3.64)}" y="${ty(1.06)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">DOWN 0F ←</text>`;
   } else if (fid === '2F') {
+    // Solid structural infill for 1.10 Bedroom/Office alcove block
+    out += `<rect x="${tx(1.3)}" y="${ty(3.35)}" width="${0.85 * scale}" height="${0.77 * scale}" fill="#e2e8f0" stroke="none"/>`;
     out += `<rect x="${tx(2.22)}" y="${ty(0.28)}" width="${0.85 * scale}" height="${1.08 * scale}" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 3"/>`;
     out += `<text x="${tx(2.64)}" y="${ty(0.84)}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">STAIRS ↓</text>`;
     // Loft hatch symbol (dakl.) centered in 1.09 (3.00m x 1.90m)

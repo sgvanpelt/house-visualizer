@@ -127,6 +127,49 @@ function buildStairsAndFixtures(layers, house, preset) {
   const rail = addBox(fix1, 0.05, 0.05, 0.62, 3.04, y1 + 1.24, 1.22, 'white_trim');
   rail.rotation.x = 0.68;
 
+  // Fill behind diagonal 0F entry door (x=3.04..4.20, z=0.18..1.48): top landing + descending carpeted stairs toward 0F
+  // Closed triangular/rectangular landing behind the diagonal door (east side x=3.74..4.16)
+  const landingShape = new THREE.Shape();
+  landingShape.moveTo(3.74, -0.2);
+  landingShape.lineTo(4.16, -0.2);
+  landingShape.lineTo(4.16, -1.44);
+  landingShape.lineTo(3.74, -1.33);
+  landingShape.closePath();
+  const landingGeo = new THREE.ExtrudeGeometry(landingShape, { depth: 0.14, bevelEnabled: false });
+  const landingMesh = new THREE.Mesh(landingGeo, getMaterial('ribbed_beige_carpet'));
+  landingMesh.rotation.x = -Math.PI / 2;
+  landingMesh.position.y = y1 - 0.142;
+  landingMesh.receiveShadow = true;
+  fix1.add(landingMesh);
+
+  // Descending carpeted steps going West (-X) down toward 0F so 1F-only 3D view clearly shows the staircase down
+  const downSteps = 5;
+  for (let i = 0; i < downSteps; i++) {
+    const sx = 3.65 - i * 0.175;
+    const stepTop = y1 - (i + 1) * rise0;
+    const stepH = rise0;
+    addBox(fix1, 0.185, stepH, 0.85, sx, stepTop + stepH / 2 - 0.002, 0.7, 'ribbed_beige_carpet');
+  }
+  // Enclosed stairwell side ledges & stairwell base beneath descending steps (eliminates white void in 1F 3D view)
+  addBox(fix1, 0.72, 0.14, 0.09, 3.4, y1 - 0.072, 0.23, 'white_plaster', false);
+  const southLedgeShape = new THREE.Shape();
+  southLedgeShape.moveTo(3.04, -1.13);
+  southLedgeShape.lineTo(3.76, -1.13);
+  southLedgeShape.lineTo(3.76, -1.35);
+  southLedgeShape.lineTo(3.04, -1.16);
+  southLedgeShape.closePath();
+  const southLedgeGeo = new THREE.ExtrudeGeometry(southLedgeShape, { depth: 0.14, bevelEnabled: false });
+  const southLedge = new THREE.Mesh(southLedgeGeo, getMaterial('white_plaster'));
+  southLedge.rotation.x = -Math.PI / 2;
+  southLedge.position.y = y1 - 0.142;
+  fix1.add(southLedge);
+  // Dark stairwell base floor below descending steps (sits cleanly inside 1F stairwell void)
+  addBox(fix1, 1.18, 0.08, 0.96, 3.55, y1 - downSteps * rise0 - 0.05, 0.7, 'entry_mat_tile', false);
+
+  // Solid structural infill for the L-shaped wall void between 1.02 SW niche, 1.03 Toilet, and 1.05 wine-fridge alcove
+  addBox(fix1, 1.06, h1 - 0.004, 0.66, 2.7, y1 + (h1 - 0.004) / 2, 3.53, 'white_plaster', false);
+  addBox(fix1, 0.29, h1 - 0.004, 0.39, 2.315, y1 + (h1 - 0.004) / 2, 4.035, 'white_plaster', false);
+
   // 1.02 SW 4-cubby wicker cabinet + ornate gold-framed mirror (against z=3.18 niche wall) + dark W-E runner mat
   addBox(furn1, 0.72, 0.72, 0.34, 2.7, y1 + 0.362, 2.94, 'white_trim');
   addBox(furn1, 0.28, 0.28, 0.3, 2.53, y1 + 0.2, 2.9, 'wicker');
@@ -354,6 +397,8 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(fix2, 0.26, h2 - 0.004, 0.26, 2.88, y2 + h2 / 2, 6.08, 'white_plaster');
   addBox(fix2, 0.02, 0.08, 0.2, 2.74, y2 + 0.26, 6.08, 'white_trim', false);
   addBox(fix2, 0.03, 0.12, 0.07, 2.99, y2 + 1.12, 3.6, 'white_trim', false);
+  // Solid white structural infill for the 1.10 Bedroom/Office alcove box (x=1.30..2.15, z=3.35..4.12)
+  addBox(fix2, 0.81, h2 - 0.004, 0.73, 1.725, y2 + (h2 - 0.004) / 2, 3.735, 'white_plaster', false);
   // Pine wardrobe against South face of 1.10 alcove wall (IMG_110_office_door_alcove.jpg)
   addBox(furn2, 0.82, 1.92, 0.52, 1.72, y2 + 0.962, 4.46, 'beech_wood');
   // Home Office desk + triple monitors against deep navy South wall (IMG_110_bedroom_partition_wall.jpg)
