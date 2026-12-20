@@ -269,8 +269,91 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.3, 0.84, 0.42, 3.58, y1 + 0.422, 4.54, 'dark_metal');
     addBox(furn1, 0.4, 1.78, 0.48, 3.52, y1 + 0.892, 5.95, 'oak_wood');
   }
-  // Bar Lounge counter
-  addBox(furn1, 1.25, 1.02, 0.48, 1.15, y1 + 0.34 + 0.51, -1.15, 'dark_wood_laminate');
+  // 1.05b Enclosed Outdoor Bar Lounge (+34cm): custom roof (green pub canopy + weatherproof dark top),
+  // East timber deck strip, PVC threshold sill, center oil-drum pub table + 3 sheepskin stools,
+  // West bar cabinet + TV + mini wine fridge, North dartboard + scoreboard + bottle shelf + PA speaker
+  const barY = y1 + 0.34;
+  // East wood decking edge alongside green sports turf + solid timber sill under East PVC strip curtain
+  addBox(fix1, 0.36, 0.012, 1.52, 1.9, barY + 0.006, -0.78, 'oak_wood', false);
+  addBox(fix1, 0.14, 0.34, 0.96, 2.15, y1 + 0.17, -0.47, 'dark_timber_plank');
+  // South brick wall clock (West of green door) + round outdoor bulkhead light (East of green door)
+  const barClock = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.035, 18),
+    getMaterial('ceramic_white')
+  );
+  barClock.rotation.x = Math.PI / 2;
+  barClock.position.set(0.42, barY + 1.62, -0.03);
+  fix1.add(barClock);
+  const barLamp = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, 0.05, 16),
+    getMaterial('led_warm')
+  );
+  barLamp.rotation.x = Math.PI / 2;
+  barLamp.position.set(1.74, barY + 1.68, -0.035);
+  fix1.add(barLamp);
+  // Bar Lounge custom ceiling/roof at y1 + 2.55 (green pub canopy underside + dark flat roof cap)
+  addBox(ceil1, 1.92, 0.03, 1.54, 1.12, y1 + 2.53, -0.78, 'canopy_green', false);
+  addBox(ceil1, 2.18, 0.08, 1.8, 1.12, y1 + 2.59, -0.76, 'roof_dark', false);
+
+  // Center black oil-drum standing pub table with silver tray top
+  const drumCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.88, 22),
+    getMaterial('dark_metal')
+  );
+  drumCyl.position.set(1.18, barY + 0.442, -0.78);
+  drumCyl.castShadow = true;
+  furn1.add(drumCyl);
+  const drumTray = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.27, 0.27, 0.02, 22),
+    getMaterial('chrome')
+  );
+  drumTray.position.set(1.18, barY + 0.89, -0.78);
+  furn1.add(drumTray);
+
+  // 3 wooden pub bar stools draped with fluffy white & dusty-pink sheepskins
+  [
+    [0.9, -0.42, 'cushion_cream'],
+    [1.46, -0.42, 'stool_pink'],
+    [1.18, -1.16, 'cushion_cream']
+  ].forEach(([sx, sz, furMat]) => {
+    [
+      [-0.11, -0.11],
+      [0.11, -0.11],
+      [-0.11, 0.11],
+      [0.11, 0.11]
+    ].forEach(([lx, lz]) => {
+      addBox(furn1, 0.04, 0.6, 0.04, sx + lx, barY + 0.302, sz + lz, 'oak_wood');
+    });
+    addBox(furn1, 0.34, 0.14, 0.34, sx, barY + 0.64, sz, furMat);
+  });
+
+  // West wall: mini glass-door wine fridge on stand (SW) + dark wood bar sideboard + flat-screen TV + liquor shelves
+  addBox(furn1, 0.4, 0.56, 0.42, 0.36, barY + 0.282, -0.24, 'dark_wood_laminate');
+  addBox(furn1, 0.4, 0.72, 0.42, 0.36, barY + 0.922, -0.24, 'chrome');
+  addBox(furn1, 0.03, 0.6, 0.34, 0.565, barY + 0.922, -0.24, 'dark_metal', false);
+  addBox(furn1, 0.42, 0.82, 1.04, 0.37, barY + 0.412, -1.0, 'dark_wood_laminate');
+  addBox(furn1, 0.05, 0.44, 0.72, 0.26, barY + 1.06, -0.88, 'dark_metal');
+  addBox(furn1, 0.2, 0.03, 1.02, 0.26, barY + 1.48, -1.0, 'dark_wood_laminate', false);
+  addBox(furn1, 0.2, 0.03, 1.02, 0.26, barY + 1.82, -1.0, 'dark_wood_laminate', false);
+
+  // North wall: liquor bottle shelf + bristle dartboard with black surround + scoreboard + NE PA party speaker
+  addBox(furn1, 1.18, 0.04, 0.18, 1.16, barY + 0.98, -1.45, 'oak_wood', false);
+  const surround = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24),
+    getMaterial('dark_metal')
+  );
+  surround.rotation.x = Math.PI / 2;
+  surround.position.set(1.4, barY + 1.48, -1.53);
+  furn1.add(surround);
+  const board = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24),
+    getMaterial('dartboard')
+  );
+  board.rotation.x = Math.PI / 2;
+  board.position.set(1.4, barY + 1.48, -1.515);
+  furn1.add(board);
+  addBox(furn1, 0.28, 0.42, 0.02, 0.88, barY + 1.44, -1.535, 'dark_metal', false);
+  addBox(furn1, 0.34, 0.5, 0.28, 1.84, barY + 0.252, -1.36, 'dark_metal');
 
   // 1.06 Kitchen (Current: East white counters; Desired: Open navy + oak kitchen with peninsula breakfast bar)
   if (preset === 'current') {
@@ -694,8 +777,8 @@ export function buildHouseScene({
       const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
       groupSet.floors.add(floorSlab);
 
-      // Ceiling slab (skip solid slab over open/pergola 1.08 Sunroom)
-      if (room.id !== '1.08') {
+      // Ceiling slab (skip solid slab over open/pergola 1.08 Sunroom and custom-roofed 1.05b Bar Lounge)
+      if (room.id !== '1.08' && room.id !== '1.05b') {
         const ceilSlab = createRoomSlab(
           room,
           0.08,
@@ -707,10 +790,11 @@ export function buildHouseScene({
       }
 
       // Warm practical interior point light per major room
-      if (['0.01', '1.02', '1.04', '1.05', '1.06', '1.07', '1.09', '1.10a', '1.10b'].includes(room.id)) {
+      if (['0.01', '1.02', '1.04', '1.05', '1.05b', '1.06', '1.07', '1.09', '1.10a', '1.10b'].includes(room.id)) {
         const [cx, cz] = getRoomCenter(room);
         const pl = new THREE.PointLight(0xffe7c2, 2.2, 8.5, 1.5);
-        pl.position.set(cx, floorData.elevation + floorData.ceilingHeight - 0.28, cz);
+        const lightH = room.id === '1.05b' ? 2.28 : floorData.ceilingHeight - 0.28;
+        pl.position.set(cx, floorData.elevation + lightH, cz);
         groupSet.lights.add(pl);
         interiorLights.push(pl);
       }
@@ -740,9 +824,9 @@ export function buildHouseScene({
   const topY = floorsById['2F'].elevation + floorsById['2F'].ceilingHeight + 0.14;
   addBox(roofGroup, 4.3, 0.24, 6.42, 2.15, topY, 3.2, 'roof_dark');
   addBox(roofGroup, 2.02, 0.24, 2.12, 5.2, topY, 5.35, 'roof_dark');
-  // Bar Lounge roof cap
-  const barTopY = floorsById['1F'].elevation + floorsById['1F'].ceilingHeight + 0.1;
-  addBox(roofGroup, 2.12, 0.16, 1.76, 1.12, barTopY, -0.76, 'roof_dark');
+  // Bar Lounge roof cap (flush with 2.55m timber cabin walls)
+  const barTopY = floorsById['1F'].elevation + 2.61;
+  addBox(roofGroup, 2.18, 0.12, 1.8, 1.12, barTopY, -0.76, 'roof_dark');
   houseRoot.add(roofGroup);
 
   // Build architectural stairs, fixtures, and furniture

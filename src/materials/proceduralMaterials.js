@@ -9,6 +9,8 @@ export const MATERIAL_OPTIONS = [
   ['white_kitchen_tile', 'White Kitchen Tile'],
   ['dutch_red_brick', 'Dutch Red Brick'],
   ['painted_grey_brick', 'Painted Grey Brick'],
+  ['rustic_wood_plank', 'Rustic Wood Planks'],
+  ['dark_timber_plank', 'Dark Timber Cladding'],
   ['exterior_white_trim', 'Exterior White Trim']
 ];
 
@@ -566,6 +568,118 @@ export function getMaterial(rawKey) {
         ctx.fillRect(0, 0, w, h);
       }, 1, 1);
       mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+      break;
+    }
+
+    case 'rustic_wood_plank': {
+      const rand = seededRand(1051);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#6c492c';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 32) {
+          const v = 92 + Math.floor(rand() * 34);
+          ctx.fillStyle = `rgb(${v}, ${Math.floor(v * 0.65)}, ${Math.floor(v * 0.39)})`;
+          ctx.fillRect(0, y + 1, w, 30);
+          ctx.fillStyle = 'rgba(30,15,5,0.45)';
+          ctx.fillRect(0, y, w, 2);
+        }
+      }, 1.5, 1.2);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78, metalness: 0.02 });
+      break;
+    }
+
+    case 'dark_timber_plank': {
+      const rand = seededRand(1052);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#3d2c20';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 32) {
+          const v = 54 + Math.floor(rand() * 20);
+          ctx.fillStyle = `rgb(${v}, ${Math.floor(v * 0.72)}, ${Math.floor(v * 0.52)})`;
+          ctx.fillRect(0, y + 1, w, 30);
+          ctx.fillStyle = 'rgba(15,8,4,0.5)';
+          ctx.fillRect(0, y, w, 2);
+        }
+      }, 1.5, 1.2);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0.02 });
+      break;
+    }
+
+    case 'bar_turf_green': {
+      const rand = seededRand(1053);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#335927';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1800; i++) {
+          const g = 75 + Math.floor(rand() * 50);
+          ctx.fillStyle = `rgb(${Math.floor(g * 0.52)}, ${g}, ${Math.floor(g * 0.36)})`;
+          ctx.fillRect(rand() * w, rand() * h, 3, 3);
+        }
+        // Subtle white sports turf stripe like the reference bar floor
+        ctx.fillStyle = 'rgba(240,242,238,0.85)';
+        ctx.fillRect(w * 0.76, 0, 12, h);
+      }, 1.2, 1.2);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0.0 });
+      break;
+    }
+
+    case 'green_door_trim':
+      mat = new THREE.MeshStandardMaterial({ color: 0x0d5434, roughness: 0.46, metalness: 0.04 });
+      break;
+
+    case 'pvc_clear':
+      mat = new THREE.MeshPhysicalMaterial({
+        color: 0xe6eef2,
+        transparent: true,
+        opacity: 0.36,
+        roughness: 0.16,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+      break;
+
+    case 'stool_pink':
+      mat = new THREE.MeshStandardMaterial({ color: 0xdfb2b4, roughness: 0.94 });
+      break;
+
+    case 'dartboard': {
+      const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.fillStyle = '#15171a';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 20; i++) {
+          const a0 = (i / 20) * Math.PI * 2;
+          const a1 = ((i + 1) / 20) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, 46, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? '#18181b' : '#ebe4d2';
+          ctx.fill();
+        }
+        // Double & treble rings
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+        ctx.stroke();
+        // Bullseye
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.78 });
       break;
     }
 

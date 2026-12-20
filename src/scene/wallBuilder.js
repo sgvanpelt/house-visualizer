@@ -322,6 +322,48 @@ export function buildWallMesh(wall, floorData, context) {
           handle.position.set(lw - 0.1, 1.02, 0);
           pivot.add(leaf, flap, handle);
           group.add(pivot);
+        } else if (style === 'white_catflap') {
+          // Two-tone exterior bar lounge door: white frame on 1.05 Living (+Z) / Dutch green on 1.05b Bar (-Z),
+          // clear upper glass pane, lower wood panel with cat flap, and chrome handle on right/East side
+          const greenMat = getMaterial('green_door_trim');
+          const lowerH = 0.56;
+          const lw = ow - 0.04;
+          const lowerW = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.024), trimMat);
+          lowerW.position.set(cx, leafLift + lowerH / 2, 0.013);
+          const lowerG = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.024), greenMat);
+          lowerG.position.set(cx, leafLift + lowerH / 2, -0.013);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.06), getMaterial('dark_metal'));
+          flap.position.set(cx, 0.24, 0);
+
+          const glassBot = leafLift + lowerH;
+          const glassTop = leafLift + leafH - 0.08;
+          const glassH = Math.max(0.3, glassTop - glassBot);
+          const glassY = glassBot + glassH / 2;
+          const pane = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.14, glassH, 0.016), getMaterial('glass'));
+          pane.position.set(cx, glassY, 0);
+
+          // Left/right stiles + top rail (two-tone white +Z / green -Z)
+          [
+            [dims.offset + 0.055, leafY, 0.075, leafH],
+            [dims.offset + ow - 0.055, leafY, 0.075, leafH],
+            [cx, leafLift + leafH - 0.04, lw, 0.08]
+          ].forEach(([px, py, pw, ph]) => {
+            const sw = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.024), trimMat);
+            sw.position.set(px, py, 0.013);
+            const sg = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.024), greenMat);
+            sg.position.set(px, py, -0.013);
+            group.add(sw, sg);
+          });
+          // Green outer perimeter frame on 1.05b outdoor side (-Z)
+          const gTop = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.08, 0.055, 0.04), greenMat);
+          gTop.position.set(cx, oy + oh, -halfT - 0.002);
+          const gLeft = new THREE.Mesh(new THREE.BoxGeometry(0.055, jambH, 0.04), greenMat);
+          gLeft.position.set(dims.offset, oy + jambLift + jambH / 2, -halfT - 0.002);
+          const gRight = new THREE.Mesh(new THREE.BoxGeometry(0.055, jambH, 0.04), greenMat);
+          gRight.position.set(dims.offset + ow, oy + jambLift + jambH / 2, -halfT - 0.002);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.09), getMaterial('chrome'));
+          handle.position.set(dims.offset + ow - 0.1, 1.04, 0);
+          group.add(lowerW, lowerG, flap, pane, gTop, gLeft, gRight, handle);
         } else {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);
@@ -335,14 +377,6 @@ export function buildWallMesh(wall, floorData, context) {
             );
             handle.position.set(op.offset + 0.12, 1.02, 0.035);
             group.add(handle);
-          }
-          if (style === 'white_catflap') {
-            const flap = new THREE.Mesh(
-              new THREE.BoxGeometry(0.2, 0.22, 0.06),
-              getMaterial('dark_metal')
-            );
-            flap.position.set(cx, 0.24, 0);
-            group.add(flap);
           }
           if (style === 'flush_white_with_vent') {
             const vent = new THREE.Mesh(
@@ -392,6 +426,22 @@ export function buildWallMesh(wall, floorData, context) {
         const rightLeaf = buildGlassLeaf();
         rightLeaf.position.set(op.offset + 0.04 + leafW, 0, -halfT + 0.025);
         group.add(leftLeaf, rightLeaf);
+      } else if (style === 'pvc_strip_curtain') {
+        // Overlapping clear PVC strip curtain hanging down to raised bar deck (y=0.35..oh)
+        const pvcMat = getMaterial('pvc_clear');
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(ow, 0.045, 0.05), getMaterial('chrome'));
+        rail.position.set(cx, oh - 0.025, 0);
+        group.add(rail);
+        const stripCount = Math.max(4, Math.round(ow / 0.17));
+        const stripW = (ow - 0.02) / stripCount;
+        const stripBot = 0.35;
+        const stripH = Math.max(0.4, oh - 0.04 - stripBot);
+        for (let i = 0; i < stripCount; i++) {
+          const sx = dims.offset + 0.01 + (i + 0.5) * stripW;
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(stripW * 1.12, stripH, 0.008), pvcMat);
+          strip.position.set(sx, stripBot + stripH / 2, (i % 2 === 0 ? -0.006 : 0.006));
+          group.add(strip);
+        }
       }
     }
 
