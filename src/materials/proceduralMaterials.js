@@ -8,6 +8,7 @@ export const MATERIAL_OPTIONS = [
   ['large_warm_grey_concrete_tile', 'Warm Grey Concrete Tile'],
   ['white_kitchen_tile', 'White Kitchen Tile'],
   ['dutch_red_brick', 'Dutch Red Brick'],
+  ['painted_grey_brick', 'Painted Grey Brick'],
   ['exterior_white_trim', 'Exterior White Trim']
 ];
 
@@ -230,6 +231,72 @@ export function getMaterial(rawKey) {
         roughness: 0.88,
         metalness: 0.02
       });
+      break;
+    }
+
+    case 'painted_grey_brick': {
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#737874';
+        ctx.fillRect(0, 0, w, h);
+        const bh = 22;
+        const bw = 58;
+        for (let row = 0; row < 12; row++) {
+          const off = (row % 2) * (bw / 2);
+          for (let col = -1; col < 6; col++) {
+            const shade = 136 + ((row * 13 + col * 23 + 80) % 18);
+            ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade - 1})`;
+            ctx.fillRect(col * bw + off + 2, row * bh + 2, bw - 4, bh - 4);
+          }
+        }
+      }, 1.0, 1.0);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.86,
+        metalness: 0.02
+      });
+      break;
+    }
+
+    case 'outdoor_grey_carpet': {
+      const rand = seededRand(1081);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#7d8082';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1600; i++) {
+          const v = 90 + Math.floor(rand() * 85);
+          ctx.fillStyle = `rgb(${v},${v + 1},${v + 2})`;
+          ctx.fillRect(rand() * w, rand() * h, 3, 3);
+        }
+      }, 4, 4);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.96, metalness: 0.0 });
+      break;
+    }
+
+    case 'reed_ceiling': {
+      const rand = seededRand(1082);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#b48a56';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 5) {
+          const tone = 155 + Math.floor(rand() * 48);
+          ctx.fillStyle = `rgb(${tone}, ${Math.floor(tone * 0.78)}, ${Math.floor(tone * 0.48)})`;
+          ctx.fillRect(0, y, w, 4);
+          ctx.fillStyle = 'rgba(55,35,15,0.35)';
+          ctx.fillRect(0, y + 4, w, 1);
+        }
+      }, 2, 3);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0.0 });
+      break;
+    }
+
+    case 'striped_valance': {
+      const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+        for (let x = 0; x < w; x += 16) {
+          ctx.fillStyle = (x / 16) % 2 === 0 ? '#183329' : '#ebe6dc';
+          ctx.fillRect(x, 0, 16, h);
+        }
+      }, 4, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide });
       break;
     }
 
@@ -457,12 +524,50 @@ export function getMaterial(rawKey) {
       break;
 
     case 'spa_shell':
-      mat = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.6 });
+      mat = new THREE.MeshStandardMaterial({ color: 0x265a8f, roughness: 0.48, metalness: 0.06 });
+      break;
+
+    case 'spa_cover':
+      mat = new THREE.MeshStandardMaterial({ color: 0x1d4670, roughness: 0.62, metalness: 0.04 });
       break;
 
     case 'spa_water':
       mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15 });
       break;
+
+    case 'wicker_dark':
+      mat = new THREE.MeshStandardMaterial({ color: 0x4b3f35, roughness: 0.88 });
+      break;
+
+    case 'cushion_cream':
+      mat = new THREE.MeshStandardMaterial({ color: 0xe6dfd1, roughness: 0.9 });
+      break;
+
+    case 'armchair_plum':
+      mat = new THREE.MeshStandardMaterial({ color: 0x6c283e, roughness: 0.82 });
+      break;
+
+    case 'canopy_green':
+      mat = new THREE.MeshStandardMaterial({ color: 0x1f5c3a, roughness: 0.78, side: THREE.DoubleSide });
+      break;
+
+    case 'plant_green':
+      mat = new THREE.MeshStandardMaterial({ color: 0x2f6b3c, roughness: 0.85 });
+      break;
+
+    case 'sunset_art': {
+      const tex = makeCanvasTexture(128, 96, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#4a5568');
+        g.addColorStop(0.5, '#d98a5b');
+        g.addColorStop(0.68, '#1f2937');
+        g.addColorStop(1, '#111827');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
+      break;
+    }
 
     case 'bed_linen':
       mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });

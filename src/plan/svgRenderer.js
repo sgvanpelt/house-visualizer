@@ -154,8 +154,12 @@ export function renderPlanSVG(svgEl, state) {
       }
       out += `<rect x="${tx(0.52)}" y="${ty(-1.38)}" width="${1.25 * scale}" height="${0.46 * scale}" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
     } else if (fid === '2F') {
-      out += `<circle cx="${tx(5.12)}" cy="${ty(1.15)}" r="${0.76 * scale}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>`;
-      out += `<text x="${tx(5.12)}" y="${ty(1.19)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369a1">Spa</text>`;
+      // 1.08 Sunroom: North wicker lounge sofa, West-mid armchair, South Lay-Z-Spa hot tub in front of 1.09 window
+      out += `<rect x="${tx(4.34)}" y="${ty(0.2)}" width="${1.62 * scale}" height="${0.8 * scale}" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.2"/>`;
+      out += `<text x="${tx(5.15)}" y="${ty(0.64)}" text-anchor="middle" font-size="8.5" fill="#78350f">Sofa</text>`;
+      out += `<rect x="${tx(4.32)}" y="${ty(2.2)}" width="${0.48 * scale}" height="${0.56 * scale}" rx="3" fill="#fce7f3" stroke="#831843" stroke-width="1.1"/>`;
+      out += `<circle cx="${tx(5.15)}" cy="${ty(3.44)}" r="${0.74 * scale}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
+      out += `<text x="${tx(5.15)}" y="${ty(3.48)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">Spa</text>`;
       // 1.10 Bedroom bed, side desk & alcove shelf
       out += `<rect x="${tx(0.32)}" y="${ty(0.5)}" width="${1.4 * scale}" height="${1.9 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
       out += `<rect x="${tx(1.63)}" y="${ty(2.36)}" width="${0.42 * scale}" height="${0.88 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;

@@ -470,30 +470,90 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(fix2, 0.24, 0.32, 1.48, 4.04, y2 + 0.162, 2.11, 'beech_wood');
   }
 
-  // 1.08 Rooftop Sunroom: Pergola timber beams + polycarbonate/glass roof + Lay-Z-Spa + L-sofa (extends to z=4.31)
-  for (let pz = 0.38; pz <= 4.18; pz += 0.62) {
-    addBox(ceil2, 1.86, 0.1, 0.08, 5.12, y2 + h2 - 0.05, pz, 'oak_wood', false);
-  }
-  const sunGlass = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.04, 4.18), getMaterial('glass'));
-  sunGlass.position.set(5.12, y2 + h2 + 0.02, 2.25);
-  ceil2.add(sunGlass);
+  // 1.08 Semi-Enclosed Rooftop Sunroom: open-air gap posts above windows (y=1.78..2.15),
+  // green canopy over North lounge + reed mat ceiling over South spa bay, wicker sofa (North),
+  // burgundy armchair (West-mid), blue Lay-Z-Spa Milan hot tub (South in front of 1.09 window)
+  const sunY = y2 + 0.32;
+  // Thin white structural corner/mullion posts rising through the open-air gap (y=1.78..2.15)
+  const gapH = Math.max(0.12, h2 - 1.78);
+  const gapY = y2 + 1.78 + gapH / 2;
+  addBox(fix2, 0.07, gapH, 0.07, 6.08, gapY, 0.12, 'white_trim');
+  addBox(fix2, 0.07, gapH, 0.07, 5.16, gapY, 0.12, 'white_trim');
+  addBox(fix2, 0.07, gapH, 0.07, 6.08, gapY, 1.35, 'white_trim');
+  // Top roof fascia rail framing the open-air gap
+  addBox(fix2, 1.9, 0.06, 0.08, 5.16, y2 + h2 - 0.03, 0.12, 'white_trim', false);
+  addBox(fix2, 0.08, 0.06, 2.52, 6.08, y2 + h2 - 0.03, 1.35, 'white_trim', false);
+  // Black infrared patio heater on North center post behind wicker sofa
+  addBox(fix2, 0.46, 0.13, 0.1, 5.16, y2 + 1.66, 0.24, 'dark_metal');
+  // Small white windowsill shelf + 2 potted plants in front of 1.09 window
+  addBox(fix2, 0.94, 0.03, 0.16, 5.14, y2 + 1.04, 4.14, 'white_trim', false);
+  [4.8, 5.48].forEach(px => {
+    addBox(furn2, 0.12, 0.12, 0.12, px, y2 + 1.12, 4.14, 'armchair_plum', false);
+    addBox(furn2, 0.15, 0.14, 0.15, px, y2 + 1.24, 4.14, 'plant_green', false);
+  });
 
+  // Ceilings (visible in Interior & Exterior, hidden in 3D dollhouse):
+  // Pergola timber framing + clear sky sheet + North green canopy & striped valance + South reed mat ceiling
+  for (let pz = 0.36; pz <= 4.18; pz += 0.64) {
+    addBox(ceil2, 1.84, 0.08, 0.07, 5.14, y2 + h2 - 0.04, pz, 'oak_wood', false);
+  }
+  const sunGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.03, 4.2), getMaterial('glass'));
+  sunGlass.position.set(5.15, y2 + h2 + 0.02, 2.2);
+  ceil2.add(sunGlass);
+  // North half overhead green canopy tarp + hanging dark-green/cream striped valance along top of open gap
+  addBox(ceil2, 1.8, 0.02, 2.22, 5.14, y2 + h2 - 0.015, 1.24, 'canopy_green', false);
+  addBox(ceil2, 1.76, 0.28, 0.015, 5.15, y2 + h2 - 0.18, 0.22, 'striped_valance', false);
+  addBox(ceil2, 0.015, 0.24, 2.18, 5.99, y2 + h2 - 0.16, 1.35, 'striped_valance', false);
+  // South half natural bamboo/reed ceiling mat over hot tub bay + white fascia trim
+  addBox(ceil2, 1.76, 0.03, 1.9, 5.14, y2 + h2 - 0.02, 3.29, 'reed_ceiling', false);
+  addBox(ceil2, 1.74, 0.14, 0.03, 5.14, y2 + h2 - 0.09, 4.21, 'white_trim', false);
+  addBox(ceil2, 0.03, 0.14, 1.88, 5.99, y2 + h2 - 0.09, 3.29, 'white_trim', false);
+
+  // North Lounge Bay: dark wicker sofa with cream cushions tucked against North enclosure wall (facing South)
+  addBox(furn2, 1.62, 0.34, 0.8, 5.15, sunY + 0.172, 0.6, 'wicker_dark');
+  addBox(furn2, 0.12, 0.56, 0.8, 4.4, sunY + 0.282, 0.6, 'wicker_dark');
+  addBox(furn2, 0.12, 0.56, 0.8, 5.9, sunY + 0.282, 0.6, 'wicker_dark');
+  addBox(furn2, 1.38, 0.14, 0.72, 5.15, sunY + 0.412, 0.62, 'cushion_cream');
+  addBox(furn2, 1.44, 0.42, 0.18, 5.15, sunY + 0.682, 0.31, 'cushion_cream');
+
+  // Middle West brick wall: white round wall clock (North of French doors) + burgundy wingback armchair (South)
+  const clockMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20),
+    getMaterial('ceramic_white')
+  );
+  clockMesh.rotation.z = Math.PI / 2;
+  clockMesh.position.set(4.31, y2 + 1.46, 0.98);
+  furn2.add(clockMesh);
+
+  addBox(furn2, 0.48, 0.34, 0.54, 4.56, sunY + 0.21, 2.48, 'armchair_plum');
+  addBox(furn2, 0.14, 0.72, 0.54, 4.38, sunY + 0.54, 2.48, 'armchair_plum');
+  addBox(furn2, 0.48, 0.08, 0.54, 4.56, sunY + 0.042, 2.48, 'oak_wood');
+
+  // South Hot Tub Bay: blue Lay-Z-Spa Milan hot tub in front of 1.09 window + sunset canvas on East brick wall
   const tubCyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.78, 0.78, 0.66, 24),
+    new THREE.CylinderGeometry(0.74, 0.74, 0.62, 24),
     getMaterial('spa_shell')
   );
-  tubCyl.position.set(5.12, y2 + 0.32 + 0.332, 1.15);
+  tubCyl.position.set(5.15, sunY + 0.312, 3.44);
   tubCyl.castShadow = true;
   furn2.add(tubCyl);
 
-  const waterCyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.66, 0.66, 0.04, 24),
-    getMaterial('spa_water')
+  const coverCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.62, 0.62, 0.04, 24),
+    getMaterial('spa_cover')
   );
-  waterCyl.position.set(5.12, y2 + 0.32 + 0.602, 1.15);
-  furn2.add(waterCyl);
+  coverCyl.position.set(5.15, sunY + 0.585, 3.44);
+  furn2.add(coverCyl);
 
-  addBox(furn2, 0.8, 0.42, 1.45, 5.55, y2 + 0.32 + 0.212, 3.2, 'sofa_charcoal');
+  // Sunset artwork canvas on East grey-painted brick extension wall + small white fan beside 1.09 window
+  addBox(furn2, 0.025, 0.6, 0.92, 5.99, y2 + 1.54, 3.35, 'sunset_art', false);
+  const fanMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.15, 0.15, 0.06, 16),
+    getMaterial('ceramic_white')
+  );
+  fanMesh.rotation.x = Math.PI / 2;
+  fanMesh.position.set(5.74, y2 + 1.72, 4.12);
+  furn2.add(fanMesh);
 
   // 1.09 Loft-Hatch Room (3.00m x 1.90m x 2.15m): SE corner column + centered ceiling loft hatch (dakl.)
   addBox(fix2, 0.26, h2 - 0.004, 0.26, 5.88, y2 + h2 / 2, 6.08, 'white_plaster');

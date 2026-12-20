@@ -76,7 +76,8 @@ export function buildWallMesh(wall, floorData, context) {
 
   // Tiny 2mm height offset for N-S walls eliminates corner top-cap z-fighting in 3D dollhouse mode
   const isNorthSouth = Math.abs(dz) > Math.abs(dx);
-  const h = floorData.ceilingHeight - (isNorthSouth ? 0.002 : 0);
+  const baseH = wall.height ?? floorData.ceilingHeight;
+  const h = baseH - (isNorthSouth ? 0.002 : 0);
   const y0 = floorData.elevation;
   const thickness = wall.thickness || 0.14;
   const halfT = thickness / 2;
@@ -354,12 +355,43 @@ export function buildWallMesh(wall, floorData, context) {
           }
         }
       } else if (style === 'black_string_curtain' || style === 'string_curtain') {
+        // Black hanging string curtain on 1.07 Hallway side (+Z local)
         const strMat = getMaterial('black_string');
         for (let sx = 0.06; sx < ow - 0.04; sx += 0.075) {
           const strand = new THREE.Mesh(new THREE.BoxGeometry(0.012, oh - 0.08, 0.012), strMat);
-          strand.position.set(op.offset + sx, oh / 2, 0);
+          strand.position.set(op.offset + sx, oh / 2, halfT - 0.015);
           group.add(strand);
         }
+        // White double French glass doors into 1.08 Sunroom (North/left leaf swung open inward into 1.08, South/right leaf closed)
+        const leafW = (ow - 0.08) / 2;
+        const leafH = Math.max(0.2, oh - 0.06);
+        const leafY = 0.03 + leafH / 2;
+        const buildGlassLeaf = () => {
+          const lg = new THREE.Group();
+          const stL = new THREE.Mesh(new THREE.BoxGeometry(0.065, leafH, 0.045), trimMat);
+          stL.position.set(0.0325, leafY, 0);
+          const stR = new THREE.Mesh(new THREE.BoxGeometry(0.065, leafH, 0.045), trimMat);
+          stR.position.set(leafW - 0.0325, leafY, 0);
+          const rTop = new THREE.Mesh(new THREE.BoxGeometry(leafW, 0.07, 0.045), trimMat);
+          rTop.position.set(leafW / 2, 0.03 + leafH - 0.035, 0);
+          const rBot = new THREE.Mesh(new THREE.BoxGeometry(leafW, 0.09, 0.045), trimMat);
+          rBot.position.set(leafW / 2, 0.075, 0);
+          const gl = new THREE.Mesh(
+            new THREE.BoxGeometry(leafW - 0.12, leafH - 0.16, 0.018),
+            getMaterial('glass')
+          );
+          gl.position.set(leafW / 2, leafY + 0.01, 0);
+          lg.add(stL, stR, rTop, rBot, gl);
+          return lg;
+        };
+        // Left/North leaf swung open ~75° inward (-Z = East into 1.08)
+        const leftLeaf = buildGlassLeaf();
+        leftLeaf.position.set(op.offset + 0.04, 0, -halfT + 0.025);
+        leftLeaf.rotation.y = Math.PI * 0.42;
+        // Right/South leaf closed in frame
+        const rightLeaf = buildGlassLeaf();
+        rightLeaf.position.set(op.offset + 0.04 + leafW, 0, -halfT + 0.025);
+        group.add(leftLeaf, rightLeaf);
       }
     }
 
