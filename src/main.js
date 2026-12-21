@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import houseDataBaseline from './data/houseData.json';
 import { buildHouseScene } from './scene/buildHouse.js';
+import { createEnvironmentSystem } from './scene/environment.js';
 import { renderPlanSVG } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
 import { RenovationStudio } from './editor/renovationStudio.js';
@@ -26,7 +27,7 @@ const state = {
   showBothFloors: false,
   showCeilings: false,
   showFog: true,
-  hour: 15.5,
+  hour: 16.5,
   interiorIdx: 5,
   exteriorIdx: 0,
   renovateOpen: false,
@@ -60,23 +61,8 @@ orbit.dampingFactor = 0.08;
 orbit.target.set(3.1, 3.8, 3.1);
 orbit.maxPolarAngle = Math.PI * 0.49;
 
-// Lighting Rig (calibrated for Three.js r170 physically-based units)
-const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x9aa3ad, 1.15);
-scene.add(hemiLight);
-
-const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.1);
-sunLight.position.set(-10, 16, 8);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
-sunLight.shadow.camera.near = 1;
-sunLight.shadow.camera.far = 48;
-const shadowCamExtent = 14;
-sunLight.shadow.camera.left = -shadowCamExtent;
-sunLight.shadow.camera.right = shadowCamExtent;
-sunLight.shadow.camera.top = shadowCamExtent;
-sunLight.shadow.camera.bottom = -shadowCamExtent;
-sunLight.shadow.bias = -0.0005;
-scene.add(sunLight);
+// Phase 1 atmospheric sky dome, PMREM reflections & calibrated lighting rig
+const envSystem = createEnvironmentSystem(renderer, scene);
 
 const houseRoot = new THREE.Group();
 scene.add(houseRoot);
@@ -90,7 +76,8 @@ let builtScene = {
   roofGroup: null,
   wallHitMeshes: [],
   collisionSegments: [],
-  interiorLights: []
+  interiorLights: [],
+  exteriorLights: []
 };
 
 // =========================================================================
@@ -163,28 +150,25 @@ function applyVisibilityAndLighting() {
   }
   exteriorEnvGroup.visible = isExt || isIntOrWalk;
 
-  // Time-of-day sun & sky
-  const h = state.hour;
-  const dayFactor = Math.max(0, Math.sin(((h - 6) / 12) * Math.PI));
-  const azimuth = ((h - 6) / 12) * Math.PI;
-  sunLight.position.set(Math.cos(azimuth) * -14, 3 + dayFactor * 16, Math.sin(azimuth) * 10 + 2);
-  sunLight.intensity = 0.45 + dayFactor * 2.1;
-  sunLight.color.setHSL(0.09, 0.45 * (1 - dayFactor * 0.6), 0.72 + dayFactor * 0.24);
-  hemiLight.intensity = 0.55 + dayFactor * 0.9;
+  // Time-of-day sky dome, reflections, shadows & exposure
+  const { dayFactor, nightFactor } = envSystem.update({
+    hour: state.hour,
+    is3D,
+    isExt,
+    isIntOrWalk,
+    showFog: state.showFog
+  });
 
-  // Warm interior practical lamps
-  const lampBoost = 1.8 + (1 - dayFactor) * 3.5;
+  // Warm interior practical lamps (brighten automatically toward dusk/evening)
+  const lampBoost = 1.9 + (1 - dayFactor) * 4.4;
   for (const light of builtScene.interiorLights) {
-    light.intensity = isIntOrWalk || isExt ? lampBoost : 0.4;
+    light.intensity = isIntOrWalk || isExt ? lampBoost : 0.6;
   }
 
-  if (is3D) {
-    scene.background.setHex(0xf4f6f9);
-    scene.fog = null;
-  } else {
-    const skyColor = new THREE.Color().setHSL(0.59, 0.38, 0.14 + dayFactor * 0.66);
-    scene.background.copy(skyColor);
-    scene.fog = state.showFog ? new THREE.FogExp2(skyColor.getHex(), 0.016) : null;
+  // Exterior architectural brick sconces (subtle by day, warm glow at dusk/night)
+  const extBoost = 0.25 + (1 - dayFactor) * 2.6 + nightFactor * 1.4;
+  for (const light of builtScene.exteriorLights || []) {
+    light.intensity = isExt ? extBoost : 0.0;
   }
 }
 

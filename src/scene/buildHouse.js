@@ -373,9 +373,13 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 1.18, 0.88, 0.58, 4.94, y1 + 0.442, 5.9, 'navy_accent_wall');
     addBox(furn1, 1.22, 0.04, 0.62, 4.94, y1 + 0.9, 5.9, 'ceramic_white');
     addBox(furn1, 0.54, 0.015, 0.42, 5.02, y1 + 0.925, 5.9, 'dark_metal', false);
-    // Upper navy/oak cabinets along South wall
+    // Upper navy/oak cabinets along South wall + warm under-cabinet LED strip
     addBox(furn1, 0.86, 0.72, 0.38, 4.46, y1 + 1.84, 6.0, 'oak_wood');
     addBox(furn1, 0.82, 0.68, 0.04, 4.46, y1 + 1.84, 5.8, 'navy_accent_wall', false);
+    addBox(furn1, 0.82, 0.015, 0.04, 4.46, y1 + 1.475, 5.96, 'led_warm', false);
+    const underCabLight = new THREE.PointLight(0xffdfb0, 1.35, 3.2, 1.8);
+    underCabLight.position.set(4.46, y1 + 1.4, 5.88);
+    layers['1F'].lights.add(underCabLight);
     addBox(furn1, 0.5, 0.72, 0.34, 5.18, y1 + 1.98, 6.02, 'dark_metal'); // angled black range hood
     // East back wall: tall built-in navy fridge tower (NE) + oak open coffee shelving (center) + tall navy oven tower (SE)
     addBox(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 4.65, 'navy_accent_wall');
@@ -677,7 +681,24 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(furn2, 1.12, 0.68, 0.02, 1.56, y2 + 1.62, 6.19, 'bed_linen', false);
 }
 
-function buildExteriorEnvironment(exteriorEnvGroup) {
+function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.09), getMaterial('dark_metal'));
+  body.position.set(x, y, z);
+  parent.add(body);
+  const topGlow = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.016, 0.065), getMaterial('led_warm'));
+  topGlow.position.set(x, y + 0.125, z);
+  const botGlow = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.016, 0.065), getMaterial('led_warm'));
+  botGlow.position.set(x, y - 0.125, z);
+  parent.add(topGlow, botGlow);
+
+  // Local warm wash light pulled slightly outward off the brick face
+  const wash = new THREE.PointLight(0xffcf94, 1.4, 5.5, 1.8);
+  wash.position.set(x + outX * 0.22, y, z + outZ * 0.22);
+  parent.add(wash);
+  exteriorLights.push(wash);
+}
+
+function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights) {
   exteriorEnvGroup.clear();
 
   const ground = new THREE.Mesh(
@@ -707,12 +728,19 @@ function buildExteriorEnvironment(exteriorEnvGroup) {
     addBox(exteriorEnvGroup, 6.0, 0.192, 0.194, 3.1, by, 0.09, brickBand, true);
     addBox(exteriorEnvGroup, 6.0, 0.192, 0.194, 3.1, by, 6.31, brickBand, true);
   });
+
+  // Architectural exterior up/down brick sconces (glow softly at dusk/evening)
+  addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 1.75, 1.36, -1, 0); // beside 0F street front door
+  addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 4.35, 1.82, -1, 0); // 1F West facade pier
+  addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 4.35, 4.6, -1, 0);  // 1F West facade pier
+  addWallSconce(exteriorEnvGroup, exteriorLights, 6.24, 4.35, 4.25, 1, 0);   // Rear East wall junction
+  addWallSconce(exteriorEnvGroup, exteriorLights, 6.24, 7.1, 3.55, 1, 0);    // 2F Sunroom brick wall
 }
 
 /**
  * Rebuild the entire 3D house hierarchy from houseData.json.
  * Returns layered groups per floor (`floors`, `walls`, `ceilings`, `fixtures`, `furniture`, `lights`),
- * plus hit meshes, collision segments, and interior practical lights.
+ * plus hit meshes, collision segments, and interior/exterior practical lights.
  */
 export function buildHouseScene({
   house,
@@ -729,6 +757,7 @@ export function buildHouseScene({
   const wallHitMeshes = [];
   const collisionSegments = [];
   const interiorLights = [];
+  const exteriorLights = [];
 
   const overrides = house.renovationPresets?.[preset]?.roomOverrides || {};
   const floorsById = getFloorMap(house);
@@ -789,14 +818,23 @@ export function buildHouseScene({
         groupSet.ceilings.add(ceilSlab);
       }
 
-      // Warm practical interior point light per major room
+      // Warm practical interior point light + recessed ceiling LED trim disc per major room
       if (['0.01', '1.02', '1.04', '1.05', '1.05b', '1.06', '1.07', '1.09', '1.10a', '1.10b'].includes(room.id)) {
         const [cx, cz] = getRoomCenter(room);
-        const pl = new THREE.PointLight(0xffe7c2, 2.2, 8.5, 1.5);
+        const pl = new THREE.PointLight(0xffe6bd, 2.5, 9.2, 1.5);
         const lightH = room.id === '1.05b' ? 2.28 : floorData.ceilingHeight - 0.28;
         pl.position.set(cx, floorData.elevation + lightH, cz);
         groupSet.lights.add(pl);
         interiorLights.push(pl);
+
+        if (room.id !== '1.05b') {
+          const disc = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.11, 0.025, 16),
+            getMaterial('led_warm')
+          );
+          disc.position.set(cx, floorData.elevation + floorData.ceilingHeight - 0.014, cz);
+          groupSet.ceilings.add(disc);
+        }
       }
     }
   }
@@ -831,7 +869,7 @@ export function buildHouseScene({
 
   // Build architectural stairs, fixtures, and furniture
   buildStairsAndFixtures(layers, house, preset);
-  buildExteriorEnvironment(exteriorEnvGroup);
+  buildExteriorEnvironment(exteriorEnvGroup, exteriorLights);
 
   return {
     layers,
@@ -839,6 +877,7 @@ export function buildHouseScene({
     roofGroup,
     wallHitMeshes,
     collisionSegments,
-    interiorLights
+    interiorLights,
+    exteriorLights
   };
 }
