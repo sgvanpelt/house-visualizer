@@ -647,8 +647,8 @@ function buildStairsAndFixtures(layers, house, preset) {
   for (let bz = 0.55; bz <= 3.15; bz += 0.65) {
     addBox(ceil2, 1.98, 0.08, 0.09, 1.16, y2 + h2 - 0.042, bz, 'white_trim', false);
   }
-  // Bed positioned against West window wall with South headboard/pillows flush against white alcove shelf (IMG_110_bedroom_partition_wall.jpg)
-  buildModernBed(furn2, 0.94, y2, 2.28, 1.4, 1.94, 'south');
+  // Single bed (0.90 × 1.94m) positioned right next to narrow black side table (East) with South pillow against white shelf/partition
+  buildModernBed(furn2, 1.21, y2, 2.28, 0.9, 1.94, 'south', true);
   // Narrow black side table tucked neatly against East door wall & South partition (no overlap with bed) + warm desk lamp
   addRounded(furn2, 0.36, 0.04, 0.92, 1.9, y2 + 0.72, 2.82, 'dark_metal', 0.01);
   [
@@ -708,6 +708,91 @@ function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
   exteriorLights.push(wash);
 }
 
+function buildStreetTree(parent, x, z, scale = 1.0) {
+  const g = new THREE.Group();
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x4e3c2e, roughness: 0.94 });
+  const greens = [0x3b5e36, 0x4a6f3f, 0x2f4d2c, 0x567a47];
+
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11 * scale, 0.18 * scale, 2.6 * scale, 10),
+    barkMat
+  );
+  trunk.position.y = 1.3 * scale;
+  trunk.castShadow = true;
+  trunk.receiveShadow = true;
+  g.add(trunk);
+
+  // Multi-branch angled boughs
+  [
+    [0.25, 2.1, 0.15, -0.35, 0.25],
+    [-0.22, 2.2, -0.18, 0.38, -0.28],
+    [0.12, 2.3, -0.26, -0.2, -0.38]
+  ].forEach(([bx, by, bz, rz, rx]) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * scale, 0.08 * scale, 1.2 * scale, 7), barkMat);
+    b.position.set(bx * scale, by * scale, bz * scale);
+    b.rotation.set(rx, 0, rz);
+    b.castShadow = true;
+    g.add(b);
+  });
+
+  // Layered organic canopy clusters (natural olive/forest tones, never a single sphere)
+  const puffs = [
+    [0, 3.3, 0, 1.05],
+    [0.72, 2.85, 0.36, 0.78],
+    [-0.68, 2.9, -0.28, 0.82],
+    [0.25, 3.05, -0.68, 0.74],
+    [-0.35, 3.65, 0.42, 0.76],
+    [0.42, 3.75, -0.15, 0.68]
+  ];
+  puffs.forEach(([px, py, pz, r], idx) => {
+    const geo = new THREE.DodecahedronGeometry(r * scale, 1);
+    const mat = new THREE.MeshStandardMaterial({
+      color: greens[idx % greens.length],
+      roughness: 0.86,
+      flatShading: true
+    });
+    const puff = new THREE.Mesh(geo, mat);
+    puff.position.set(px * scale, py * scale, pz * scale);
+    puff.scale.set(1.08, 0.86, 1.02);
+    puff.castShadow = true;
+    puff.receiveShadow = true;
+    g.add(puff);
+  });
+
+  g.position.set(x, -0.02, z);
+  parent.add(g);
+}
+
+function addPlanterBed(parent, x, z, w, d) {
+  addBox(parent, w, 0.32, d, x, 0.14, z, 'painted_grey_brick', true);
+  addBox(parent, w - 0.12, 0.08, d - 0.12, x, 0.28, z, 'dark_timber_plank', false);
+  const shrubMat = new THREE.MeshStandardMaterial({ color: 0x3f6838, roughness: 0.88, flatShading: true });
+  const count = Math.max(2, Math.round(Math.max(w, d) / 0.62));
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0 : i / (count - 1) - 0.5;
+    const sx = w >= d ? x + t * (w - 0.55) : x;
+    const sz = d > w ? z + t * (d - 0.55) : z;
+    const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 + (i % 2) * 0.05, 0), shrubMat);
+    s.position.set(sx, 0.42, sz);
+    s.scale.set(1.15, 0.78, 1.05);
+    s.castShadow = true;
+    parent.add(s);
+  }
+}
+
+function addBollardLight(parent, exteriorLights, x, z) {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.68, 10), getMaterial('dark_metal'));
+  post.position.set(x, 0.32, z);
+  post.castShadow = true;
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.1, 10), getMaterial('led_warm'));
+  glow.position.set(x, 0.58, z);
+  parent.add(post, glow);
+  const pl = new THREE.PointLight(0xffcf94, 0.9, 4.2, 1.8);
+  pl.position.set(x, 0.64, z);
+  parent.add(pl);
+  exteriorLights.push(pl);
+}
+
 function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights) {
   exteriorEnvGroup.clear();
 
@@ -720,8 +805,9 @@ function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights) {
   ground.receiveShadow = true;
   exteriorEnvGroup.add(ground);
 
-  // Asphalt street along West side
+  // Asphalt street + raised concrete curb along West side
   addBox(exteriorEnvGroup, 5.2, 0.03, 36, -4.2, 0.0, 3.2, 'asphalt', false);
+  addBox(exteriorEnvGroup, 0.22, 0.11, 36, -1.52, 0.035, 3.2, 'large_warm_grey_concrete_tile', false);
 
   // Neighboring Dutch townhouse silhouettes (South & North)
   addBox(exteriorEnvGroup, 6.2, 8.6, 5.6, 3.1, 4.3, 9.28, 'neighbor_ghost', true);
@@ -739,7 +825,26 @@ function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights) {
     addBox(exteriorEnvGroup, 6.0, 0.192, 0.194, 3.1, by, 6.31, brickBand, true);
   });
 
-  // Architectural exterior up/down brick sconces (glow softly at dusk/evening)
+  // Raised planter beds flanking street entrance & rear courtyard garden
+  addPlanterBed(exteriorEnvGroup, -0.45, 3.9, 0.72, 3.4);
+  addPlanterBed(exteriorEnvGroup, 6.85, 5.4, 0.9, 1.65);
+
+  // Rear East courtyard grass strip, stepping stones & low timber fence
+  addBox(exteriorEnvGroup, 4.2, 0.025, 11.4, 9.6, -0.005, 3.2, 'bar_turf_green', false);
+  for (let i = 0; i < 4; i++) {
+    addBox(exteriorEnvGroup, 0.62, 0.04, 0.44, 7.6 + i * 0.85, 0.008, 2.6, 'large_warm_grey_concrete_tile', false);
+  }
+  addBox(exteriorEnvGroup, 0.1, 1.55, 11.4, 11.75, 0.76, 3.2, 'dark_timber_plank', true);
+
+  // Branching trees framing street curb & rear courtyard (clear of Front Street Facade camera)
+  buildStreetTree(exteriorEnvGroup, -2.35, -3.3, 1.05);
+  buildStreetTree(exteriorEnvGroup, -1.9, 8.2, 1.05);
+  buildStreetTree(exteriorEnvGroup, 10.2, 0.8, 1.1);
+  buildStreetTree(exteriorEnvGroup, 10.4, 5.9, 0.95);
+
+  // Warm front entrance path bollards + architectural brick up/down sconces
+  addBollardLight(exteriorEnvGroup, exteriorLights, -1.12, 0.12);
+  addBollardLight(exteriorEnvGroup, exteriorLights, -1.12, 1.58);
   addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 1.75, 1.36, -1, 0); // beside 0F street front door
   addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 4.35, 1.82, -1, 0); // 1F West facade pier
   addWallSconce(exteriorEnvGroup, exteriorLights, -0.05, 4.35, 4.6, -1, 0);  // 1F West facade pier

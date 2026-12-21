@@ -234,7 +234,7 @@ export function buildToiletWC(parent, x, y, z, rotY = 0) {
  * Modern platform bed with rounded mattress, folded duvet, accent throw, and two pillows.
  * headSide: 'north' (-Z) | 'south' (+Z)
  */
-export function buildModernBed(parent, x, y, z, w = 1.4, d = 1.94, headSide = 'south') {
+export function buildModernBed(parent, x, y, z, w = 1.4, d = 1.94, headSide = 'south', isSingle = false) {
   const g = new THREE.Group();
   const s = headSide === 'south' ? 1 : -1;
 
@@ -259,9 +259,13 @@ export function buildModernBed(parent, x, y, z, w = 1.4, d = 1.94, headSide = 's
   addRounded(g, w - 0.02, 0.1, d * 0.66, 0, 0.425, -s * d * 0.14, 'navy_accent_wall', 0.04);
   addRounded(g, w + 0.01, 0.045, d * 0.16, 0, 0.46, -s * d * 0.34, 'cushion_cream', 0.02);
 
-  // Two plush pillows at head end
-  addRounded(g, w * 0.4, 0.13, 0.38, -w * 0.22, 0.48, s * (d / 2 - 0.28), 'ceramic_white', 0.055);
-  addRounded(g, w * 0.4, 0.13, 0.38, w * 0.22, 0.48, s * (d / 2 - 0.28), 'ceramic_white', 0.055);
+  // Single centered plush pillow (single bed) or two pillows (double bed)
+  if (isSingle) {
+    addRounded(g, w * 0.72, 0.13, 0.38, 0, 0.48, s * (d / 2 - 0.28), 'ceramic_white', 0.055);
+  } else {
+    addRounded(g, w * 0.4, 0.13, 0.38, -w * 0.22, 0.48, s * (d / 2 - 0.28), 'ceramic_white', 0.055);
+    addRounded(g, w * 0.4, 0.13, 0.38, w * 0.22, 0.48, s * (d / 2 - 0.28), 'ceramic_white', 0.055);
+  }
 
   // Subtle low upholstered headboard
   addRounded(g, w, 0.56, 0.08, 0, 0.54, s * (d / 2 - 0.02), 'sofa_charcoal', 0.03);

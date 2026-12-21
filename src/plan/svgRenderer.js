@@ -113,7 +113,19 @@ export function renderPlanSVG(svgEl, state) {
     out += `<text x="${tx(4.58)}" y="${ty(5.2)}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">dakl.</text>`;
   }
 
-  // Toggleable 2D Furniture & Fixtures line art (synced with Current vs Desired)
+  // Toggleable 2D Furniture & Fixtures architectural CAD line art (synced with Current vs Desired)
+  const plantIcon = (px, pz, r = 0.22) => {
+    const cx = tx(px);
+    const cy = ty(pz);
+    const rr = r * scale;
+    let s = `<g stroke="#15803d" fill="#dcfce7" stroke-width="1">`;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      s += `<ellipse cx="${cx + Math.cos(a) * rr * 0.45}" cy="${cy + Math.sin(a) * rr * 0.45}" rx="${rr * 0.5}" ry="${rr * 0.24}" transform="rotate(${(a * 180) / Math.PI} ${cx + Math.cos(a) * rr * 0.45} ${cy + Math.sin(a) * rr * 0.45})"/>`;
+    }
+    return s + `<circle cx="${cx}" cy="${cy}" r="${rr * 0.2}" fill="#15803d"/></g>`;
+  };
+
   if (showFurniture) {
     if (fid === '0F') {
       // Green/dark entry mat inside West street door + MK cupboard on North wall
@@ -121,57 +133,83 @@ export function renderPlanSVG(svgEl, state) {
       out += `<rect x="${tx(0.37)}" y="${ty(0.18)}" width="${0.78 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
       out += `<text x="${tx(0.76)}" y="${ty(0.39)}" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">MK</text>`;
     } else if (fid === '1F') {
+      // 1.03 Toilet sculpted WC icon (cistern + oval bowl)
+      out += `<rect x="${tx(3.53)}" y="${ty(3.36)}" width="${0.38 * scale}" height="${0.16 * scale}" rx="2" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
+      out += `<ellipse cx="${tx(3.72)}" cy="${ty(3.16)}" rx="${0.18 * scale}" ry="${0.22 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
       if (preset === 'current') {
-        // Current 1.04 Bathroom: North tub, East vanity, SE quarter-round shower, SW CV boiler
-        out += `<rect x="${tx(4.25)}" y="${ty(0.24)}" width="${1.72 * scale}" height="${0.76 * scale}" rx="6" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
-        out += `<text x="${tx(5.11)}" y="${ty(0.65)}" text-anchor="middle" font-size="8.5" fill="#64748b">Tub</text>`;
-        out += `<rect x="${tx(5.52)}" y="${ty(1.78)}" width="${0.46 * scale}" height="${1.02 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
-        out += `<path d="M ${tx(6.0)} ${ty(3.28)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.16)} L ${tx(6.0)} ${ty(4.16)} Z" fill="#fff" stroke="#64748b" stroke-width="1.4"/>`;
+        // Current 1.04 Bathroom: North tub with inner basin/drain, East vanity+sink, SE quarter-round shower, SW CV boiler
+        out += `<rect x="${tx(4.25)}" y="${ty(0.24)}" width="${1.72 * scale}" height="${0.76 * scale}" rx="5" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
+        out += `<rect x="${tx(4.33)}" y="${ty(0.31)}" width="${1.56 * scale}" height="${0.62 * scale}" rx="12" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+        out += `<circle cx="${tx(4.48)}" cy="${ty(0.62)}" r="2.8" fill="#94a3b8"/>`;
+        out += `<rect x="${tx(5.52)}" y="${ty(1.78)}" width="${0.46 * scale}" height="${1.02 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+        out += `<ellipse cx="${tx(5.74)}" cy="${ty(2.28)}" rx="${0.14 * scale}" ry="${0.22 * scale}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>`;
+        out += `<path d="M ${tx(6.0)} ${ty(3.28)} A ${0.88 * scale} ${0.88 * scale} 0 0 0 ${tx(5.12)} ${ty(4.16)} L ${tx(6.0)} ${ty(4.16)} Z" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
+        out += `<circle cx="${tx(5.75)}" cy="${ty(3.85)}" r="2.8" fill="#94a3b8"/>`;
         out += `<rect x="${tx(4.28)}" y="${ty(3.78)}" width="${0.44 * scale}" height="${0.34 * scale}" fill="#fff" stroke="#0f172a" stroke-width="1.3"/>`;
         out += `<text x="${tx(4.5)}" y="${ty(3.99)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">CV</text>`;
       } else {
-        // Desired 1.04 Bathroom (IMG_5159 & IMG_5165): North oak cabinet + NE W/D, East vanity, SE walk-in shower + E-W partition
-        out += `<rect x="${tx(4.3)}" y="${ty(0.22)}" width="${0.96 * scale}" height="${0.44 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
-        out += `<rect x="${tx(5.35)}" y="${ty(0.25)}" width="${0.62 * scale}" height="${0.62 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
-        out += `<text x="${tx(5.66)}" y="${ty(0.6)}" text-anchor="middle" font-size="9" fill="#475569">W/D</text>`;
-        out += `<rect x="${tx(5.52)}" y="${ty(1.5)}" width="${0.48 * scale}" height="${0.92 * scale}" fill="#fff" stroke="#475569" stroke-width="1.4"/>`;
-        out += `<text x="${tx(5.76)}" y="${ty(1.99)}" text-anchor="middle" font-size="7.5" fill="#475569">Vanity</text>`;
+        // Desired 1.04 Bathroom: North oak cabinet + NE W/D drum icon, East vanity+sink oval, SE walk-in shower + linear drain
+        out += `<rect x="${tx(4.3)}" y="${ty(0.22)}" width="${0.96 * scale}" height="${0.44 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(5.35)}" y="${ty(0.25)}" width="${0.62 * scale}" height="${0.62 * scale}" rx="3" fill="#fff" stroke="#475569" stroke-width="1.3"/>`;
+        out += `<circle cx="${tx(5.66)}" cy="${ty(0.56)}" r="${0.19 * scale}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+        out += `<text x="${tx(5.66)}" y="${ty(0.6)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">W/D</text>`;
+        out += `<rect x="${tx(5.52)}" y="${ty(1.5)}" width="${0.48 * scale}" height="${0.92 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>`;
+        out += `<rect x="${tx(5.6)}" y="${ty(1.66)}" width="${0.3 * scale}" height="${0.6 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1"/>`;
         out += `<rect x="${tx(4.9)}" y="${ty(2.99)}" width="${1.12 * scale}" height="${0.14 * scale}" fill="#64748b"/>`;
-        out += `<text x="${tx(5.45)}" y="${ty(3.62)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
+        out += `<rect x="${tx(5.81)}" y="${ty(3.21)}" width="${0.06 * scale}" height="${0.78 * scale}" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>`;
+        out += `<text x="${tx(5.4)}" y="${ty(3.64)}" text-anchor="middle" font-size="8" fill="#475569">Shower</text>`;
       }
-      // 1.05 Couch removed per user request; Bookcase/Wine/Display (Current only) + 1.06 Kitchen
+      // 1.05 Couch removed per user request; potted plant icon in SW corner + Current wine/display items
+      out += plantIcon(0.62, 5.78, 0.28);
       if (preset === 'current') {
         out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(3.32)}" y="${ty(5.71)}" width="${0.4 * scale}" height="${0.48 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
         out += `<rect x="${tx(5.4)}" y="${ty(4.36)}" width="${0.58 * scale}" height="${1.8 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
       } else {
-        // Desired open kitchen: peninsula bar + South counter + East tall cabinets
+        // Desired open kitchen: peninsula bar + 2 round stools + South sink/4-burner hob + East tall cabinets
         out += `<rect x="${tx(3.79)}" y="${ty(5.08)}" width="${0.58 * scale}" height="${1.12 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>`;
+        out += `<circle cx="${tx(3.58)}" cy="${ty(5.36)}" r="${0.16 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
+        out += `<circle cx="${tx(3.58)}" cy="${ty(5.9)}" r="${0.16 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(4.37)}" y="${ty(5.61)}" width="${1.04 * scale}" height="${0.58 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.1"/>`;
+        out += `<rect x="${tx(4.38)}" y="${ty(5.72)}" width="${0.36 * scale}" height="${0.3 * scale}" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1"/>`;
+        // 4 induction cooktop rings
+        [[4.98, 5.8], [5.22, 5.8], [4.98, 5.99], [5.22, 5.99]].forEach(([bx, bz]) => {
+          out += `<circle cx="${tx(bx)}" cy="${ty(bz)}" r="${0.065 * scale}" fill="none" stroke="#1e293b" stroke-width="1.1"/>`;
+        });
         out += `<rect x="${tx(5.4)}" y="${ty(4.36)}" width="${0.6 * scale}" height="${1.8 * scale}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.2"/>`;
       }
-      // 1.05b Bar Lounge: West sideboard + mini wine fridge + center oil-drum table + East PVC curtain dashed mark
+      // 1.05b Bar Lounge: East oak deck strip + West sideboard + mini wine fridge + oil-drum table + 3 bar stools + East PVC curtain
+      out += `<rect x="${tx(1.72)}" y="${ty(-1.54)}" width="${0.36 * scale}" height="${1.52 * scale}" fill="#f5e6cf" stroke="#b45309" stroke-width="0.8"/>`;
       out += `<rect x="${tx(0.18)}" y="${ty(-1.52)}" width="${0.42 * scale}" height="${1.04 * scale}" rx="2" fill="#e7e5e4" stroke="#57534e" stroke-width="1.2"/>`;
       out += `<rect x="${tx(0.18)}" y="${ty(-0.45)}" width="${0.4 * scale}" height="${0.42 * scale}" rx="2" fill="#f1f5f9" stroke="#475569" stroke-width="1.1"/>`;
       out += `<circle cx="${tx(1.18)}" cy="${ty(-0.78)}" r="${0.28 * scale}" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>`;
+      [[0.9, -0.42], [1.46, -0.42], [1.18, -1.16]].forEach(([sx, sz]) => {
+        out += `<circle cx="${tx(sx)}" cy="${ty(sz)}" r="${0.15 * scale}" fill="#fff" stroke="#475569" stroke-width="1"/>`;
+      });
       out += `<line x1="${tx(2.15)}" y1="${ty(-0.94)}" x2="${tx(2.15)}" y2="${ty(0.0)}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
     } else if (fid === '2F') {
-      // 1.08 Sunroom: North wicker lounge sofa, West-mid armchair, South Lay-Z-Spa hot tub in front of 1.09 window
+      // 1.08 Sunroom: North wicker lounge sofa (3 cushion lines), burgundy armchair, torus-rimmed Lay-Z-Spa
       out += `<rect x="${tx(4.34)}" y="${ty(0.2)}" width="${1.62 * scale}" height="${0.8 * scale}" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.2"/>`;
-      out += `<text x="${tx(5.15)}" y="${ty(0.64)}" text-anchor="middle" font-size="8.5" fill="#78350f">Sofa</text>`;
-      out += `<rect x="${tx(4.32)}" y="${ty(2.2)}" width="${0.48 * scale}" height="${0.56 * scale}" rx="3" fill="#fce7f3" stroke="#831843" stroke-width="1.1"/>`;
+      out += `<line x1="${tx(4.88)}" y1="${ty(0.24)}" x2="${tx(4.88)}" y2="${ty(0.96)}" stroke="#b45309" stroke-width="0.9"/>`;
+      out += `<line x1="${tx(5.42)}" y1="${ty(0.24)}" x2="${tx(5.42)}" y2="${ty(0.96)}" stroke="#b45309" stroke-width="0.9"/>`;
+      out += `<rect x="${tx(4.32)}" y="${ty(2.22)}" width="${0.48 * scale}" height="${0.52 * scale}" rx="4" fill="#fce7f3" stroke="#831843" stroke-width="1.1"/>`;
       out += `<circle cx="${tx(5.15)}" cy="${ty(3.44)}" r="${0.74 * scale}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
+      out += `<circle cx="${tx(5.15)}" cy="${ty(3.44)}" r="${0.58 * scale}" fill="none" stroke="#60a5fa" stroke-width="1.1"/>`;
       out += `<text x="${tx(5.15)}" y="${ty(3.48)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">Spa</text>`;
-      // 1.10 Bedroom bed (head South against white shelf/partition) + narrow East side table + alcove shelf
-      out += `<rect x="${tx(0.24)}" y="${ty(1.31)}" width="${1.4 * scale}" height="${1.94 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
-      out += `<rect x="${tx(0.32)}" y="${ty(2.86)}" width="${0.54 * scale}" height="${0.34 * scale}" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>`;
-      out += `<rect x="${tx(1.02)}" y="${ty(2.86)}" width="${0.54 * scale}" height="${0.34 * scale}" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>`;
+      // 1.10 Bedroom: single bed (0.90 × 1.94m) right next to East side table + 1 centered South pillow + NW plant
+      out += `<rect x="${tx(0.76)}" y="${ty(1.31)}" width="${0.9 * scale}" height="${1.94 * scale}" rx="4" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+      out += `<line x1="${tx(0.76)}" y1="${ty(2.58)}" x2="${tx(1.66)}" y2="${ty(2.58)}" stroke="#94a3b8" stroke-width="1.1"/>`;
+      out += `<rect x="${tx(0.89)}" y="${ty(2.86)}" width="${0.64 * scale}" height="${0.34 * scale}" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>`;
       out += `<rect x="${tx(1.72)}" y="${ty(2.36)}" width="${0.36 * scale}" height="${0.92 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.89)}" y="${ty(3.38)}" width="${0.34 * scale}" height="${0.72 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
-      // 1.10 Home Office pine wardrobe (against alcove South wall) & South-wall desk
+      out += plantIcon(0.48, 0.56, 0.22);
+      // 1.10 Home Office pine wardrobe & South-wall desk with triple monitor bars
       out += `<rect x="${tx(1.31)}" y="${ty(4.2)}" width="${0.82 * scale}" height="${0.52 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.84)}" y="${ty(5.38)}" width="${1.44 * scale}" height="${0.76 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+      out += `<line x1="${tx(0.95)}" y1="${ty(5.96)}" x2="${tx(1.32)}" y2="${ty(5.99)}" stroke="#0f172a" stroke-width="2.2"/>`;
+      out += `<line x1="${tx(1.35)}" y1="${ty(6.02)}" x2="${tx(1.77)}" y2="${ty(6.02)}" stroke="#0f172a" stroke-width="2.2"/>`;
+      out += `<line x1="${tx(1.8)}" y1="${ty(5.99)}" x2="${tx(2.17)}" y2="${ty(5.96)}" stroke="#0f172a" stroke-width="2.2"/>`;
       // 1.07 Upright Fridge (near SW door corner)
       out += `<rect x="${tx(2.22)}" y="${ty(2.44)}" width="${0.56 * scale}" height="${0.58 * scale}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
       out += `<text x="${tx(2.5)}" y="${ty(2.77)}" text-anchor="middle" font-size="8.5" fill="#475569">Fridge</text>`;
@@ -215,7 +253,12 @@ export function renderPlanSVG(svgEl, state) {
         out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#ffffff" stroke-width="${sw + 2}" pointer-events="none"/>`;
 
         if (opType === 'window') {
-          out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#0284c7" stroke-width="3.5" pointer-events="none"/>`;
+          // Crisp architectural double-line window glazing with frame ticks
+          const off = 2.6;
+          out += `<line x1="${tx(ox1) + nx * off}" y1="${ty(oz1) + nz * off}" x2="${tx(ox2) + nx * off}" y2="${ty(oz2) + nz * off}" stroke="#0284c7" stroke-width="1.5" pointer-events="none"/>`;
+          out += `<line x1="${tx(ox1) - nx * off}" y1="${ty(oz1) - nz * off}" x2="${tx(ox2) - nx * off}" y2="${ty(oz2) - nz * off}" stroke="#0284c7" stroke-width="1.5" pointer-events="none"/>`;
+          out += `<line x1="${tx(ox1) + nx * 4}" y1="${ty(oz1) + nz * 4}" x2="${tx(ox1) - nx * 4}" y2="${ty(oz1) - nz * 4}" stroke="#0f172a" stroke-width="1.4" pointer-events="none"/>`;
+          out += `<line x1="${tx(ox2) + nx * 4}" y1="${ty(oz2) + nz * 4}" x2="${tx(ox2) - nx * 4}" y2="${ty(oz2) - nz * 4}" stroke="#0f172a" stroke-width="1.4" pointer-events="none"/>`;
         } else if (opType === 'door') {
           const rPx = opW * scale;
           const lx = tx(ox1 + nx * opW);
