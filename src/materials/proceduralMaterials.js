@@ -858,7 +858,10 @@ export function getMaterial(rawKey) {
       break;
 
     case 'led_warm':
-      mat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+      mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1.75, 1.56, 1.24),
+        toneMapped: false
+      });
       break;
 
     case 'spa_shell':

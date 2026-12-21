@@ -6,6 +6,44 @@ function mat(key) {
   return typeof key === 'string' ? getMaterial(key) : key;
 }
 
+// Cached soft radial contact shadow texture (zero-cost grounding AO for mobile & desktop)
+let contactShadowMat = null;
+function getContactShadowMaterial() {
+  if (contactShadowMat) return contactShadowMat;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.49);
+  grad.addColorStop(0, 'rgba(15, 18, 22, 0.42)');
+  grad.addColorStop(0.55, 'rgba(15, 18, 22, 0.16)');
+  grad.addColorStop(1, 'rgba(15, 18, 22, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  contactShadowMat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
+  });
+  return contactShadowMat;
+}
+
+export function addContactShadow(parent, x, y, z, w, d, opacity = 1.0) {
+  const m = getContactShadowMaterial();
+  const useMat = opacity < 0.99 ? m.clone() : m;
+  if (opacity < 0.99) useMat.opacity = opacity;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), useMat);
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.set(x, y + 0.004, z);
+  parent.add(plane);
+  return plane;
+}
+
 export function addRounded(parent, w, h, d, x, y, z, matKey, radius = 0.03, cast = true, segs = 3) {
   const r = Math.min(radius, w * 0.45, h * 0.45, d * 0.45);
   const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, segs, r), mat(matKey));
@@ -111,6 +149,9 @@ export function buildPottedPlant(parent, x, y, z, scale = 1.0, potMat = 'ceramic
     g.add(leaf);
   }
 
+  if (scale >= 0.7) {
+    addContactShadow(g, 0, 0, 0, 0.42 * scale, 0.42 * scale, 0.85);
+  }
   g.position.set(x, y, z);
   parent.add(g);
   return g;
@@ -169,6 +210,8 @@ export function buildBarStool(parent, x, y, z, seatMat = 'oak_wood', legMat = 'd
   ring.position.y = seatH * 0.34;
   g.add(ring);
 
+  addContactShadow(g, 0, 0, 0, seatR * 2.5, seatR * 2.5, 0.78);
+
   g.position.set(x, y, z);
   parent.add(g);
   return g;
@@ -224,6 +267,8 @@ export function buildToiletWC(parent, x, y, z, rotY = 0) {
   lid.position.set(0, 0.425, -0.075);
   g.add(lid);
 
+  addContactShadow(g, 0, 0, 0.02, 0.56, 0.72, 0.85);
+
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   parent.add(g);
@@ -270,6 +315,8 @@ export function buildModernBed(parent, x, y, z, w = 1.4, d = 1.94, headSide = 's
   // Subtle low upholstered headboard
   addRounded(g, w, 0.56, 0.08, 0, 0.54, s * (d / 2 - 0.02), 'sofa_charcoal', 0.03);
 
+  addContactShadow(g, 0, 0, 0, w * 1.28, d * 1.15, 0.9);
+
   g.position.set(x, y, z);
   parent.add(g);
   return g;
@@ -303,6 +350,8 @@ export function buildWickerSofa(parent, x, y, z, w = 1.62, d = 0.8) {
   tp.rotation.z = 0.24;
   tp.rotation.y = 0.2;
 
+  addContactShadow(g, 0, 0, 0, w * 1.18, d * 1.24, 0.85);
+
   g.position.set(x, y, z);
   parent.add(g);
   return g;
@@ -329,6 +378,8 @@ export function buildAccentArmchair(parent, x, y, z, rotY = 0) {
   back.rotation.x = -0.15;
   addRounded(g, 0.09, 0.24, 0.44, -0.24, 0.42, -0.02, 'armchair_plum', 0.035);
   addRounded(g, 0.09, 0.24, 0.44, 0.24, 0.42, -0.02, 'armchair_plum', 0.035);
+
+  addContactShadow(g, 0, 0, 0, 0.78, 0.78, 0.82);
 
   g.position.set(x, y, z);
   g.rotation.y = rotY;
@@ -365,6 +416,8 @@ export function buildLayZSpa(parent, x, y, z, radius = 0.74) {
   );
   cover.position.y = 0.57;
   g.add(cover);
+
+  addContactShadow(g, 0, 0, 0, radius * 2.35, radius * 2.35, 0.92);
 
   g.position.set(x, y, z);
   parent.add(g);

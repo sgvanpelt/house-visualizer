@@ -3,6 +3,7 @@ import { getMaterial } from '../materials/proceduralMaterials.js';
 import { buildWallMesh } from './wallBuilder.js';
 import {
   addRounded,
+  addContactShadow,
   buildFaucet,
   buildPottedPlant,
   buildFramedArt,
@@ -323,6 +324,7 @@ function buildStairsAndFixtures(layers, house, preset) {
   );
   drumTray.position.set(1.18, barY + 0.89, -0.78);
   furn1.add(drumTray);
+  addContactShadow(furn1, 1.18, barY, -0.78, 0.78, 0.78, 0.88);
 
   // 3 wooden pub bar stools with rounded fluffy white & dusty-pink sheepskin seats + footrest rings
   buildBarStool(furn1, 0.9, barY, -0.42, 'cushion_cream', 'oak_wood', 0.62, 0.18, 0.13);
@@ -369,6 +371,7 @@ function buildStairsAndFixtures(layers, house, preset) {
   } else {
     // Peninsula breakfast bar protruding North from South wall at open kitchen cutout (x=4.05, z=5.06..6.18)
     addRounded(furn1, 0.58, 0.88, 1.12, 4.08, y1 + 0.442, 5.64, 'oak_wood', 0.015);
+    addContactShadow(furn1, 4.08, y1, 5.64, 0.84, 1.32, 0.72);
     addRounded(furn1, 0.66, 0.045, 1.18, 4.06, y1 + 0.9, 5.64, 'ceramic_white', 0.012);
     // Decorative wood cutting board & fruit bowl on peninsula counter
     addRounded(furn1, 0.28, 0.02, 0.38, 4.08, y1 + 0.935, 5.34, 'beech_wood', 0.008, false);
@@ -679,8 +682,10 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(fix2, 0.81, h2 - 0.004, 0.73, 1.725, y2 + (h2 - 0.004) / 2, 3.735, 'white_plaster', false);
   // Pine wardrobe against South face of 1.10 alcove wall (IMG_110_office_door_alcove.jpg)
   addRounded(furn2, 0.82, 1.92, 0.52, 1.72, y2 + 0.962, 4.46, 'beech_wood', 0.015);
+  addContactShadow(furn2, 1.72, y2, 4.46, 1.04, 0.72, 0.75);
   // Home Office desk + triple monitors + compact keyboard + framed world map against deep navy South wall
   addRounded(furn2, 1.44, 0.045, 0.76, 1.56, y2 + 0.74, 5.76, 'dark_metal', 0.012);
+  addContactShadow(furn2, 1.56, y2, 5.76, 1.66, 0.94, 0.8);
   addBox(furn2, 0.05, 0.72, 0.72, 0.89, y2 + 0.362, 5.76, 'dark_metal');
   addBox(furn2, 0.05, 0.72, 0.72, 2.23, y2 + 0.362, 5.76, 'dark_metal');
   addRounded(furn2, 0.52, 0.34, 0.04, 1.56, y2 + 1.06, 6.02, 'dark_metal', 0.01);

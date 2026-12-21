@@ -1,6 +1,10 @@
 import './styles/main.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 import houseDataBaseline from './data/houseData.json';
 import { buildHouseScene } from './scene/buildHouse.js';
@@ -63,6 +67,21 @@ orbit.maxPolarAngle = Math.PI * 0.49;
 
 // Phase 1 atmospheric sky dome, PMREM reflections & calibrated lighting rig
 const envSystem = createEnvironmentSystem(renderer, scene);
+
+// Phase 4 selective HDR bloom post-processing (tuned for mobile & desktop)
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2));
+const renderPass = new RenderPass(scene, camera);
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.16,
+  0.34,
+  0.96
+);
+const outputPass = new OutputPass();
+composer.addPass(renderPass);
+composer.addPass(bloomPass);
+composer.addPass(outputPass);
 
 const houseRoot = new THREE.Group();
 scene.add(houseRoot);
@@ -170,6 +189,9 @@ function applyVisibilityAndLighting() {
   for (const light of builtScene.exteriorLights || []) {
     light.intensity = isExt ? extBoost : 0.0;
   }
+
+  // Selective bloom intensity: whisper-light in 3D dollhouse, cozy glow on LEDs/sconces at dusk
+  bloomPass.strength = is3D ? 0.06 : 0.16 + nightFactor * 0.14;
 }
 
 function updatePresetButtons() {
@@ -584,7 +606,12 @@ planEl.addEventListener('click', e => {
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  const pr = Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2);
+  renderer.setPixelRatio(pr);
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setPixelRatio(pr);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  bloomPass.setSize(window.innerWidth, window.innerHeight);
 });
 
 // =========================================================================
@@ -602,7 +629,7 @@ function animate() {
   }
 
   if (state.mode !== 'plan') {
-    renderer.render(scene, camera);
+    composer.render();
   }
 }
 
