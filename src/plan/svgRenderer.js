@@ -139,8 +139,7 @@ export function renderPlanSVG(svgEl, state) {
         out += `<rect x="${tx(4.9)}" y="${ty(2.99)}" width="${1.12 * scale}" height="${0.14 * scale}" fill="#64748b"/>`;
         out += `<text x="${tx(5.45)}" y="${ty(3.62)}" text-anchor="middle" font-size="8.5" fill="#475569">Shower</text>`;
       }
-      // 1.05 Sofa, Bookcase/Wine/Display (Current only) + Bar Lounge counter + 1.06 Kitchen
-      out += `<rect x="${tx(0.45)}" y="${ty(4.05)}" width="${0.9 * scale}" height="${2.05 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
+      // 1.05 Couch removed per user request; Bookcase/Wine/Display (Current only) + 1.06 Kitchen
       if (preset === 'current') {
         out += `<rect x="${tx(1.85)}" y="${ty(0.63)}" width="${0.24 * scale}" height="${0.78 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
         out += `<rect x="${tx(2.58)}" y="${ty(3.92)}" width="${0.56 * scale}" height="${0.32 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
@@ -164,9 +163,11 @@ export function renderPlanSVG(svgEl, state) {
       out += `<rect x="${tx(4.32)}" y="${ty(2.2)}" width="${0.48 * scale}" height="${0.56 * scale}" rx="3" fill="#fce7f3" stroke="#831843" stroke-width="1.1"/>`;
       out += `<circle cx="${tx(5.15)}" cy="${ty(3.44)}" r="${0.74 * scale}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
       out += `<text x="${tx(5.15)}" y="${ty(3.48)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">Spa</text>`;
-      // 1.10 Bedroom bed, side desk & alcove shelf
-      out += `<rect x="${tx(0.32)}" y="${ty(0.5)}" width="${1.4 * scale}" height="${1.9 * scale}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>`;
-      out += `<rect x="${tx(1.63)}" y="${ty(2.36)}" width="${0.42 * scale}" height="${0.88 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
+      // 1.10 Bedroom bed (head South against white shelf/partition) + narrow East side table + alcove shelf
+      out += `<rect x="${tx(0.24)}" y="${ty(1.31)}" width="${1.4 * scale}" height="${1.94 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+      out += `<rect x="${tx(0.32)}" y="${ty(2.86)}" width="${0.54 * scale}" height="${0.34 * scale}" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>`;
+      out += `<rect x="${tx(1.02)}" y="${ty(2.86)}" width="${0.54 * scale}" height="${0.34 * scale}" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>`;
+      out += `<rect x="${tx(1.72)}" y="${ty(2.36)}" width="${0.36 * scale}" height="${0.92 * scale}" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/>`;
       out += `<rect x="${tx(0.89)}" y="${ty(3.38)}" width="${0.34 * scale}" height="${0.72 * scale}" fill="#fff" stroke="#64748b" stroke-width="1.1"/>`;
       // 1.10 Home Office pine wardrobe (against alcove South wall) & South-wall desk
       out += `<rect x="${tx(1.31)}" y="${ty(4.2)}" width="${0.82 * scale}" height="${0.52 * scale}" fill="#fef3c7" stroke="#92400e" stroke-width="1.1"/>`;

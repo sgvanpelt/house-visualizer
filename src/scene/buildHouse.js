@@ -1,6 +1,21 @@
 import * as THREE from 'three';
 import { getMaterial } from '../materials/proceduralMaterials.js';
 import { buildWallMesh } from './wallBuilder.js';
+import {
+  addRounded,
+  buildFaucet,
+  buildPottedPlant,
+  buildFramedArt,
+  buildBarStool,
+  buildDeskLamp,
+  buildToiletWC,
+  buildModernBed,
+  buildWickerSofa,
+  buildAccentArmchair,
+  buildLayZSpa,
+  buildFruitBowl,
+  buildBottleCluster
+} from './furnitureFactory.js';
 
 function addBox(parent, w, h, d, x, y, z, matKey, cast = true) {
   const mat = typeof matKey === 'string' ? getMaterial(matKey) : matKey;
@@ -229,9 +244,8 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Light switch beside 1.03 Toilet door
   addBox(fix1, 0.08, 0.12, 0.02, 3.24, y1 + 1.18, 2.4, 'white_trim', false);
 
-  // 1.03 Toilet WC (compact 1.10m depth against back wall z=3.56)
-  addBox(furn1, 0.38, 0.42, 0.52, 3.72, y1 + 0.21, 3.24, 'ceramic_white');
-  addBox(furn1, 0.38, 0.42, 0.16, 3.72, y1 + 0.62, 3.44, 'ceramic_white');
+  // 1.03 Toilet WC (sculpted rounded ceramic bowl, lid, slim cistern, chrome flush plate)
+  buildToiletWC(furn1, 3.72, y1, 3.22, 0);
 
   // 1.05 Living Room: continuous white sill/radiator boxing + heating pipes + recessed wine-fridge alcove top fill + 2 steps up to Bar Lounge
   addBox(fix1, 0.28, 0.64, 5.95, 0.32, y1 + 0.322, 3.18, 'white_trim');
@@ -260,9 +274,9 @@ function buildStairsAndFixtures(layers, house, preset) {
   // 3-spot linear ceiling light in North window corridor
   addBox(ceil1, 0.08, 0.04, 0.72, 1.15, y1 + h1 - 0.04, 2.15, 'chrome', false);
 
-  addBox(furn1, 0.92, 0.42, 2.25, 0.95, y1 + 0.212, 5.05, 'sofa_charcoal');
-  addBox(furn1, 0.22, 0.74, 2.25, 0.56, y1 + 0.372, 5.05, 'sofa_charcoal');
-  addBox(furn1, 1.45, 0.42, 0.88, 1.85, y1 + 0.212, 5.74, 'sofa_charcoal');
+  // 1.05 Living Room: couch removed per user request; subtle potted plant & framed art instead
+  buildPottedPlant(furn1, 0.62, y1, 5.78, 1.35, 'ceramic_white');
+  buildFramedArt(furn1, 1.32, y1 + 1.56, 6.19, Math.PI, 0.88, 0.64, 'sunset_art', 'oak_wood');
   // Wine fridge, wine rack & glass display cabinet (Current only; clean open kitchen entrance in Desired)
   if (preset === 'current') {
     addBox(furn1, 0.56, 1.62, 0.34, 2.86, y1 + 0.812, 4.08, 'dark_metal');
@@ -310,34 +324,27 @@ function buildStairsAndFixtures(layers, house, preset) {
   drumTray.position.set(1.18, barY + 0.89, -0.78);
   furn1.add(drumTray);
 
-  // 3 wooden pub bar stools draped with fluffy white & dusty-pink sheepskins
-  [
-    [0.9, -0.42, 'cushion_cream'],
-    [1.46, -0.42, 'stool_pink'],
-    [1.18, -1.16, 'cushion_cream']
-  ].forEach(([sx, sz, furMat]) => {
-    [
-      [-0.11, -0.11],
-      [0.11, -0.11],
-      [-0.11, 0.11],
-      [0.11, 0.11]
-    ].forEach(([lx, lz]) => {
-      addBox(furn1, 0.04, 0.6, 0.04, sx + lx, barY + 0.302, sz + lz, 'oak_wood');
-    });
-    addBox(furn1, 0.34, 0.14, 0.34, sx, barY + 0.64, sz, furMat);
-  });
+  // 3 wooden pub bar stools with rounded fluffy white & dusty-pink sheepskin seats + footrest rings
+  buildBarStool(furn1, 0.9, barY, -0.42, 'cushion_cream', 'oak_wood', 0.62, 0.18, 0.13);
+  buildBarStool(furn1, 1.46, barY, -0.42, 'stool_pink', 'oak_wood', 0.62, 0.18, 0.13);
+  buildBarStool(furn1, 1.18, barY, -1.16, 'cushion_cream', 'oak_wood', 0.62, 0.18, 0.13);
 
-  // West wall: mini glass-door wine fridge on stand (SW) + dark wood bar sideboard + flat-screen TV + liquor shelves
-  addBox(furn1, 0.4, 0.56, 0.42, 0.36, barY + 0.282, -0.24, 'dark_wood_laminate');
-  addBox(furn1, 0.4, 0.72, 0.42, 0.36, barY + 0.922, -0.24, 'chrome');
+  // West wall: mini glass-door wine fridge on stand (SW) + dark wood bar sideboard + flat-screen TV + liquor shelves + bottles
+  addRounded(furn1, 0.4, 0.56, 0.42, 0.36, barY + 0.282, -0.24, 'dark_wood_laminate', 0.015);
+  addRounded(furn1, 0.4, 0.72, 0.42, 0.36, barY + 0.922, -0.24, 'chrome', 0.015);
   addBox(furn1, 0.03, 0.6, 0.34, 0.565, barY + 0.922, -0.24, 'dark_metal', false);
-  addBox(furn1, 0.42, 0.82, 1.04, 0.37, barY + 0.412, -1.0, 'dark_wood_laminate');
-  addBox(furn1, 0.05, 0.44, 0.72, 0.26, barY + 1.06, -0.88, 'dark_metal');
+  addRounded(furn1, 0.42, 0.82, 1.04, 0.37, barY + 0.412, -1.0, 'dark_wood_laminate', 0.015);
+  addRounded(furn1, 0.05, 0.44, 0.72, 0.26, barY + 1.06, -0.88, 'dark_metal', 0.012);
   addBox(furn1, 0.2, 0.03, 1.02, 0.26, barY + 1.48, -1.0, 'dark_wood_laminate', false);
   addBox(furn1, 0.2, 0.03, 1.02, 0.26, barY + 1.82, -1.0, 'dark_wood_laminate', false);
+  const westBottles1 = buildBottleCluster(furn1, 0.28, barY + 1.495, -1.0, 0.88, 7);
+  westBottles1.rotation.y = Math.PI / 2;
+  const westBottles2 = buildBottleCluster(furn1, 0.28, barY + 1.835, -1.0, 0.88, 6);
+  westBottles2.rotation.y = Math.PI / 2;
 
-  // North wall: liquor bottle shelf + bristle dartboard with black surround + scoreboard + NE PA party speaker
+  // North wall: liquor bottle shelf + colored bottles + bristle dartboard + scoreboard + NE PA speaker
   addBox(furn1, 1.18, 0.04, 0.18, 1.16, barY + 0.98, -1.45, 'oak_wood', false);
+  buildBottleCluster(furn1, 1.16, barY + 1.0, -1.45, 1.06, 9);
   const surround = new THREE.Mesh(
     new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24),
     getMaterial('dark_metal')
@@ -361,34 +368,39 @@ function buildStairsAndFixtures(layers, house, preset) {
     addBox(furn1, 0.36, 0.72, 1.8, 5.82, y1 + 1.88, 5.26, 'white_trim');
   } else {
     // Peninsula breakfast bar protruding North from South wall at open kitchen cutout (x=4.05, z=5.06..6.18)
-    addBox(furn1, 0.58, 0.88, 1.12, 4.08, y1 + 0.442, 5.64, 'oak_wood');
-    addBox(furn1, 0.64, 0.04, 1.16, 4.06, y1 + 0.9, 5.64, 'ceramic_white');
-    // 2 bar stools on West (Living) side of peninsula
-    [5.36, 5.9].forEach(sz => {
-      addBox(furn1, 0.34, 0.04, 0.34, 3.62, y1 + 0.66, sz, 'oak_wood');
-      addBox(furn1, 0.06, 0.64, 0.06, 3.62, y1 + 0.322, sz, 'dark_metal');
-      addBox(furn1, 0.28, 0.02, 0.28, 3.62, y1 + 0.012, sz, 'dark_metal', false);
-    });
-    // South wall counter run (sink + cooktop) + floating navy/oak upper cabinets & black angled range hood
-    addBox(furn1, 1.18, 0.88, 0.58, 4.94, y1 + 0.442, 5.9, 'navy_accent_wall');
-    addBox(furn1, 1.22, 0.04, 0.62, 4.94, y1 + 0.9, 5.9, 'ceramic_white');
-    addBox(furn1, 0.54, 0.015, 0.42, 5.02, y1 + 0.925, 5.9, 'dark_metal', false);
+    addRounded(furn1, 0.58, 0.88, 1.12, 4.08, y1 + 0.442, 5.64, 'oak_wood', 0.015);
+    addRounded(furn1, 0.66, 0.045, 1.18, 4.06, y1 + 0.9, 5.64, 'ceramic_white', 0.012);
+    // Decorative wood cutting board & fruit bowl on peninsula counter
+    addRounded(furn1, 0.28, 0.02, 0.38, 4.08, y1 + 0.935, 5.34, 'beech_wood', 0.008, false);
+    buildFruitBowl(furn1, 4.06, y1 + 0.922, 5.86);
+    // 2 sculpted bar stools with tapered splayed legs + footrest rings on West (Living) side of peninsula
+    buildBarStool(furn1, 3.6, y1, 5.36, 'oak_wood', 'dark_metal', 0.66, 0.175, 0.048);
+    buildBarStool(furn1, 3.6, y1, 5.9, 'oak_wood', 'dark_metal', 0.66, 0.175, 0.048);
+    // South wall counter run (recessed sink + curved chrome faucet + induction cooktop)
+    addRounded(furn1, 1.18, 0.88, 0.58, 4.94, y1 + 0.442, 5.9, 'navy_accent_wall', 0.012);
+    addRounded(furn1, 1.22, 0.045, 0.62, 4.94, y1 + 0.9, 5.9, 'ceramic_white', 0.012);
+    // Undermount dark sink basin + curved gooseneck chrome faucet
+    addBox(furn1, 0.44, 0.012, 0.34, 4.56, y1 + 0.926, 5.88, 'dark_metal', false);
+    buildFaucet(furn1, 4.56, y1 + 0.922, 6.08, Math.PI / 2, 0.25);
+    // Induction cooktop glass plate
+    addRounded(furn1, 0.54, 0.016, 0.42, 5.1, y1 + 0.926, 5.9, 'dark_metal', 0.006, false);
     // Upper navy/oak cabinets along South wall + warm under-cabinet LED strip
-    addBox(furn1, 0.86, 0.72, 0.38, 4.46, y1 + 1.84, 6.0, 'oak_wood');
-    addBox(furn1, 0.82, 0.68, 0.04, 4.46, y1 + 1.84, 5.8, 'navy_accent_wall', false);
+    addRounded(furn1, 0.86, 0.72, 0.38, 4.46, y1 + 1.84, 6.0, 'oak_wood', 0.012);
+    addRounded(furn1, 0.82, 0.68, 0.04, 4.46, y1 + 1.84, 5.8, 'navy_accent_wall', 0.008, false);
     addBox(furn1, 0.82, 0.015, 0.04, 4.46, y1 + 1.475, 5.96, 'led_warm', false);
     const underCabLight = new THREE.PointLight(0xffdfb0, 1.35, 3.2, 1.8);
     underCabLight.position.set(4.46, y1 + 1.4, 5.88);
     layers['1F'].lights.add(underCabLight);
-    addBox(furn1, 0.5, 0.72, 0.34, 5.18, y1 + 1.98, 6.02, 'dark_metal'); // angled black range hood
+    addRounded(furn1, 0.5, 0.72, 0.34, 5.18, y1 + 1.98, 6.02, 'dark_metal', 0.02); // angled black range hood
     // East back wall: tall built-in navy fridge tower (NE) + oak open coffee shelving (center) + tall navy oven tower (SE)
-    addBox(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 4.65, 'navy_accent_wall');
-    addBox(furn1, 0.58, 0.88, 0.62, 5.71, y1 + 0.442, 5.26, 'navy_accent_wall');
-    addBox(furn1, 0.6, 0.04, 0.64, 5.7, y1 + 0.9, 5.26, 'ceramic_white');
+    addRounded(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 4.65, 'navy_accent_wall', 0.014);
+    addRounded(furn1, 0.58, 0.88, 0.62, 5.71, y1 + 0.442, 5.26, 'navy_accent_wall', 0.014);
+    addRounded(furn1, 0.6, 0.04, 0.64, 5.7, y1 + 0.9, 5.26, 'ceramic_white', 0.01);
     addBox(furn1, 0.28, 0.04, 0.6, 5.84, y1 + 1.4, 5.26, 'oak_wood', false);
     addBox(furn1, 0.28, 0.04, 0.6, 5.84, y1 + 1.76, 5.26, 'oak_wood', false);
-    addBox(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 5.87, 'navy_accent_wall');
-    addBox(furn1, 0.03, 0.48, 0.48, 5.39, y1 + 1.32, 5.87, 'dark_metal', false);
+    addRounded(furn1, 0.6, 2.18, 0.58, 5.7, y1 + 1.092, 5.87, 'navy_accent_wall', 0.014);
+    addRounded(furn1, 0.035, 0.48, 0.48, 5.39, y1 + 1.32, 5.87, 'dark_metal', 0.01, false);
+    addBox(furn1, 0.04, 0.02, 0.38, 5.38, y1 + 1.54, 5.87, 'chrome', false);
   }
 
   // === 1.04 BATHROOM: CV BOILER (SW CORNER IN CURRENT) + PRESET FIXTURES ===
@@ -451,29 +463,35 @@ function buildStairsAndFixtures(layers, house, preset) {
   }
   if (bathFixtures.has('floating_oak_vanity_2drawer')) {
     // Floating 2-drawer oak vanity on East wall facing West (directly opposite West entrance door at z=1.54..2.38)
-    addBox(fix1, 0.46, 0.5, 0.92, 5.76, y1 + 0.62, 1.96, 'oak_wood');
+    addRounded(fix1, 0.46, 0.5, 0.92, 5.76, y1 + 0.62, 1.96, 'oak_wood', 0.015);
     addBox(fix1, 0.012, 0.015, 0.9, 5.525, y1 + 0.62, 1.96, 'dark_metal', false);
-    addBox(fix1, 0.48, 0.09, 0.94, 5.75, y1 + 0.915, 1.96, 'ceramic_white');
-    addBox(fix1, 0.08, 0.14, 0.04, 5.88, y1 + 1.02, 1.96, 'chrome');
-    addBox(fix1, 0.12, 0.44, 0.05, 5.68, y1 + 0.58, 1.47, 'navy_accent_wall');
+    addRounded(fix1, 0.48, 0.09, 0.94, 5.75, y1 + 0.915, 1.96, 'ceramic_white', 0.02);
+    buildFaucet(fix1, 5.9, y1 + 0.955, 1.96, Math.PI, 0.19);
+    addRounded(fix1, 0.12, 0.44, 0.05, 5.68, y1 + 0.58, 1.47, 'navy_accent_wall', 0.015);
   }
   if (bathFixtures.has('backlit_led_mirror_vertical_bars')) {
     // Backlit LED mirror with vertical light bars on East wall above vanity
-    addBox(fix1, 0.04, 0.68, 0.9, 5.99, y1 + 1.54, 1.96, 'chrome');
+    addRounded(fix1, 0.04, 0.68, 0.9, 5.99, y1 + 1.54, 1.96, 'chrome', 0.01);
     addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 1.57, 'led_warm', false);
     addBox(fix1, 0.025, 0.56, 0.035, 5.965, y1 + 1.54, 2.35, 'led_warm', false);
   }
   if (bathFixtures.has('stacked_washer_dryer_left')) {
     // Stacked white front-loading washer & dryer in NE corner, front-loading doors facing South (+Z)
-    addBox(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 0.427, 0.56, 'ceramic_white');
-    addBox(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 1.287, 0.56, 'ceramic_white');
+    addRounded(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 0.427, 0.56, 'ceramic_white', 0.025);
+    addRounded(furn1, 0.62, 0.85, 0.62, 5.66, y1 + 1.287, 0.56, 'ceramic_white', 0.025);
     [y1 + 0.46, y1 + 1.32].forEach(dy => {
+      const bezel = new THREE.Mesh(
+        new THREE.TorusGeometry(0.19, 0.022, 10, 24),
+        getMaterial('chrome')
+      );
+      bezel.position.set(5.66, dy, 0.875);
+      furn1.add(bezel);
       const drum = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.2, 0.03, 20),
+        new THREE.CylinderGeometry(0.18, 0.18, 0.024, 20),
         getMaterial('dark_metal')
       );
       drum.rotation.x = Math.PI / 2;
-      drum.position.set(5.66, dy, 0.88);
+      drum.position.set(5.66, dy, 0.87);
       furn1.add(drum);
     });
   }
@@ -572,12 +590,10 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(fix2, 0.08, 0.06, 2.52, 6.08, y2 + h2 - 0.03, 1.35, 'white_trim', false);
   // Black infrared patio heater on North center post behind wicker sofa
   addBox(fix2, 0.46, 0.13, 0.1, 5.16, y2 + 1.66, 0.24, 'dark_metal');
-  // Small white windowsill shelf + 2 potted plants in front of 1.09 window
+  // Small white windowsill shelf + 2 potted leaf-card plants in front of 1.09 window
   addBox(fix2, 0.94, 0.03, 0.16, 5.14, y2 + 1.04, 4.14, 'white_trim', false);
-  [4.8, 5.48].forEach(px => {
-    addBox(furn2, 0.12, 0.12, 0.12, px, y2 + 1.12, 4.14, 'armchair_plum', false);
-    addBox(furn2, 0.15, 0.14, 0.15, px, y2 + 1.24, 4.14, 'plant_green', false);
-  });
+  buildPottedPlant(furn2, 4.8, y2 + 1.055, 4.14, 0.52, 'armchair_plum');
+  buildPottedPlant(furn2, 5.48, y2 + 1.055, 4.14, 0.52, 'armchair_plum');
 
   // Ceilings (visible in Interior & Exterior, hidden in 3D dollhouse):
   // Pergola timber framing + clear sky sheet + North green canopy & striped valance + South reed mat ceiling
@@ -596,14 +612,10 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(ceil2, 1.74, 0.14, 0.03, 5.14, y2 + h2 - 0.09, 4.21, 'white_trim', false);
   addBox(ceil2, 0.03, 0.14, 1.88, 5.99, y2 + h2 - 0.09, 3.29, 'white_trim', false);
 
-  // North Lounge Bay: dark wicker sofa with cream cushions tucked against North enclosure wall (facing South)
-  addBox(furn2, 1.62, 0.34, 0.8, 5.15, sunY + 0.172, 0.6, 'wicker_dark');
-  addBox(furn2, 0.12, 0.56, 0.8, 4.4, sunY + 0.282, 0.6, 'wicker_dark');
-  addBox(furn2, 0.12, 0.56, 0.8, 5.9, sunY + 0.282, 0.6, 'wicker_dark');
-  addBox(furn2, 1.38, 0.14, 0.72, 5.15, sunY + 0.412, 0.62, 'cushion_cream');
-  addBox(furn2, 1.44, 0.42, 0.18, 5.15, sunY + 0.682, 0.31, 'cushion_cream');
+  // North Lounge Bay: rounded wicker sofa with cream cushions + throw pillow against North enclosure wall
+  buildWickerSofa(furn2, 5.15, sunY, 0.6, 1.62, 0.8);
 
-  // Middle West brick wall: white round wall clock (North of French doors) + burgundy wingback armchair (South)
+  // Middle West brick wall: white round wall clock (North of French doors) + rounded burgundy armchair (South)
   const clockMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20),
     getMaterial('ceramic_white')
@@ -612,28 +624,13 @@ function buildStairsAndFixtures(layers, house, preset) {
   clockMesh.position.set(4.31, y2 + 1.46, 0.98);
   furn2.add(clockMesh);
 
-  addBox(furn2, 0.48, 0.34, 0.54, 4.56, sunY + 0.21, 2.48, 'armchair_plum');
-  addBox(furn2, 0.14, 0.72, 0.54, 4.38, sunY + 0.54, 2.48, 'armchair_plum');
-  addBox(furn2, 0.48, 0.08, 0.54, 4.56, sunY + 0.042, 2.48, 'oak_wood');
+  buildAccentArmchair(furn2, 4.56, sunY, 2.48, Math.PI / 2);
 
-  // South Hot Tub Bay: blue Lay-Z-Spa Milan hot tub in front of 1.09 window + sunset canvas on East brick wall
-  const tubCyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.74, 0.74, 0.62, 24),
-    getMaterial('spa_shell')
-  );
-  tubCyl.position.set(5.15, sunY + 0.312, 3.44);
-  tubCyl.castShadow = true;
-  furn2.add(tubCyl);
+  // South Hot Tub Bay: inflatable torus-rimmed blue Lay-Z-Spa hot tub in front of 1.09 window
+  buildLayZSpa(furn2, 5.15, sunY, 3.44, 0.74);
 
-  const coverCyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.62, 0.04, 24),
-    getMaterial('spa_cover')
-  );
-  coverCyl.position.set(5.15, sunY + 0.585, 3.44);
-  furn2.add(coverCyl);
-
-  // Sunset artwork canvas on East grey-painted brick extension wall + small white fan beside 1.09 window
-  addBox(furn2, 0.025, 0.6, 0.92, 5.99, y2 + 1.54, 3.35, 'sunset_art', false);
+  // Framed sunset artwork on East grey-painted brick extension wall + small white fan beside 1.09 window
+  buildFramedArt(furn2, 5.99, y2 + 1.54, 3.35, -Math.PI / 2, 0.92, 0.6, 'sunset_art', 'dark_metal');
   const fanMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.15, 0.15, 0.06, 16),
     getMaterial('ceramic_white')
@@ -646,14 +643,26 @@ function buildStairsAndFixtures(layers, house, preset) {
   addBox(fix2, 0.26, h2 - 0.004, 0.26, 5.88, y2 + h2 / 2, 6.08, 'white_plaster');
   addBox(ceil2, 0.72, 0.04, 0.72, 4.58, y2 + h2 - 0.025, 5.25, 'white_trim', false);
 
-  // 1.10 Bedroom (NW): exposed white transverse ceiling beams + bed + side desk + alcove shelf
+  // 1.10 Bedroom (NW): exposed white transverse ceiling beams + real photo-matched bed & side table placement
   for (let bz = 0.55; bz <= 3.15; bz += 0.65) {
     addBox(ceil2, 1.98, 0.08, 0.09, 1.16, y2 + h2 - 0.042, bz, 'white_trim', false);
   }
-  addBox(furn2, 1.4, 0.42, 1.9, 1.02, y2 + 0.212, 1.45, 'bed_linen');
-  // Narrow black side desk in front of bedroom navy door + tall white shelf against alcove West face
-  addBox(furn2, 0.42, 0.74, 0.88, 1.84, y2 + 0.372, 2.8, 'dark_metal');
-  addBox(furn2, 0.34, 1.82, 0.72, 1.06, y2 + 0.912, 3.74, 'white_trim');
+  // Bed positioned against West window wall with South headboard/pillows flush against white alcove shelf (IMG_110_bedroom_partition_wall.jpg)
+  buildModernBed(furn2, 0.94, y2, 2.28, 1.4, 1.94, 'south');
+  // Narrow black side table tucked neatly against East door wall & South partition (no overlap with bed) + warm desk lamp
+  addRounded(furn2, 0.36, 0.04, 0.92, 1.9, y2 + 0.72, 2.82, 'dark_metal', 0.01);
+  [
+    [-0.14, -0.42],
+    [0.14, -0.42],
+    [-0.14, 0.42],
+    [0.14, 0.42]
+  ].forEach(([lx, lz]) => {
+    addBox(furn2, 0.035, 0.71, 0.035, 1.9 + lx, y2 + 0.355, 2.82 + lz, 'dark_metal');
+  });
+  buildDeskLamp(furn2, 1.92, y2 + 0.74, 3.04, -Math.PI * 0.65);
+  // Tall white shelf against alcove West face + ceramic plant in NW corner by navy wall
+  addRounded(furn2, 0.34, 1.82, 0.72, 1.06, y2 + 0.912, 3.74, 'white_trim', 0.01);
+  buildPottedPlant(furn2, 0.48, y2, 0.56, 0.85, 'ceramic_white');
 
   // 1.10 Home Office (SW): white coffered grid ceiling + SE corner column + alcove pine wardrobe + South-wall desk
   for (let bx = 0.65; bx <= 2.65; bx += 0.66) {
@@ -669,16 +678,17 @@ function buildStairsAndFixtures(layers, house, preset) {
   // Solid white structural infill for the 1.10 Bedroom/Office alcove box (x=1.30..2.15, z=3.35..4.12)
   addBox(fix2, 0.81, h2 - 0.004, 0.73, 1.725, y2 + (h2 - 0.004) / 2, 3.735, 'white_plaster', false);
   // Pine wardrobe against South face of 1.10 alcove wall (IMG_110_office_door_alcove.jpg)
-  addBox(furn2, 0.82, 1.92, 0.52, 1.72, y2 + 0.962, 4.46, 'beech_wood');
-  // Home Office desk + triple monitors against deep navy South wall (IMG_110_bedroom_partition_wall.jpg)
-  addBox(furn2, 1.44, 0.05, 0.76, 1.56, y2 + 0.74, 5.76, 'dark_metal');
+  addRounded(furn2, 0.82, 1.92, 0.52, 1.72, y2 + 0.962, 4.46, 'beech_wood', 0.015);
+  // Home Office desk + triple monitors + compact keyboard + framed world map against deep navy South wall
+  addRounded(furn2, 1.44, 0.045, 0.76, 1.56, y2 + 0.74, 5.76, 'dark_metal', 0.012);
   addBox(furn2, 0.05, 0.72, 0.72, 0.89, y2 + 0.362, 5.76, 'dark_metal');
   addBox(furn2, 0.05, 0.72, 0.72, 2.23, y2 + 0.362, 5.76, 'dark_metal');
-  addBox(furn2, 0.52, 0.34, 0.05, 1.56, y2 + 1.06, 6.02, 'dark_metal');
-  addBox(furn2, 0.44, 0.34, 0.05, 1.05, y2 + 1.06, 5.99, 'dark_metal');
-  addBox(furn2, 0.44, 0.34, 0.05, 2.07, y2 + 1.06, 5.99, 'dark_metal');
-  // World map poster above monitors on South navy wall
-  addBox(furn2, 1.12, 0.68, 0.02, 1.56, y2 + 1.62, 6.19, 'bed_linen', false);
+  addRounded(furn2, 0.52, 0.34, 0.04, 1.56, y2 + 1.06, 6.02, 'dark_metal', 0.01);
+  addRounded(furn2, 0.44, 0.34, 0.04, 1.05, y2 + 1.06, 5.99, 'dark_metal', 0.01);
+  addRounded(furn2, 0.44, 0.34, 0.04, 2.07, y2 + 1.06, 5.99, 'dark_metal', 0.01);
+  addBox(furn2, 0.42, 0.016, 0.14, 1.56, y2 + 0.77, 5.66, 'chrome', false); // keyboard
+  // Framed world map poster above monitors on South navy wall
+  buildFramedArt(furn2, 1.56, y2 + 1.62, 6.19, Math.PI, 1.12, 0.68, 'bed_linen', 'oak_wood');
 }
 
 function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
