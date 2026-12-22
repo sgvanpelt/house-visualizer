@@ -307,6 +307,32 @@ export class RenovationStudio {
           const parsed = JSON.parse(reader.result);
           if (Array.isArray(parsed.floors) && Array.isArray(parsed.walls)) {
             this.pushHistory();
+            if (!Array.isArray(parsed.stairs) || parsed.stairs.some(s => !s?.kind)) {
+              parsed.stairs = deepClone(this.baselineHouse.stairs || []);
+            }
+            if (!Array.isArray(parsed.fixtures)) {
+              parsed.fixtures = deepClone(this.baselineHouse.fixtures || []);
+            }
+            if (!parsed.planOverlays) {
+              parsed.planOverlays = deepClone(this.baselineHouse.planOverlays || {});
+            }
+            if (!parsed.exterior) {
+              parsed.exterior = deepClone(this.baselineHouse.exterior || {});
+            }
+            // Backfill v1.2 per-room metadata when importing legacy v1.1.0 snapshots
+            const baseRooms = new Map();
+            for (const bf of this.baselineHouse.floors || []) {
+              for (const br of bf.rooms || []) baseRooms.set(br.id, br);
+            }
+            for (const f of parsed.floors) {
+              for (const r of f.rooms || []) {
+                const br = baseRooms.get(r.id);
+                if (!br) continue;
+                if (r.planFill === undefined && br.planFill !== undefined) r.planFill = deepClone(br.planFill);
+                if (r.hasCeilingSlab === undefined && br.hasCeilingSlab !== undefined) r.hasCeilingSlab = br.hasCeilingSlab;
+                if (r.ceilingLight === undefined && br.ceilingLight !== undefined) r.ceilingLight = deepClone(br.ceilingLight);
+              }
+            }
             this.state.house = parsed;
             if (parsed.activePreset === 'current' || parsed.activePreset === 'desired') {
               this.state.preset = parsed.activePreset;

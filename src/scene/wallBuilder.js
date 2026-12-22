@@ -211,10 +211,22 @@ export function buildWallMesh(wall, floorData, context) {
       group.add(topBar, leftBar, rightBar);
 
       if (opType === 'window') {
-        const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : trimMat;
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.1, 0.04, frameT + 0.08), sillMat);
-        sill.position.set(cx, oy, 0);
+        const isExtWest = wall.exterior && (style === 'dutch_street_transom' || style === 'double_casement_white' || op.blinds === 'black_venetian');
+        const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : isExtWest ? getMaterial('dark_stone_sill') : trimMat;
+        const sillH = isExtWest ? 0.075 : 0.04;
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.12, sillH, frameT + (isExtWest ? 0.11 : 0.08)), sillMat);
+        sill.position.set(cx, oy - (isExtWest ? 0.02 : 0), isExtWest ? 0.025 : 0);
         group.add(sill);
+
+        // Exterior brick soldier-course lintel hint above street windows
+        if (isExtWest) {
+          const lintel = new THREE.Mesh(
+            new THREE.BoxGeometry(ow + 0.1, 0.14, 0.025),
+            getMaterial('dutch_brown_brick')
+          );
+          lintel.position.set(cx, oy + oh + 0.085, halfT + 0.008);
+          group.add(lintel);
+        }
 
         const isFrosted = style === 'frosted_interior' || style === 'frosted_high';
         const pane = new THREE.Mesh(
@@ -224,12 +236,23 @@ export function buildWallMesh(wall, floorData, context) {
         pane.position.set(cx, oy + oh / 2, 0);
         group.add(pane);
 
-        if (op.blinds === 'black_venetian' || style === 'venetian_black') {
+        if (op.blinds === 'black_venetian' || style === 'venetian_black' || style === 'dutch_street_transom') {
           const blindMat = getMaterial('black_blind');
-          for (let s = 0.08; s < oh - 0.06; s += 0.09) {
+          const upperLimit = style === 'dutch_street_transom' ? oh * 0.68 : oh - 0.06;
+          for (let s = 0.08; s < upperLimit; s += 0.09) {
             const slat = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.06, 0.028, 0.03), blindMat);
             slat.position.set(cx, oy + s, -0.03);
             group.add(slat);
+          }
+          if (style === 'dutch_street_transom') {
+            // Classic Dutch horizontal upper transom bar + vertical mullion in upper transom pane
+            const transomY = oy + oh * 0.68;
+            const transBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, 0.055, frameT - 0.01), trimMat);
+            transBar.position.set(cx, transomY, 0);
+            const upperH = oh * 0.32 - 0.04;
+            const upperV = new THREE.Mesh(new THREE.BoxGeometry(0.035, Math.max(0.1, upperH), 0.04), trimMat);
+            upperV.position.set(cx, transomY + upperH / 2 + 0.02, 0);
+            group.add(transBar, upperV);
           }
         } else if (style === '4pane_oak_sill' || style === 'double_casement_white') {
           const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.04, oh - 0.04, 0.046), trimMat);
@@ -281,21 +304,43 @@ export function buildWallMesh(wall, floorData, context) {
             group.add(mh);
           }
         } else if (style === 'front_transom') {
-          const doorH = Math.min(2.0, oh - 0.3);
+          const doorMat = getMaterial('front_door_green');
+          const ironMat = getMaterial('dark_metal');
+          const doorH = Math.min(2.0, oh - 0.35);
+          // Dark green/black painted front door frame overriding inner side trim feel
           const leaf = new THREE.Mesh(
-            new THREE.BoxGeometry(ow - 0.04, doorH - leafLift, 0.05),
-            getMaterial('navy_accent_wall')
+            new THREE.BoxGeometry(ow - 0.04, doorH - leafLift, 0.055),
+            doorMat
           );
-          leaf.position.set(cx, leafLift + (doorH - leafLift) / 2, 0);
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(ow, 0.05, frameT), trimMat);
+          leaf.position.set(cx, leafLift + (doorH - leafLift) / 2, 0.01);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.02, 0.055, frameT), doorMat);
           bar.position.set(cx, doorH, 0);
-          const transomH = Math.max(0.2, oh - doorH - 0.05);
+          const transomH = Math.max(0.24, oh - doorH - 0.05);
           const transom = new THREE.Mesh(
             new THREE.BoxGeometry(ow - 0.06, transomH, 0.02),
             getMaterial('glass')
           );
           transom.position.set(cx, doorH + 0.03 + transomH / 2, 0);
-          group.add(leaf, bar, transom);
+          const transomV = new THREE.Mesh(
+            new THREE.BoxGeometry(0.032, transomH, 0.045),
+            doorMat
+          );
+          transomV.position.set(cx, doorH + 0.03 + transomH / 2, 0);
+          // Decorative wrought-iron diamond grille + chrome lever handle on exterior (+Z = West)
+          const grilleY = leafLift + (doorH - leafLift) * 0.56;
+          const diagLen = Math.min(ow - 0.18, 0.84);
+          const d1 = new THREE.Mesh(new THREE.BoxGeometry(0.02, diagLen, 0.022), ironMat);
+          d1.position.set(cx, grilleY, 0.045);
+          d1.rotation.z = 0.64;
+          const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, diagLen, 0.022), ironMat);
+          d2.position.set(cx, grilleY, 0.045);
+          d2.rotation.z = -0.64;
+          const rosette = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.024, 12), ironMat);
+          rosette.rotation.x = Math.PI / 2;
+          rosette.position.set(cx, grilleY, 0.048);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.055), getMaterial('chrome'));
+          handle.position.set(cx + ow * 0.32, 1.02, 0.055);
+          group.add(leaf, bar, transom, transomV, d1, d2, rosette, handle);
         } else if (style === 'navy_blue_interior' || style === 'navy_paneled') {
           // Two-tone door leaf: white facing 1.07 Hallway, deep navy facing 1.10 Bedroom/Office
           const whiteHalf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.022), trimMat);

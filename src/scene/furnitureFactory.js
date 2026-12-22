@@ -36,7 +36,10 @@ function getContactShadowMaterial() {
 export function addContactShadow(parent, x, y, z, w, d, opacity = 1.0) {
   const m = getContactShadowMaterial();
   const useMat = opacity < 0.99 ? m.clone() : m;
-  if (opacity < 0.99) useMat.opacity = opacity;
+  if (opacity < 0.99) {
+    useMat.opacity = opacity;
+    useMat.userData = { disposable: true };
+  }
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), useMat);
   plane.rotation.x = -Math.PI / 2;
   plane.position.set(x, y + 0.004, z);
@@ -118,11 +121,13 @@ export function buildPottedPlant(parent, x, y, z, scale = 1.0, potMat = 'ceramic
     roughness: 0.68,
     side: THREE.DoubleSide
   });
+  leafMat.userData = { disposable: true };
   const leafDarkMat = new THREE.MeshStandardMaterial({
     color: 0x265229,
     roughness: 0.72,
     side: THREE.DoubleSide
   });
+  leafDarkMat.userData = { disposable: true };
 
   // Curved leaf blade shape
   const ls = new THREE.Shape();
@@ -448,9 +453,11 @@ export function buildFruitBowl(parent, x, y, z) {
     [-0.035, 0.09, -0.01, 0xf97316]
   ];
   fruits.forEach(([fx, fy, fz, col]) => {
+    const fm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 });
+    fm.userData = { disposable: true };
     const f = new THREE.Mesh(
       new THREE.SphereGeometry(0.034, 10, 10),
-      new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 })
+      fm
     );
     f.position.set(fx, fy, fz);
     g.add(f);
@@ -475,6 +482,7 @@ export function buildBottleCluster(parent, x, y, z, width = 1.0, count = 8) {
       roughness: 0.18,
       metalness: 0.12
     });
+    bm.userData = { disposable: true };
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, bh, 10), bm);
     body.position.set(bx, bh / 2, (i % 2 === 0 ? -0.02 : 0.02));
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.016, 0.07, 8), bm);

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "name": "Dutch Bovenwoning",
   "activePreset": "current",
   "units": "meters",
@@ -12,7 +12,7 @@
     {
       "id": "0F",
       "label": "0F Entry",
-      "elevation": 0.0,
+      "elevation": 0,
       "ceilingHeight": 2.7,
       "slabThickness": 0.2,
       "rooms": [
@@ -25,10 +25,17 @@
             "x2": 4.2,
             "z2": 1.28
           },
-          "labelPos": [1.52, 0.72],
+          "labelPos": [
+            1.52,
+            0.72
+          ],
           "floorMaterial": "entry_mat_tile",
           "ceilingMaterial": "white_plaster",
-          "notes": "Street front door on West exterior wall (left street side), meterkast (MK) on North wall, straight steep carpeted stair climbing West-to-East to 1.02 flush white door."
+          "notes": "Street front door on West exterior wall (left street side), meterkast (MK) on North wall, straight steep carpeted stair climbing West-to-East to 1.02 flush white door.",
+          "planFill": "#f1f5f9",
+          "ceilingLight": {
+            "enabled": true
+          }
         }
       ]
     },
@@ -43,22 +50,52 @@
           "id": "1.02",
           "name": "1.02 Hallway",
           "polygon": [
-            [2.15, 0.18],
-            [3.08, 0.18],
-            [3.08, 1.14],
-            [4.2, 1.46],
-            [4.2, 2.46],
-            [3.25, 2.46],
-            [3.25, 3.18],
-            [2.15, 3.18]
+            [
+              2.15,
+              0.18
+            ],
+            [
+              3.08,
+              0.18
+            ],
+            [
+              3.08,
+              1.14
+            ],
+            [
+              4.2,
+              1.46
+            ],
+            [
+              4.2,
+              2.46
+            ],
+            [
+              3.25,
+              2.46
+            ],
+            [
+              3.25,
+              3.18
+            ],
+            [
+              2.15,
+              3.18
+            ]
           ],
-          "labelPos": [3.18, 1.98],
+          "labelPos": [
+            3.18,
+            1.98
+          ],
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "vluchtafstand: 15m",
           "smokeDetector": {
             "x": 3.18,
             "z": 1.9
+          },
+          "ceilingLight": {
+            "enabled": true
           }
         },
         {
@@ -70,7 +107,10 @@
             "x2": 4.2,
             "z2": 3.56
           },
-          "labelPos": [3.72, 3.02],
+          "labelPos": [
+            3.72,
+            3.02
+          ],
           "floorMaterial": "terracotta_tile",
           "ceilingMaterial": "white_plaster",
           "blueprintNote": "7dm3/s"
@@ -84,34 +124,83 @@
             "x2": 6.02,
             "z2": 4.25
           },
-          "labelPos": [5.1, 2.15],
+          "labelPos": [
+            5.1,
+            2.15
+          ],
           "floorMaterial": "terracotta_tile",
           "ceilingMaterial": "white_plaster",
-          "blueprintNote": "14dm3/s · CV"
+          "blueprintNote": "14dm3/s · CV",
+          "planFill": {
+            "current": "#f7efe6",
+            "desired": "#e5e7eb"
+          },
+          "ceilingLight": {
+            "enabled": true
+          }
         },
         {
           "id": "1.05",
           "name": "1.05 Living Room",
           "polygon": [
-            [0.18, 0.18],
-            [2.15, 0.18],
-            [2.15, 4.25],
-            [2.48, 4.25],
-            [2.48, 3.88],
-            [3.25, 3.88],
-            [3.25, 4.25],
-            [3.8, 4.25],
-            [3.8, 6.22],
-            [0.18, 6.22]
+            [
+              0.18,
+              0.18
+            ],
+            [
+              2.15,
+              0.18
+            ],
+            [
+              2.15,
+              4.25
+            ],
+            [
+              2.48,
+              4.25
+            ],
+            [
+              2.48,
+              3.88
+            ],
+            [
+              3.25,
+              3.88
+            ],
+            [
+              3.25,
+              4.25
+            ],
+            [
+              3.8,
+              4.25
+            ],
+            [
+              3.8,
+              6.22
+            ],
+            [
+              0.18,
+              6.22
+            ]
           ],
-          "labelPos": [1.85, 5.25],
+          "labelPos": [
+            1.85,
+            5.25
+          ],
           "secondaryLabel": {
             "text": "1.05 Living (North)",
-            "pos": [1.16, 2.25]
+            "pos": [
+              1.16,
+              2.25
+            ]
           },
           "floorMaterial": "dark_wood_laminate",
           "ceilingMaterial": "white_plaster",
-          "blueprintNote": "0.7x17=12dm3/s"
+          "blueprintNote": "0.7x17=12dm3/s",
+          "ceilingLight": {
+            "enabled": true
+          }
         },
         {
           "id": "1.05b",
@@ -122,11 +211,20 @@
             "x2": 2.15,
             "z2": 0.09
           },
-          "labelPos": [1.16, -0.78],
+          "labelPos": [
+            1.16,
+            -0.78
+          ],
           "floorOffset": 0.34,
           "floorMaterial": "bar_turf_green",
           "ceilingMaterial": "canopy_green",
-          "notes": "Enclosed outdoor timber bar cabin accessed via 2 dark steps + green/white glass door from 1.05; East PVC strip curtain opens onto adjacent terrace."
+          "notes": "Enclosed outdoor timber bar cabin accessed via 2 dark steps + green/white glass door from 1.05; East PVC strip curtain opens onto adjacent terrace.",
+          "hasCeilingSlab": false,
+          "ceilingLight": {
+            "enabled": true,
+            "yOffset": -0.47,
+            "disc": false
+          }
         },
         {
           "id": "1.06",
@@ -137,10 +235,16 @@
             "x2": 6.02,
             "z2": 6.22
           },
-          "labelPos": [4.95, 5.25],
+          "labelPos": [
+            4.95,
+            5.25
+          ],
           "floorMaterial": "dark_kitchen_tile",
           "ceilingMaterial": "white_plaster",
-          "blueprintNote": "Kitchen"
+          "blueprintNote": "Kitchen",
+          "ceilingLight": {
+            "enabled": true
+          }
         }
       ]
     },
@@ -155,19 +259,47 @@
           "id": "1.07",
           "name": "1.07 2F Hallway",
           "polygon": [
-            [2.15, 1.22],
-            [4.2, 1.22],
-            [4.2, 4.31],
-            [3.08, 4.31],
-            [3.08, 3.45],
-            [2.15, 3.45]
+            [
+              2.15,
+              1.22
+            ],
+            [
+              4.2,
+              1.22
+            ],
+            [
+              4.2,
+              4.31
+            ],
+            [
+              3.08,
+              4.31
+            ],
+            [
+              3.08,
+              3.45
+            ],
+            [
+              2.15,
+              3.45
+            ]
           ],
-          "labelPos": [3.32, 2.38],
+          "labelPos": [
+            3.32,
+            2.38
+          ],
           "floorMaterial": "ribbed_beige_carpet",
           "ceilingMaterial": "white_plaster",
           "smokeDetector": {
             "x": 3.32,
             "z": 2.72
+          },
+          "planFill": {
+            "current": "#f6f0e6",
+            "desired": "#ece8e2"
+          },
+          "ceilingLight": {
+            "enabled": true
           }
         },
         {
@@ -179,11 +311,16 @@
             "x2": 6.02,
             "z2": 4.31
           },
-          "labelPos": [5.12, 2.15],
+          "labelPos": [
+            5.12,
+            2.15
+          ],
           "floorOffset": 0.32,
           "floorMaterial": "outdoor_grey_carpet",
           "ceilingMaterial": "pergola_polycarbonate",
-          "blueprintNote": "buitenruimte (semi-enclosed)"
+          "blueprintNote": "buitenruimte (semi-enclosed)",
+          "planFill": "#eef6f0",
+          "hasCeilingSlab": false
         },
         {
           "id": "1.09",
@@ -194,10 +331,16 @@
             "x2": 6.08,
             "z2": 6.22
           },
-          "labelPos": [4.62, 5.75],
+          "labelPos": [
+            4.62,
+            5.75
+          ],
           "floorMaterial": "warm_oak_laminate",
           "ceilingMaterial": "white_paneled_with_hatch",
-          "blueprintNote": "3.00×1.90m · H 2.15m · dakl."
+          "blueprintNote": "3.00×1.90m · H 2.15m · dakl.",
+          "ceilingLight": {
+            "enabled": true
+          }
         },
         {
           "id": "1.10a",
@@ -208,10 +351,16 @@
             "x2": 2.15,
             "z2": 3.45
           },
-          "labelPos": [1.16, 1.8],
+          "labelPos": [
+            1.16,
+            1.8
+          ],
           "floorMaterial": "warm_oak_laminate",
           "ceilingMaterial": "white_exposed_beams",
-          "blueprintNote": "0.7x15.6=11dm3/s"
+          "blueprintNote": "0.7x15.6=11dm3/s",
+          "ceilingLight": {
+            "enabled": true
+          }
         },
         {
           "id": "1.10b",
@@ -222,10 +371,16 @@
             "x2": 3.08,
             "z2": 6.22
           },
-          "labelPos": [1.62, 5.05],
+          "labelPos": [
+            1.62,
+            5.05
+          ],
           "floorMaterial": "warm_oak_laminate",
           "ceilingMaterial": "white_coffered_grid",
-          "blueprintNote": "vluchtafstand: 18m"
+          "blueprintNote": "vluchtafstand: 18m",
+          "ceilingLight": {
+            "enabled": true
+          }
         }
       ]
     }
@@ -256,7 +411,7 @@
       "thickness": 0.22,
       "exterior": true,
       "sideA": "white_plaster",
-      "sideB": "dutch_red_brick",
+      "sideB": "painted_cream_brick",
       "openings": [
         {
           "id": "door_front_street",
@@ -307,43 +462,47 @@
       "thickness": 0.2,
       "exterior": true,
       "sideA": "white_plaster",
-      "sideB": "dutch_red_brick",
+      "sideB": "dutch_brown_brick",
       "openings": [
         {
           "id": "win_105_1",
           "type": "window",
-          "offset": 0.55,
-          "width": 1.05,
+          "offset": 0.52,
+          "width": 1.02,
           "sill": 0.65,
           "height": 1.78,
-          "blinds": "black_venetian"
+          "blinds": "black_venetian",
+          "style": "dutch_street_transom"
         },
         {
           "id": "win_105_2",
           "type": "window",
-          "offset": 1.92,
-          "width": 1.05,
+          "offset": 1.82,
+          "width": 1.02,
           "sill": 0.65,
           "height": 1.78,
-          "blinds": "black_venetian"
+          "blinds": "black_venetian",
+          "style": "dutch_street_transom"
         },
         {
           "id": "win_105_3",
           "type": "window",
-          "offset": 3.32,
-          "width": 1.05,
+          "offset": 3.38,
+          "width": 1.02,
           "sill": 0.65,
           "height": 1.78,
-          "blinds": "black_venetian"
+          "blinds": "black_venetian",
+          "style": "dutch_street_transom"
         },
         {
           "id": "win_105_4",
           "type": "window",
-          "offset": 4.72,
-          "width": 1.05,
+          "offset": 4.68,
+          "width": 1.02,
           "sill": 0.65,
           "height": 1.78,
-          "blinds": "black_venetian"
+          "blinds": "black_venetian",
+          "style": "dutch_street_transom"
         }
       ]
     },
@@ -468,7 +627,7 @@
       "height": 2.55,
       "exterior": true,
       "sideA": "rustic_wood_plank",
-      "sideB": "dark_timber_plank",
+      "sideB": "weathered_vertical_slats",
       "openings": []
     },
     {
@@ -807,7 +966,7 @@
       "thickness": 0.2,
       "exterior": true,
       "sideA": "white_plaster",
-      "sideB": "dutch_red_brick",
+      "sideB": "dutch_brown_brick",
       "openings": [
         {
           "id": "win_110_bed",
@@ -1155,9 +1314,10 @@
   "stairs": [
     {
       "id": "stair_0f_to_1f",
+      "kind": "straight",
+      "type": "straight_steep",
       "fromFloor": "0F",
       "toFloor": "1F",
-      "type": "straight_steep",
       "start": {
         "x": 1.72,
         "z": 0.7
@@ -1168,14 +1328,140 @@
       },
       "width": 0.86,
       "steps": 13,
+      "treadDepth": 0.19,
       "material": "ribbed_beige_carpet",
+      "topLanding": {
+        "floor": "0F",
+        "pos": [
+          4.05,
+          0.7
+        ],
+        "size": [
+          0.26,
+          0.12,
+          0.96
+        ],
+        "yOffset": -0.06,
+        "material": "hallway_vinyl_beige"
+      },
+      "lowerLanding": {
+        "floor": "1F",
+        "polygon": [
+          [
+            3.74,
+            0.2
+          ],
+          [
+            4.16,
+            0.2
+          ],
+          [
+            4.16,
+            1.44
+          ],
+          [
+            3.74,
+            1.33
+          ]
+        ],
+        "thickness": 0.14,
+        "material": "ribbed_beige_carpet"
+      },
+      "upperPreview": {
+        "floor": "1F",
+        "count": 5,
+        "startX": 3.65,
+        "stepDx": -0.175,
+        "z": 0.7,
+        "treadDepth": 0.185,
+        "width": 0.85,
+        "material": "ribbed_beige_carpet",
+        "northLedge": {
+          "pos": [
+            3.4,
+            0.23
+          ],
+          "size": [
+            0.72,
+            0.14,
+            0.09
+          ],
+          "material": "white_plaster"
+        },
+        "southLedgePolygon": [
+          [
+            3.04,
+            1.13
+          ],
+          [
+            3.76,
+            1.13
+          ],
+          [
+            3.76,
+            1.35
+          ],
+          [
+            3.04,
+            1.16
+          ]
+        ],
+        "wellBase": {
+          "pos": [
+            3.19,
+            0.7
+          ],
+          "size": [
+            1.94,
+            0.08,
+            1
+          ],
+          "material": "entry_mat_tile"
+        }
+      },
+      "plan": {
+        "up": {
+          "floor": "0F",
+          "arrowFrom": [
+            1.75,
+            0.7
+          ],
+          "arrowTo": [
+            3.92,
+            0.7
+          ],
+          "label": "UP 1F →",
+          "labelPos": [
+            2.82,
+            0.98
+          ]
+        },
+        "down": {
+          "floor": "1F",
+          "arrowFrom": [
+            3.86,
+            0.72
+          ],
+          "arrowTo": [
+            3.08,
+            0.72
+          ],
+          "label": "DOWN 0F ←",
+          "labelPos": [
+            3.64,
+            1.06
+          ]
+        }
+      },
       "notes": "Climbs West-to-East from street entry vestibule (1.01) up behind flush white door on North side of 1.02."
     },
     {
       "id": "stair_1f_to_2f",
+      "kind": "quarter_turn_winder",
+      "type": "curved_winder",
       "fromFloor": "1F",
       "toFloor": "2F",
-      "type": "curved_winder",
+      "roomId": "1.02",
       "start": {
         "x": 2.6,
         "z": 1.42
@@ -1185,11 +1471,3067 @@
         "z": 0.38
       },
       "width": 0.82,
-      "steps": 13,
+      "steps": 14,
       "material": "ribbed_beige_carpet",
-      "balustrade": "white_turned_spindle"
+      "materialByPreset": {
+        "current": "ribbed_beige_carpet",
+        "desired": "dark_wood_laminate"
+      },
+      "balustrade": "white_turned_spindle",
+      "runs": {
+        "lowerStraight": {
+          "count": 7,
+          "x": 2.6,
+          "startZ": 1.4,
+          "stepDz": -0.12,
+          "width": 0.82,
+          "treadDepth": 0.13
+        },
+        "winders": [
+          [
+            [
+              3.01,
+              0.62
+            ],
+            [
+              2.19,
+              0.62
+            ],
+            [
+              2.19,
+              0.34
+            ]
+          ],
+          [
+            [
+              3.01,
+              0.62
+            ],
+            [
+              2.19,
+              0.34
+            ],
+            [
+              2.19,
+              0.19
+            ],
+            [
+              2.6,
+              0.19
+            ]
+          ],
+          [
+            [
+              3.01,
+              0.62
+            ],
+            [
+              2.6,
+              0.19
+            ],
+            [
+              3.01,
+              0.19
+            ]
+          ]
+        ],
+        "upperStraight": {
+          "count": 4,
+          "z": 0.6,
+          "startX": 3.14,
+          "stepDx": 0.26,
+          "width": 0.82,
+          "treadDepth": 0.27
+        }
+      },
+      "lowerTrim": {
+        "newel": {
+          "pos": [
+            3.04,
+            1.44
+          ],
+          "size": [
+            0.08,
+            1.06,
+            0.08
+          ]
+        },
+        "cheekPanel": {
+          "pos": [
+            3.04,
+            1.31
+          ],
+          "size": [
+            0.08,
+            1.56,
+            0.26
+          ]
+        },
+        "handrail": {
+          "pos": [
+            3.04,
+            1.22
+          ],
+          "yOffset": 1.24,
+          "size": [
+            0.05,
+            0.05,
+            0.62
+          ],
+          "rotX": 0.68
+        },
+        "material": "white_trim"
+      },
+      "upperWell": {
+        "floor": "2F",
+        "bounds": {
+          "x1": 2.15,
+          "z1": 0.18,
+          "x2": 4.2,
+          "z2": 1.22
+        },
+        "ceilingLamp": {
+          "pos": [
+            3.25,
+            1.05
+          ],
+          "radius": 0.14,
+          "material": "led_warm"
+        },
+        "previewSteps": {
+          "count": 7,
+          "startX": 3.96,
+          "stepDx": -0.22,
+          "z": 0.69,
+          "treadDepth": 0.24,
+          "width": 0.96,
+          "material": "ribbed_beige_carpet"
+        },
+        "northHandrail": {
+          "pos": [
+            3.45,
+            0.23
+          ],
+          "yOffset": 0.18,
+          "size": [
+            1.38,
+            0.045,
+            0.05
+          ],
+          "rotZ": 0.54,
+          "material": "white_trim"
+        },
+        "balustrade": {
+          "id": "balustrade_107",
+          "x1": 2.52,
+          "x2": 3.18,
+          "z": 1.22,
+          "newelPos": [
+            3.18,
+            1.22
+          ],
+          "newelSize": [
+            0.1,
+            1.04,
+            0.1
+          ],
+          "topRailY": 0.92,
+          "bottomRailY": 0.04,
+          "spindleStartX": 2.62,
+          "spindleEndX": 3.08,
+          "spindleStep": 0.15,
+          "material": "white_trim"
+        },
+        "wellWallMaterial": "white_plaster",
+        "wellBaseMaterial": "entry_mat_tile"
+      },
+      "plan": {
+        "up": {
+          "floor": "1F",
+          "arrowFrom": [
+            2.6,
+            1.42
+          ],
+          "arrowTo": [
+            2.6,
+            0.36
+          ],
+          "label": "UP 2F ↑",
+          "labelPos": [
+            2.6,
+            0.3
+          ]
+        },
+        "down": {
+          "floor": "2F",
+          "arrowFrom": [
+            4.05,
+            0.7
+          ],
+          "arrowTo": [
+            2.45,
+            0.7
+          ],
+          "label": "DOWN 1F ←",
+          "labelPos": [
+            3.25,
+            1.06
+          ]
+        }
+      }
+    },
+    {
+      "id": "stair_105_to_105b",
+      "kind": "threshold_steps",
+      "fromFloor": "1F",
+      "toFloor": "1F",
+      "roomId": "1.05",
+      "toRoomId": "1.05b",
+      "material": "dark_wood_laminate",
+      "stepsList": [
+        {
+          "pos": [
+            1.15,
+            0.34
+          ],
+          "size": [
+            0.96,
+            0.17,
+            0.28
+          ]
+        },
+        {
+          "pos": [
+            1.15,
+            0.14
+          ],
+          "size": [
+            0.96,
+            0.34,
+            0.26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stair_107_to_108",
+      "kind": "threshold_steps",
+      "fromFloor": "2F",
+      "toFloor": "2F",
+      "roomId": "1.07",
+      "toRoomId": "1.08",
+      "materialByPreset": {
+        "current": "beech_wood",
+        "desired": "clean_oak_white_risers"
+      },
+      "stepsList": [
+        {
+          "pos": [
+            3.88,
+            2.11
+          ],
+          "size": [
+            0.34,
+            0.16,
+            1.48
+          ],
+          "treadHeight": 0.03
+        },
+        {
+          "pos": [
+            4.04,
+            2.11
+          ],
+          "size": [
+            0.24,
+            0.32,
+            1.48
+          ],
+          "treadHeight": 0.03
+        }
+      ],
+      "plan": {
+        "bounds": {
+          "x1": 3.71,
+          "z1": 1.36,
+          "x2": 4.16,
+          "z2": 2.86
+        },
+        "dividerX": 3.95,
+        "fill": "#fef3c7",
+        "stroke": "#92400e"
+      }
     }
   ],
+  "fixtures": [
+    {
+      "id": "mk_cupboard_0f",
+      "floor": "0F",
+      "roomId": "0.01",
+      "kind": "box",
+      "layer": "furniture",
+      "pos": [
+        0.76,
+        0.36
+      ],
+      "size": [
+        0.78,
+        2.08,
+        0.34
+      ],
+      "material": "white_trim",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1.2,
+        "label": "MK",
+        "labelSize": 8
+      }
+    },
+    {
+      "id": "entry_mat_0f",
+      "floor": "0F",
+      "roomId": "0.01",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.58,
+        0.76
+      ],
+      "size": [
+        0.58,
+        0.015,
+        0.74
+      ],
+      "yOffset": 0.0025,
+      "material": "entry_mat_tile",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "pos": [
+          0.56,
+          0.76
+        ],
+        "size": [
+          0.56,
+          0.68
+        ],
+        "fill": "#d1fae5",
+        "stroke": "#065f46",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "infill_103_back",
+      "floor": "1F",
+      "roomId": "1.03",
+      "kind": "box",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        3.72,
+        3.89
+      ],
+      "size": [
+        0.88,
+        2.75,
+        0.6
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "niche_infill_102_current",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "heightMode": "full_height",
+      "pos": [
+        2.7,
+        3.53
+      ],
+      "size": [
+        1.06,
+        2.75,
+        0.66
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "alcove_pier_102_current",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "heightMode": "full_height",
+      "pos": [
+        2.315,
+        4.035
+      ],
+      "size": [
+        0.29,
+        2.75,
+        0.39
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "cubby_mirror_102",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "cubby_with_mirror",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        2.7,
+        2.94
+      ],
+      "size": [
+        0.72,
+        0.72,
+        0.34
+      ],
+      "materials": {
+        "frame": "white_trim",
+        "basket": "wicker",
+        "mirrorFrame": "gold_frame",
+        "mirror": "chrome"
+      }
+    },
+    {
+      "id": "runner_mat_102",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        3.34,
+        1.98
+      ],
+      "size": [
+        1.18,
+        0.015,
+        0.56
+      ],
+      "yOffset": 0.0025,
+      "material": "entry_mat_tile",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "desired_pier_102",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "heightMode": "full_height",
+      "pos": [
+        2.315,
+        3.715
+      ],
+      "size": [
+        0.29,
+        2.75,
+        1.03
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "desired_passage_bridge_102",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "floor_bridge",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        2.865,
+        3.53
+      ],
+      "size": [
+        0.77,
+        0.14,
+        0.7
+      ],
+      "yOffset": -0.07,
+      "material": "dark_wood_laminate",
+      "params": {
+        "castShadow": false,
+        "mountLayer": "floors"
+      }
+    },
+    {
+      "id": "desired_passage_header_102",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "passage_header",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        2.865,
+        3.715
+      ],
+      "size": [
+        0.82,
+        0.7,
+        1.14
+      ],
+      "material": "white_plaster",
+      "params": {
+        "yBottom": 2.04
+      }
+    },
+    {
+      "id": "switch_103",
+      "floor": "1F",
+      "roomId": "1.02",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        3.24,
+        2.4
+      ],
+      "size": [
+        0.08,
+        0.12,
+        0.02
+      ],
+      "yOffset": 1.12,
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "wc_103",
+      "floor": "1F",
+      "roomId": "1.03",
+      "kind": "toilet_wc",
+      "layer": "furniture",
+      "pos": [
+        3.72,
+        3.22
+      ],
+      "rotY": 0,
+      "plan": {
+        "show": "furniture",
+        "icon": "wc"
+      }
+    },
+    {
+      "id": "cv_boiler_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "cv_boiler",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "pos": [
+        4.5,
+        3.98
+      ],
+      "size": [
+        0.44,
+        0.72,
+        0.32
+      ],
+      "yOffset": 1.2,
+      "materials": {
+        "body": "ceramic_white",
+        "pipe": "chrome"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "pos": [
+          4.5,
+          3.95
+        ],
+        "size": [
+          0.44,
+          0.34
+        ],
+        "fill": "#fff",
+        "stroke": "#0f172a",
+        "strokeWidth": 1.3,
+        "label": "CV",
+        "labelSize": 8.5
+      }
+    },
+    {
+      "id": "tub_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "built_in_tub",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "pos": [
+        5.11,
+        0.6
+      ],
+      "size": [
+        1.78,
+        0.56,
+        0.82
+      ],
+      "materials": {
+        "apron": "cream_marble_tile_with_border",
+        "basin": "ceramic_white",
+        "mixer": "chrome"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "bathtub",
+        "pos": [
+          5.11,
+          0.62
+        ],
+        "size": [
+          1.72,
+          0.76
+        ]
+      }
+    },
+    {
+      "id": "radiator_ne_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "pos": [
+        5.95,
+        1.25
+      ],
+      "size": [
+        0.08,
+        1.55,
+        0.55
+      ],
+      "yOffset": 0.705,
+      "material": "ceramic_white",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#f8fafc",
+        "stroke": "#64748b",
+        "strokeWidth": 0.9
+      }
+    },
+    {
+      "id": "vanity_current_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "beech_vanity_canopy",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        5.76,
+        2.28
+      ],
+      "size": [
+        0.48,
+        0.84,
+        1.05
+      ],
+      "materials": {
+        "cabinet": "beech_wood",
+        "sink": "ceramic_white",
+        "mirror": "chrome"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "vanity_oval",
+        "pos": [
+          5.75,
+          2.29
+        ],
+        "size": [
+          0.46,
+          1.02
+        ]
+      }
+    },
+    {
+      "id": "shower_se_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "quarter_round_shower",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "pos": [
+        5.54,
+        3.7
+      ],
+      "size": [
+        0.92,
+        0.14,
+        0.92
+      ],
+      "params": {
+        "arcCenter": [
+          6,
+          4.16
+        ],
+        "radius": 0.88,
+        "glassHeight": 1.92
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "quarter_shower"
+      }
+    },
+    {
+      "id": "curtain_sw_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        4.56,
+        3.7
+      ],
+      "size": [
+        0.58,
+        2.1,
+        0.04
+      ],
+      "yOffset": 0.002,
+      "material": "curtain_fabric",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fce7f3",
+        "stroke": "#be185d",
+        "strokeWidth": 0.8,
+        "dash": "2 2"
+      }
+    },
+    {
+      "id": "glass_cabinet_west_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        4.42,
+        3.12
+      ],
+      "size": [
+        0.36,
+        1.65,
+        0.56
+      ],
+      "material": "beech_wood",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fef3c7",
+        "stroke": "#92400e",
+        "strokeWidth": 0.9
+      }
+    },
+    {
+      "id": "bamboo_shelf_west_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        4.4,
+        2.6
+      ],
+      "size": [
+        0.32,
+        0.95,
+        0.36
+      ],
+      "yOffset": 0.002,
+      "material": "oak_wood",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#f5e6cf",
+        "stroke": "#92400e",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "id": "shower_partition_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "heightMode": "full_height",
+      "pos": [
+        5.45,
+        3.06
+      ],
+      "size": [
+        1.12,
+        2.75,
+        0.14
+      ],
+      "material": "large_warm_grey_concrete_tile",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#64748b",
+        "stroke": "#475569",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "id": "radiator_partition_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "box",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.36,
+        2.95
+      ],
+      "size": [
+        0.54,
+        1.56,
+        0.06
+      ],
+      "yOffset": 0.47,
+      "material": "ceramic_white"
+    },
+    {
+      "id": "rain_shower_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "rain_shower_drain",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.84,
+        3.6
+      ],
+      "size": [
+        0.06,
+        0.015,
+        0.78
+      ],
+      "material": "chrome",
+      "plan": {
+        "show": "furniture",
+        "icon": "linear_drain",
+        "label": "Shower"
+      }
+    },
+    {
+      "id": "vanity_desired_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "floating_vanity",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.76,
+        1.96
+      ],
+      "size": [
+        0.46,
+        0.5,
+        0.92
+      ],
+      "yOffset": 0.37,
+      "materials": {
+        "cabinet": "oak_wood",
+        "counter": "ceramic_white",
+        "towel": "navy_accent_wall",
+        "trim": "dark_metal"
+      },
+      "params": {
+        "faucetPos": [
+          5.9,
+          1.96
+        ],
+        "faucetRotY": 3.14159,
+        "faucetHeight": 0.19
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "vanity_rect",
+        "size": [
+          0.48,
+          0.92
+        ],
+        "fill": "#fef3c7",
+        "stroke": "#92400e",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "id": "led_mirror_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "led_mirror",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.99,
+        1.96
+      ],
+      "size": [
+        0.04,
+        0.68,
+        0.9
+      ],
+      "yOffset": 1.2,
+      "materials": {
+        "glass": "chrome",
+        "led": "led_warm"
+      }
+    },
+    {
+      "id": "washer_dryer_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "stacked_washer_dryer",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        5.66,
+        0.56
+      ],
+      "size": [
+        0.62,
+        1.71,
+        0.62
+      ],
+      "materials": {
+        "body": "ceramic_white",
+        "bezel": "chrome",
+        "drum": "dark_metal"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "washer_dryer",
+        "label": "W/D"
+      }
+    },
+    {
+      "id": "oak_cabinet_north_104",
+      "floor": "1F",
+      "roomId": "1.04",
+      "kind": "wall_base_and_upper_cabinet",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        4.78,
+        0.44
+      ],
+      "size": [
+        0.96,
+        0.84,
+        0.44
+      ],
+      "materials": {
+        "cabinet": "oak_wood",
+        "trim": "dark_metal"
+      },
+      "params": {
+        "upperSize": [
+          0.96,
+          0.58,
+          0.34
+        ],
+        "upperPos": [
+          4.78,
+          0.38
+        ],
+        "upperY": 1.5
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fef3c7",
+        "stroke": "#92400e",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "sill_boxing_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.32,
+        3.18
+      ],
+      "size": [
+        0.28,
+        0.64,
+        5.95
+      ],
+      "yOffset": 0.002,
+      "material": "white_trim"
+    },
+    {
+      "id": "heating_pipes_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "pipe_group",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        0.24,
+        3.15
+      ],
+      "material": "white_trim",
+      "params": {
+        "positionsZ": [
+          1.75,
+          3.15,
+          4.55
+        ],
+        "thickness": 0.03
+      }
+    },
+    {
+      "id": "bookcase_north_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        1.97,
+        1.02
+      ],
+      "size": [
+        0.24,
+        1.78,
+        0.78
+      ],
+      "yOffset": 0.002,
+      "material": "dark_metal",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#e2e8f0",
+        "stroke": "#475569",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "alcove_cap_105_current",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "passage_header",
+      "layer": "fixtures",
+      "presetOnly": "current",
+      "pos": [
+        2.865,
+        4.08
+      ],
+      "size": [
+        0.82,
+        0.72,
+        0.44
+      ],
+      "material": "white_plaster",
+      "params": {
+        "yBottom": 2.02
+      }
+    },
+    {
+      "id": "south_closet_alcove_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "closet_alcove",
+      "layer": "fixtures",
+      "pos": [
+        2.52,
+        6.1
+      ],
+      "size": [
+        0.92,
+        0.12,
+        0.24
+      ],
+      "materials": {
+        "step": "dark_wood_laminate",
+        "door": "white_trim"
+      },
+      "params": {
+        "doorSize": [
+          0.82,
+          2.04,
+          0.06
+        ],
+        "doorZ": 6.18,
+        "doorY": 1.12
+      }
+    },
+    {
+      "id": "ceiling_fan_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "ceiling_fan",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.22,
+      "pos": [
+        1.45,
+        5.1
+      ],
+      "size": [
+        1.15,
+        0.22,
+        1.15
+      ],
+      "material": "white_trim"
+    },
+    {
+      "id": "spot_rail_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.06,
+      "pos": [
+        1.15,
+        2.15
+      ],
+      "size": [
+        0.08,
+        0.04,
+        0.72
+      ],
+      "material": "chrome",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "plant_sw_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "potted_plant",
+      "layer": "furniture",
+      "pos": [
+        0.62,
+        5.78
+      ],
+      "material": "ceramic_white",
+      "params": {
+        "scale": 1.35
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "plant",
+        "radius": 0.28
+      }
+    },
+    {
+      "id": "art_south_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        1.32,
+        6.19
+      ],
+      "yOffset": 1.56,
+      "rotY": 3.141592653589793,
+      "size": [
+        0.88,
+        0.64,
+        0.04
+      ],
+      "materials": {
+        "art": "sunset_art",
+        "frame": "oak_wood"
+      }
+    },
+    {
+      "id": "wine_fridge_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        2.86,
+        4.08
+      ],
+      "size": [
+        0.56,
+        1.62,
+        0.34
+      ],
+      "yOffset": 0.002,
+      "material": "dark_metal",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#e2e8f0",
+        "stroke": "#475569",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "wine_rack_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        3.58,
+        4.54
+      ],
+      "size": [
+        0.3,
+        0.84,
+        0.42
+      ],
+      "yOffset": 0.002,
+      "material": "dark_metal",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#e2e8f0",
+        "stroke": "#475569",
+        "strokeWidth": 1
+      }
+    },
+    {
+      "id": "display_cabinet_105",
+      "floor": "1F",
+      "roomId": "1.05",
+      "kind": "box",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        3.52,
+        5.95
+      ],
+      "size": [
+        0.4,
+        1.78,
+        0.48
+      ],
+      "yOffset": 0.002,
+      "material": "oak_wood",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#64748b",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "bar_deck_strip",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        1.9,
+        -0.78
+      ],
+      "size": [
+        0.36,
+        0.012,
+        1.52
+      ],
+      "material": "oak_wood",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#f5e6cf",
+        "stroke": "#b45309",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "id": "bar_pvc_sill",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.15,
+        -0.47
+      ],
+      "size": [
+        0.14,
+        0.34,
+        0.96
+      ],
+      "yOffset": -0.34,
+      "material": "dark_timber_plank"
+    },
+    {
+      "id": "bar_clock",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "wall_disc",
+      "layer": "fixtures",
+      "pos": [
+        0.42,
+        -0.03
+      ],
+      "yOffset": 1.62,
+      "material": "ceramic_white",
+      "params": {
+        "radius": 0.14,
+        "thickness": 0.035,
+        "axis": "z"
+      }
+    },
+    {
+      "id": "bar_lamp",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "wall_disc",
+      "layer": "fixtures",
+      "pos": [
+        1.74,
+        -0.035
+      ],
+      "yOffset": 1.68,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.1,
+        "thickness": 0.05,
+        "axis": "z"
+      }
+    },
+    {
+      "id": "bar_canopy_roof",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "bar_roof",
+      "layer": "ceilings",
+      "anchorY": "floor",
+      "yOffset": 2.19,
+      "pos": [
+        1.12,
+        -0.78
+      ],
+      "size": [
+        1.92,
+        0.03,
+        1.54
+      ],
+      "materials": {
+        "underside": "canopy_green",
+        "top": "roof_dark"
+      },
+      "params": {
+        "topPos": [
+          1.12,
+          -0.76
+        ],
+        "topSize": [
+          2.18,
+          0.08,
+          1.8
+        ],
+        "topYOffset": 0.06
+      }
+    },
+    {
+      "id": "bar_drum_table",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "oil_drum_table",
+      "layer": "furniture",
+      "pos": [
+        1.18,
+        -0.78
+      ],
+      "materials": {
+        "body": "dark_metal",
+        "top": "chrome"
+      },
+      "params": {
+        "radius": 0.28,
+        "height": 0.88
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.28,
+        "fill": "#334155",
+        "stroke": "#0f172a",
+        "strokeWidth": 1.3
+      }
+    },
+    {
+      "id": "bar_stool_1",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "bar_stool",
+      "layer": "furniture",
+      "pos": [
+        0.9,
+        -0.42
+      ],
+      "materials": {
+        "seat": "cushion_cream",
+        "leg": "oak_wood"
+      },
+      "params": {
+        "seatH": 0.62,
+        "seatR": 0.18,
+        "cushionH": 0.13
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.15,
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1
+      }
+    },
+    {
+      "id": "bar_stool_2",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "bar_stool",
+      "layer": "furniture",
+      "pos": [
+        1.46,
+        -0.42
+      ],
+      "materials": {
+        "seat": "stool_pink",
+        "leg": "oak_wood"
+      },
+      "params": {
+        "seatH": 0.62,
+        "seatR": 0.18,
+        "cushionH": 0.13
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.15,
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1
+      }
+    },
+    {
+      "id": "bar_stool_3",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "bar_stool",
+      "layer": "furniture",
+      "pos": [
+        1.18,
+        -1.16
+      ],
+      "materials": {
+        "seat": "cushion_cream",
+        "leg": "oak_wood"
+      },
+      "params": {
+        "seatH": 0.62,
+        "seatR": 0.18,
+        "cushionH": 0.13
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.15,
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1
+      }
+    },
+    {
+      "id": "bar_wine_fridge_sw",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "mini_fridge_stand",
+      "layer": "furniture",
+      "pos": [
+        0.36,
+        -0.24
+      ],
+      "size": [
+        0.4,
+        0.56,
+        0.42
+      ],
+      "materials": {
+        "stand": "dark_wood_laminate",
+        "body": "chrome",
+        "glass": "dark_metal"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rounded_rect",
+        "fill": "#f1f5f9",
+        "stroke": "#475569",
+        "strokeWidth": 1.1,
+        "rx": 2
+      }
+    },
+    {
+      "id": "bar_sideboard_west",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "sideboard_tv_bottles",
+      "layer": "furniture",
+      "pos": [
+        0.37,
+        -1
+      ],
+      "size": [
+        0.42,
+        0.82,
+        1.04
+      ],
+      "materials": {
+        "cabinet": "dark_wood_laminate",
+        "tv": "dark_metal"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rounded_rect",
+        "fill": "#e7e5e4",
+        "stroke": "#57534e",
+        "strokeWidth": 1.2,
+        "rx": 2
+      }
+    },
+    {
+      "id": "bar_shelf_north",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "bottle_shelf",
+      "layer": "furniture",
+      "pos": [
+        1.16,
+        -1.45
+      ],
+      "size": [
+        1.18,
+        0.04,
+        0.18
+      ],
+      "yOffset": 0.96,
+      "material": "oak_wood",
+      "params": {
+        "bottleWidth": 1.06,
+        "bottleCount": 9
+      }
+    },
+    {
+      "id": "bar_dartboard",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "dartboard",
+      "layer": "furniture",
+      "pos": [
+        1.4,
+        -1.53
+      ],
+      "yOffset": 1.48,
+      "materials": {
+        "surround": "dark_metal",
+        "board": "dartboard"
+      }
+    },
+    {
+      "id": "bar_scoreboard",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "box",
+      "layer": "furniture",
+      "pos": [
+        0.88,
+        -1.535
+      ],
+      "size": [
+        0.28,
+        0.42,
+        0.02
+      ],
+      "yOffset": 1.23,
+      "material": "dark_metal",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "bar_pa_speaker",
+      "floor": "1F",
+      "roomId": "1.05b",
+      "kind": "box",
+      "layer": "furniture",
+      "pos": [
+        1.84,
+        -1.36
+      ],
+      "size": [
+        0.34,
+        0.5,
+        0.28
+      ],
+      "yOffset": 0.002,
+      "material": "dark_metal"
+    },
+    {
+      "id": "kitchen_east_current",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "base_and_upper_cabinet",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        5.7,
+        5.26
+      ],
+      "size": [
+        0.6,
+        0.9,
+        1.8
+      ],
+      "material": "white_trim",
+      "params": {
+        "upperSize": [
+          0.36,
+          0.72,
+          1.8
+        ],
+        "upperX": 5.82,
+        "upperY": 1.88
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#64748b",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "id": "kitchen_peninsula_106",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "kitchen_peninsula",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        4.08,
+        5.64
+      ],
+      "size": [
+        0.58,
+        0.88,
+        1.12
+      ],
+      "materials": {
+        "cabinet": "oak_wood",
+        "counter": "ceramic_white",
+        "board": "beech_wood"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fef3c7",
+        "stroke": "#92400e",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "id": "kitchen_stool_1",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "bar_stool",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        3.6,
+        5.36
+      ],
+      "materials": {
+        "seat": "oak_wood",
+        "leg": "dark_metal"
+      },
+      "params": {
+        "seatH": 0.66,
+        "seatR": 0.175,
+        "cushionH": 0.048
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.16,
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "kitchen_stool_2",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "bar_stool",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        3.6,
+        5.9
+      ],
+      "materials": {
+        "seat": "oak_wood",
+        "leg": "dark_metal"
+      },
+      "params": {
+        "seatH": 0.66,
+        "seatR": 0.175,
+        "cushionH": 0.048
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.16,
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "kitchen_south_run_106",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "kitchen_south_run",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        4.94,
+        5.9
+      ],
+      "size": [
+        1.18,
+        0.88,
+        0.58
+      ],
+      "materials": {
+        "cabinet": "navy_accent_wall",
+        "counter": "ceramic_white",
+        "accent": "oak_wood",
+        "metal": "dark_metal",
+        "led": "led_warm"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "kitchen_sink_hob",
+        "fill": "#dbeafe",
+        "stroke": "#1e3a8a",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "kitchen_east_wall_106",
+      "floor": "1F",
+      "roomId": "1.06",
+      "kind": "kitchen_tall_wall",
+      "layer": "furniture",
+      "presetOnly": "desired",
+      "pos": [
+        5.7,
+        5.26
+      ],
+      "size": [
+        0.6,
+        2.18,
+        1.8
+      ],
+      "materials": {
+        "cabinet": "navy_accent_wall",
+        "counter": "ceramic_white",
+        "shelf": "oak_wood",
+        "metal": "dark_metal",
+        "chrome": "chrome"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#dbeafe",
+        "stroke": "#1e3a8a",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "id": "cupboard_107",
+      "floor": "2F",
+      "roomId": "1.07",
+      "kind": "hallway_cupboard",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        2.34,
+        1.73
+      ],
+      "size": [
+        0.36,
+        2.15,
+        0.96
+      ],
+      "materials": {
+        "body": "white_plaster",
+        "door": "white_trim"
+      },
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "fill": "#e2e8f0",
+        "stroke": "#475569",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "id": "cat_bed_107",
+      "floor": "2F",
+      "roomId": "1.07",
+      "kind": "cylinder",
+      "layer": "furniture",
+      "presetOnly": "current",
+      "pos": [
+        2.88,
+        1.44
+      ],
+      "material": "cat_bed",
+      "params": {
+        "radiusTop": 0.26,
+        "radiusBottom": 0.28,
+        "height": 0.14,
+        "segments": 20,
+        "castShadow": true
+      }
+    },
+    {
+      "id": "fridge_107",
+      "floor": "2F",
+      "roomId": "1.07",
+      "kind": "upright_fridge",
+      "layer": "furniture",
+      "pos": [
+        2.48,
+        2.74
+      ],
+      "size": [
+        0.58,
+        1.72,
+        0.6
+      ],
+      "materials": {
+        "body": "ceramic_white",
+        "handle": "white_trim"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1.2,
+        "label": "Fridge",
+        "labelSize": 8.5
+      }
+    },
+    {
+      "id": "sunroom_gap_posts",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "sunroom_frame",
+      "layer": "fixtures",
+      "pos": [
+        5.16,
+        1.35
+      ],
+      "material": "white_trim"
+    },
+    {
+      "id": "sunroom_heater",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.16,
+        0.24
+      ],
+      "size": [
+        0.46,
+        0.13,
+        0.1
+      ],
+      "yOffset": 1.275,
+      "material": "dark_metal"
+    },
+    {
+      "id": "sunroom_sill_shelf",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.14,
+        4.14
+      ],
+      "size": [
+        0.94,
+        0.03,
+        0.16
+      ],
+      "yOffset": 0.705,
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "sunroom_plant_1",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "potted_plant",
+      "layer": "furniture",
+      "pos": [
+        4.8,
+        4.14
+      ],
+      "yOffset": 0.735,
+      "material": "armchair_plum",
+      "params": {
+        "scale": 0.52
+      }
+    },
+    {
+      "id": "sunroom_plant_2",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "potted_plant",
+      "layer": "furniture",
+      "pos": [
+        5.48,
+        4.14
+      ],
+      "yOffset": 0.735,
+      "material": "armchair_plum",
+      "params": {
+        "scale": 0.52
+      }
+    },
+    {
+      "id": "sunroom_roof_assembly",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "sunroom_pergola_roof",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        5.14,
+        2.2
+      ]
+    },
+    {
+      "id": "sunroom_sofa",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "wicker_sofa",
+      "layer": "furniture",
+      "pos": [
+        5.15,
+        0.6
+      ],
+      "size": [
+        1.62,
+        0.8,
+        0.8
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "sofa_3seat",
+        "fill": "#fef3c7",
+        "stroke": "#78350f",
+        "strokeWidth": 1.2,
+        "rx": 4
+      }
+    },
+    {
+      "id": "sunroom_clock",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "wall_disc",
+      "layer": "furniture",
+      "pos": [
+        4.31,
+        0.98
+      ],
+      "yOffset": 1.14,
+      "material": "ceramic_white",
+      "params": {
+        "radius": 0.18,
+        "thickness": 0.04,
+        "axis": "x"
+      }
+    },
+    {
+      "id": "sunroom_armchair",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "accent_armchair",
+      "layer": "furniture",
+      "pos": [
+        4.56,
+        2.48
+      ],
+      "size": [
+        0.48,
+        0.78,
+        0.52
+      ],
+      "rotY": 1.5707963267948966,
+      "plan": {
+        "show": "furniture",
+        "icon": "rounded_rect",
+        "fill": "#fce7f3",
+        "stroke": "#831843",
+        "strokeWidth": 1.1,
+        "rx": 4
+      }
+    },
+    {
+      "id": "sunroom_spa",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "lay_z_spa",
+      "layer": "furniture",
+      "pos": [
+        5.15,
+        3.44
+      ],
+      "params": {
+        "radius": 0.74
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "spa",
+        "radius": 0.74,
+        "label": "Spa"
+      }
+    },
+    {
+      "id": "sunroom_art",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        5.99,
+        3.35
+      ],
+      "yOffset": 1.22,
+      "rotY": -1.5707963267948966,
+      "size": [
+        0.92,
+        0.6,
+        0.04
+      ],
+      "materials": {
+        "art": "sunset_art",
+        "frame": "dark_metal"
+      }
+    },
+    {
+      "id": "sunroom_fan",
+      "floor": "2F",
+      "roomId": "1.08",
+      "kind": "wall_disc",
+      "layer": "furniture",
+      "pos": [
+        5.74,
+        4.12
+      ],
+      "yOffset": 1.4,
+      "material": "ceramic_white",
+      "params": {
+        "radius": 0.15,
+        "thickness": 0.06,
+        "axis": "z"
+      }
+    },
+    {
+      "id": "column_se_109",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        5.88,
+        6.08
+      ],
+      "size": [
+        0.26,
+        2.15,
+        0.26
+      ],
+      "material": "white_plaster"
+    },
+    {
+      "id": "loft_hatch_109",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.045,
+      "pos": [
+        4.58,
+        5.25
+      ],
+      "size": [
+        0.72,
+        0.04,
+        0.72
+      ],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "icon": "dashed_hatch",
+        "label": "dakl.",
+        "stroke": "#475569",
+        "strokeWidth": 1.5,
+        "dash": "6 4"
+      }
+    },
+    {
+      "id": "ceiling_beams_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "beam_array",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.042,
+      "pos": [
+        1.16,
+        1.85
+      ],
+      "size": [
+        1.98,
+        0.08,
+        0.09
+      ],
+      "material": "white_trim",
+      "params": {
+        "startZ": 0.55,
+        "endZ": 3.15,
+        "stepZ": 0.65
+      }
+    },
+    {
+      "id": "bed_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "modern_bed",
+      "layer": "furniture",
+      "pos": [
+        1.21,
+        2.28
+      ],
+      "size": [
+        0.9,
+        0.56,
+        1.94
+      ],
+      "params": {
+        "headSide": "south",
+        "isSingle": true
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "bed"
+      }
+    },
+    {
+      "id": "side_table_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "table_with_legs",
+      "layer": "furniture",
+      "pos": [
+        1.9,
+        2.82
+      ],
+      "size": [
+        0.36,
+        0.74,
+        0.92
+      ],
+      "material": "dark_metal",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#e2e8f0",
+        "stroke": "#475569",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "desk_lamp_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "desk_lamp",
+      "layer": "furniture",
+      "pos": [
+        1.92,
+        3.04
+      ],
+      "yOffset": 0.74,
+      "rotY": -2.0420352248333655
+    },
+    {
+      "id": "white_shelf_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "rounded_box",
+      "layer": "furniture",
+      "pos": [
+        1.06,
+        3.74
+      ],
+      "size": [
+        0.34,
+        1.82,
+        0.72
+      ],
+      "yOffset": 0.002,
+      "material": "white_trim",
+      "params": {
+        "radius": 0.01
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#64748b",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "plant_nw_110a",
+      "floor": "2F",
+      "roomId": "1.10a",
+      "kind": "potted_plant",
+      "layer": "furniture",
+      "pos": [
+        0.48,
+        0.56
+      ],
+      "material": "ceramic_white",
+      "params": {
+        "scale": 0.85
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "plant",
+        "radius": 0.22
+      }
+    },
+    {
+      "id": "ceiling_coffer_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "beam_grid",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.042,
+      "pos": [
+        1.62,
+        4.84
+      ],
+      "material": "white_trim",
+      "params": {
+        "xStart": 0.65,
+        "xEnd": 2.65,
+        "xStep": 0.66,
+        "xLen": 2.74,
+        "xCenterZ": 4.84,
+        "zStart": 3.95,
+        "zEnd": 5.85,
+        "zStep": 0.64,
+        "zLen": 2.86,
+        "zCenterX": 1.62,
+        "beamSize": 0.08
+      }
+    },
+    {
+      "id": "column_se_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "box",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        2.88,
+        6.08
+      ],
+      "size": [
+        0.26,
+        2.15,
+        0.26
+      ],
+      "material": "white_plaster"
+    },
+    {
+      "id": "outlet_se_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.74,
+        6.08
+      ],
+      "size": [
+        0.02,
+        0.08,
+        0.2
+      ],
+      "yOffset": 0.22,
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "switch_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.99,
+        3.6
+      ],
+      "size": [
+        0.03,
+        0.12,
+        0.07
+      ],
+      "yOffset": 1.06,
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "alcove_infill_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "box",
+      "layer": "fixtures",
+      "heightMode": "full_height",
+      "pos": [
+        1.725,
+        3.735
+      ],
+      "size": [
+        0.81,
+        2.15,
+        0.73
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "wardrobe_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "rounded_box",
+      "layer": "furniture",
+      "pos": [
+        1.72,
+        4.46
+      ],
+      "size": [
+        0.82,
+        1.92,
+        0.52
+      ],
+      "yOffset": 0.002,
+      "material": "beech_wood",
+      "params": {
+        "radius": 0.015,
+        "contactShadow": [
+          1.04,
+          0.72,
+          0.75
+        ]
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fef3c7",
+        "stroke": "#92400e",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "desk_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "desk_triple_monitor",
+      "layer": "furniture",
+      "pos": [
+        1.56,
+        5.76
+      ],
+      "size": [
+        1.44,
+        0.76,
+        0.76
+      ],
+      "materials": {
+        "desk": "dark_metal",
+        "keyboard": "chrome"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "desk_triple_monitor"
+      }
+    },
+    {
+      "id": "art_world_map_110b",
+      "floor": "2F",
+      "roomId": "1.10b",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        1.56,
+        6.19
+      ],
+      "yOffset": 1.62,
+      "rotY": 3.141592653589793,
+      "size": [
+        1.12,
+        0.68,
+        0.04
+      ],
+      "materials": {
+        "art": "bed_linen",
+        "frame": "oak_wood"
+      }
+    }
+  ],
+  "planOverlays": {
+    "0F": {
+      "infills": [],
+      "annotations": [
+        {
+          "id": "ann_entree_0f",
+          "pos": [
+            -0.18,
+            0.73
+          ],
+          "text": "ENTREE →",
+          "anchor": "end",
+          "fontSize": 9,
+          "fill": "#0f172a"
+        }
+      ],
+      "dashedLines": []
+    },
+    "1F": {
+      "infills": [
+        {
+          "id": "infill_1f_core_current",
+          "presetOnly": "current",
+          "shape": "polygon",
+          "points": [
+            [
+              2.15,
+              3.18
+            ],
+            [
+              3.25,
+              3.18
+            ],
+            [
+              3.25,
+              3.56
+            ],
+            [
+              4.2,
+              3.56
+            ],
+            [
+              4.2,
+              4.25
+            ],
+            [
+              3.25,
+              4.25
+            ],
+            [
+              3.25,
+              3.88
+            ],
+            [
+              2.48,
+              3.88
+            ],
+            [
+              2.48,
+              4.25
+            ],
+            [
+              2.15,
+              4.25
+            ]
+          ],
+          "fill": "#e2e8f0"
+        },
+        {
+          "id": "cutout_1f_passage_desired",
+          "presetOnly": "desired",
+          "shape": "rect",
+          "bounds": {
+            "x1": 2.48,
+            "z1": 3.18,
+            "x2": 3.25,
+            "z2": 3.88
+          },
+          "fill": "#faf8f3"
+        },
+        {
+          "id": "infill_1f_pier_desired",
+          "presetOnly": "desired",
+          "shape": "rect",
+          "bounds": {
+            "x1": 2.15,
+            "z1": 3.18,
+            "x2": 2.48,
+            "z2": 4.25
+          },
+          "fill": "#e2e8f0"
+        },
+        {
+          "id": "infill_1f_103_back_desired",
+          "presetOnly": "desired",
+          "shape": "rect",
+          "bounds": {
+            "x1": 3.25,
+            "z1": 3.56,
+            "x2": 4.2,
+            "z2": 4.25
+          },
+          "fill": "#e2e8f0"
+        }
+      ],
+      "annotations": [],
+      "dashedLines": []
+    },
+    "2F": {
+      "infills": [
+        {
+          "id": "infill_2f_110_alcove",
+          "shape": "rect",
+          "bounds": {
+            "x1": 1.32,
+            "z1": 3.37,
+            "x2": 2.13,
+            "z2": 4.1
+          },
+          "fill": "#e2e8f0"
+        }
+      ],
+      "annotations": [],
+      "dashedLines": []
+    }
+  },
+  "exterior": {
+    "roofCaps": [
+      {
+        "id": "roof_main_west",
+        "floor": "2F",
+        "yOffset": 0.14,
+        "pos": [
+          2.15,
+          3.2
+        ],
+        "size": [
+          4.3,
+          0.24,
+          6.42
+        ],
+        "material": "roof_dark"
+      },
+      {
+        "id": "roof_east_south",
+        "floor": "2F",
+        "yOffset": 0.14,
+        "pos": [
+          5.2,
+          5.35
+        ],
+        "size": [
+          2.02,
+          0.24,
+          2.12
+        ],
+        "material": "roof_dark"
+      },
+      {
+        "id": "roof_bar_lounge",
+        "floor": "1F",
+        "anchorY": "floor",
+        "yOffset": 2.61,
+        "pos": [
+          1.12,
+          -0.76
+        ],
+        "size": [
+          2.18,
+          0.12,
+          1.8
+        ],
+        "material": "roof_dark"
+      }
+    ],
+    "ground": {
+      "size": [
+        70,
+        70
+      ],
+      "pos": [
+        3.1,
+        3.2
+      ],
+      "y": -0.02,
+      "material": "ground_pavement"
+    },
+    "street": [
+      {
+        "id": "street_asphalt",
+        "pos": [
+          -4.2,
+          3.2
+        ],
+        "y": 0,
+        "size": [
+          5.2,
+          0.03,
+          36
+        ],
+        "material": "asphalt",
+        "castShadow": false
+      },
+      {
+        "id": "street_curb",
+        "pos": [
+          -1.52,
+          3.2
+        ],
+        "y": 0.035,
+        "size": [
+          0.22,
+          0.11,
+          36
+        ],
+        "material": "large_warm_grey_concrete_tile",
+        "castShadow": false
+      },
+      {
+        "id": "street_sidewalk_klinkers",
+        "pos": [
+          -0.71,
+          2.5
+        ],
+        "y": 0.015,
+        "size": [
+          1.46,
+          0.04,
+          18
+        ],
+        "material": "dutch_klinker_paving",
+        "castShadow": false
+      }
+    ],
+    "neighbors": [
+      {
+        "id": "neighbor_south",
+        "pos": [
+          3.1,
+          9.28
+        ],
+        "y": 3.725,
+        "size": [
+          6.2,
+          7.45,
+          5.6
+        ],
+        "material": "cream_ashlar_stucco",
+        "castShadow": true
+      },
+      {
+        "id": "neighbor_north",
+        "pos": [
+          3.1,
+          -4.42
+        ],
+        "y": 3.825,
+        "size": [
+          6.2,
+          7.65,
+          5.6
+        ],
+        "material": "dutch_brown_brick",
+        "castShadow": true
+      }
+    ],
+    "foundation": [
+      {
+        "id": "ground_cream_main",
+        "pos": [
+          3.09,
+          3.87
+        ],
+        "y": 1.44,
+        "size": [
+          6.2,
+          2.88,
+          5.06
+        ],
+        "material": "painted_cream_brick",
+        "castShadow": true
+      },
+      {
+        "id": "ground_cream_ne",
+        "pos": [
+          5.24,
+          0.68
+        ],
+        "y": 1.44,
+        "size": [
+          1.9,
+          2.88,
+          1.32
+        ],
+        "material": "painted_cream_brick",
+        "castShadow": true
+      },
+      {
+        "id": "ground_cream_bar_ext",
+        "pos": [
+          1.09,
+          -0.76
+        ],
+        "y": 1.44,
+        "size": [
+          2.2,
+          2.88,
+          1.72
+        ],
+        "material": "painted_cream_brick",
+        "castShadow": true
+      },
+      {
+        "id": "street_plinth_north",
+        "pos": [
+          -0.03,
+          -1.33
+        ],
+        "y": 0.16,
+        "size": [
+          0.04,
+          0.34,
+          0.58
+        ],
+        "material": "plinth_black",
+        "castShadow": false
+      },
+      {
+        "id": "street_plinth_mid",
+        "pos": [
+          -0.03,
+          0.05
+        ],
+        "y": 0.16,
+        "size": [
+          0.04,
+          0.34,
+          0.34
+        ],
+        "material": "plinth_black",
+        "castShadow": false
+      },
+      {
+        "id": "street_plinth_south",
+        "pos": [
+          -0.03,
+          3.78
+        ],
+        "y": 0.16,
+        "size": [
+          0.04,
+          0.34,
+          5.24
+        ],
+        "material": "plinth_black",
+        "castShadow": false
+      }
+    ],
+    "spandrelBands": {
+      "elevations": [
+        2.798,
+        5.748
+      ],
+      "height": 0.192,
+      "thickness": 0.194,
+      "material": "dutch_brown_brick"
+    },
+    "courtyard": {
+      "lawn": {
+        "pos": [
+          9.6,
+          3.2
+        ],
+        "y": -0.005,
+        "size": [
+          4.2,
+          0.025,
+          11.4
+        ],
+        "material": "bar_turf_green",
+        "castShadow": false
+      },
+      "steppingStones": {
+        "startX": 7.6,
+        "stepX": 0.85,
+        "count": 4,
+        "z": 2.6,
+        "y": 0.008,
+        "size": [
+          0.62,
+          0.04,
+          0.44
+        ],
+        "material": "large_warm_grey_concrete_tile",
+        "castShadow": false
+      },
+      "fence": {
+        "pos": [
+          11.75,
+          3.2
+        ],
+        "y": 0.76,
+        "size": [
+          0.1,
+          1.55,
+          11.4
+        ],
+        "material": "dark_timber_plank",
+        "castShadow": true
+      }
+    },
+    "planters": [
+      {
+        "id": "planter_rear",
+        "pos": [
+          6.85,
+          5.4
+        ],
+        "size": [
+          0.9,
+          1.65
+        ],
+        "boxMaterial": "painted_grey_brick",
+        "soilMaterial": "dark_timber_plank"
+      }
+    ],
+    "trees": [
+      {
+        "id": "tree_rear_n",
+        "pos": [
+          10.2,
+          0.8
+        ],
+        "scale": 1.1
+      },
+      {
+        "id": "tree_rear_s",
+        "pos": [
+          10.4,
+          5.9
+        ],
+        "scale": 0.95
+      }
+    ],
+    "bollards": [],
+    "sconces": [
+      {
+        "id": "sconce_1f_e",
+        "pos": [
+          6.24,
+          4.25
+        ],
+        "y": 4.35,
+        "normal": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "sconce_2f_e",
+        "pos": [
+          6.24,
+          3.55
+        ],
+        "y": 7.1,
+        "normal": [
+          1,
+          0
+        ]
+      }
+    ],
+    "streetFacade": {
+      "cornice": {
+        "x": -0.14,
+        "y": 8.06,
+        "z": 3.2,
+        "depth": 6.46,
+        "bracketCount": 6
+      },
+      "frontSteps": {
+        "x": -0.22,
+        "z": 0.69,
+        "width": 0.96
+      },
+      "blindWindow": {
+        "x": -0.04,
+        "z": 2.38,
+        "width": 1.24,
+        "height": 1.82,
+        "sillY": 0.64
+      },
+      "shopWindow": {
+        "x": -0.04,
+        "z": 4.58,
+        "width": 1.64,
+        "height": 1.86,
+        "sillY": 0.6
+      },
+      "extensionDoor": {
+        "x": -0.02,
+        "z": -0.58,
+        "width": 0.84,
+        "height": 2.02
+      },
+      "extensionLedge": {
+        "x": -0.04,
+        "y": 2.9,
+        "z": -0.76,
+        "depth": 1.76
+      },
+      "downspouts": [
+        {
+          "id": "pipe_south_seam",
+          "x": -0.08,
+          "z": 6.32,
+          "height": 7.45
+        },
+        {
+          "id": "pipe_bar_north",
+          "x": -0.08,
+          "z": -1.62,
+          "height": 5.52
+        }
+      ],
+      "streetLanterns": [
+        {
+          "id": "lantern_south",
+          "pos": [
+            -0.42,
+            6.26
+          ],
+          "y": 4.68
+        },
+        {
+          "id": "lantern_north_ext",
+          "pos": [
+            -0.42,
+            -1.62
+          ],
+          "y": 3.28
+        }
+      ],
+      "southNeighborWindows": [
+        {
+          "id": "nb_south_win_1f",
+          "x": -0.02,
+          "y": 4.42,
+          "z": 7.62,
+          "w": 1.12,
+          "h": 1.48
+        },
+        {
+          "id": "nb_south_win_0f",
+          "x": -0.02,
+          "y": 1.75,
+          "z": 7.95,
+          "w": 1.22,
+          "h": 1.56
+        }
+      ],
+      "sapling": {
+        "x": -0.26,
+        "z": 0.02
+      }
+    }
+  },
   "renovationPresets": {
     "current": {
       "label": "Current Reality",
@@ -1197,26 +4539,10 @@
         "1.04": {
           "floorMaterial": "terracotta_tile",
           "wallMaterial": "cream_marble_tile_with_border",
-          "doorStyle": "frosted_glass_with_bovenkast",
-          "fixtures": [
-            "builtin_tub_north",
-            "beech_vanity_canopy_east",
-            "white_ladder_radiator_ne",
-            "quarter_round_shower_se",
-            "printed_curtain_alcove_sw",
-            "beech_glass_cabinet_west",
-            "bamboo_shelf_west"
-          ]
+          "doorStyle": "frosted_glass_with_bovenkast"
         },
         "1.07": {
-          "floorMaterial": "ribbed_beige_carpet",
-          "sunroomStepsMaterial": "rustic_raw_wood",
-          "fixtures": [
-            "white_balustrade",
-            "cat_bed",
-            "upright_fridge",
-            "black_string_curtain"
-          ]
+          "floorMaterial": "ribbed_beige_carpet"
         }
       }
     },
@@ -1224,8 +4550,7 @@
       "label": "Desired Renovation",
       "roomOverrides": {
         "1.02": {
-          "floorMaterial": "dark_wood_laminate",
-          "stairsMaterial": "dark_wood_laminate"
+          "floorMaterial": "dark_wood_laminate"
         },
         "1.06": {
           "wallMaterial": "white_plaster"
@@ -1233,26 +4558,10 @@
         "1.04": {
           "floorMaterial": "dark_charcoal_tile",
           "wallMaterial": "large_warm_grey_concrete_tile",
-          "doorStyle": "solid_white_modern",
-          "fixtures": [
-            "floating_oak_vanity_2drawer",
-            "backlit_led_mirror_vertical_bars",
-            "walkin_shower_partition_wall",
-            "white_ladder_radiator_on_partition",
-            "rain_shower_linear_drain",
-            "stacked_washer_dryer_left",
-            "oak_open_shelf_and_upper_cabinet_left",
-            "high_exterior_window_left"
-          ]
+          "doorStyle": "solid_white_modern"
         },
         "1.07": {
-          "floorMaterial": "dark_wood_laminate",
-          "sunroomStepsMaterial": "clean_oak_white_risers",
-          "fixtures": [
-            "white_balustrade",
-            "upright_fridge_alcove",
-            "black_string_curtain"
-          ]
+          "floorMaterial": "dark_wood_laminate"
         }
       }
     }
@@ -1262,181 +4571,403 @@
       "id": "001_entry",
       "floor": "0F",
       "label": "1.01 Street Entry Vestibule",
-      "pos": [0.45, 1.48, 0.78],
-      "lookAt": [3.55, 1.85, 0.68]
+      "pos": [
+        0.45,
+        1.48,
+        0.78
+      ],
+      "lookAt": [
+        3.55,
+        1.85,
+        0.68
+      ]
     },
     {
       "id": "102_entry",
       "floor": "1F",
       "label": "1.02 Hallway (From Living Looking East)",
-      "pos": [2.22, 4.38, 1.98],
-      "lookAt": [4.15, 4.25, 1.96]
+      "pos": [
+        2.22,
+        4.38,
+        1.98
+      ],
+      "lookAt": [
+        4.15,
+        4.25,
+        1.96
+      ]
     },
     {
       "id": "102_stairs_down",
       "floor": "1F",
       "label": "1.02 Hallway (From Stairs Looking South)",
-      "pos": [2.6, 4.82, 1.38],
-      "lookAt": [3.12, 3.85, 2.95]
+      "pos": [
+        2.6,
+        4.82,
+        1.38
+      ],
+      "lookAt": [
+        3.12,
+        3.85,
+        2.95
+      ]
     },
     {
       "id": "103_wc",
       "floor": "1F",
       "label": "1.03 Toilet",
-      "pos": [3.72, 4.35, 2.75],
-      "lookAt": [3.72, 4.1, 3.46]
+      "pos": [
+        3.72,
+        4.35,
+        2.75
+      ],
+      "lookAt": [
+        3.72,
+        4.1,
+        3.46
+      ]
     },
     {
       "id": "104_bath",
       "floor": "1F",
       "label": "1.04 Bathroom (Facing Vanity & Shower)",
-      "pos": [4.38, 4.38, 2.02],
-      "lookAt": [5.95, 4.22, 2.02]
+      "pos": [
+        4.38,
+        4.38,
+        2.02
+      ],
+      "lookAt": [
+        5.95,
+        4.22,
+        2.02
+      ]
     },
     {
       "id": "104_bath_north",
       "floor": "1F",
       "label": "1.04 Bathroom (Facing North)",
-      "pos": [4.95, 4.42, 3.35],
-      "lookAt": [5.12, 4.22, 0.75]
+      "pos": [
+        4.85,
+        4.42,
+        2.75
+      ],
+      "lookAt": [
+        5.12,
+        4.22,
+        0.75
+      ]
     },
     {
       "id": "104_bath_west",
       "floor": "1F",
       "label": "1.04 Bathroom (Facing Door & Shower)",
-      "pos": [5.72, 4.38, 2.08],
-      "lookAt": [4.25, 4.22, 2.25]
+      "pos": [
+        5.72,
+        4.38,
+        2.08
+      ],
+      "lookAt": [
+        4.25,
+        4.22,
+        2.25
+      ]
     },
     {
       "id": "105_kitchen_entry",
       "floor": "1F",
       "label": "1.05 Living (Facing Kitchen Entry)",
-      "pos": [1.55, 4.38, 5.25],
-      "lookAt": [3.85, 4.22, 5.25]
+      "pos": [
+        1.55,
+        4.38,
+        5.25
+      ],
+      "lookAt": [
+        3.85,
+        4.22,
+        5.25
+      ]
     },
     {
       "id": "105_south_to_north",
       "floor": "1F",
       "label": "1.05 Living (Looking North)",
-      "pos": [2.15, 4.42, 5.85],
-      "lookAt": [1.95, 4.28, 1.5]
+      "pos": [
+        2.15,
+        4.42,
+        5.85
+      ],
+      "lookAt": [
+        1.95,
+        4.28,
+        1.5
+      ]
     },
     {
       "id": "105_north_to_south",
       "floor": "1F",
       "label": "1.05 Living (Looking South)",
-      "pos": [1.15, 4.45, 1.35],
-      "lookAt": [1.45, 4.3, 5.75]
+      "pos": [
+        1.15,
+        4.45,
+        1.35
+      ],
+      "lookAt": [
+        1.45,
+        4.3,
+        5.75
+      ]
     },
     {
       "id": "105_bar",
       "floor": "1F",
       "label": "1.05b Bar Lounge (Looking North)",
-      "pos": [1.15, 4.72, -0.08],
-      "lookAt": [1.1, 4.46, -1.55]
+      "pos": [
+        1.15,
+        4.72,
+        -0.08
+      ],
+      "lookAt": [
+        1.1,
+        4.46,
+        -1.55
+      ]
     },
     {
       "id": "105_bar_south",
       "floor": "1F",
       "label": "1.05b Bar Lounge (Looking South to Door & PVC)",
-      "pos": [1.1, 4.72, -1.3],
-      "lookAt": [1.35, 4.46, -0.05]
+      "pos": [
+        1.1,
+        4.72,
+        -1.3
+      ],
+      "lookAt": [
+        1.35,
+        4.46,
+        -0.05
+      ]
     },
     {
       "id": "106_kitchen",
       "floor": "1F",
       "label": "1.06 Tech / Kitchen",
-      "pos": [4.25, 4.45, 4.95],
-      "lookAt": [5.85, 4.2, 5.45]
+      "pos": [
+        4.25,
+        4.45,
+        4.95
+      ],
+      "lookAt": [
+        5.85,
+        4.2,
+        5.45
+      ]
     },
     {
       "id": "107_hall",
       "floor": "2F",
       "label": "1.07 2F Hallway (Looking South)",
-      "pos": [3.42, 7.22, 1.52],
-      "lookAt": [3.3, 7.05, 4.25]
+      "pos": [
+        3.42,
+        7.22,
+        1.52
+      ],
+      "lookAt": [
+        3.3,
+        7.05,
+        4.25
+      ]
     },
     {
       "id": "107_hall_north",
       "floor": "2F",
       "label": "1.07 2F Hallway (Looking North to Stairs)",
-      "pos": [3.38, 7.22, 3.12],
-      "lookAt": [3.22, 7.02, 0.45]
+      "pos": [
+        3.38,
+        7.22,
+        3.12
+      ],
+      "lookAt": [
+        3.22,
+        7.02,
+        0.45
+      ]
     },
     {
       "id": "108_sunroom",
       "floor": "2F",
       "label": "1.08 Sunroom (Looking North to Sofa)",
-      "pos": [4.95, 7.52, 2.38],
-      "lookAt": [5.15, 7.28, 0.25]
+      "pos": [
+        4.95,
+        7.52,
+        2.38
+      ],
+      "lookAt": [
+        5.15,
+        7.28,
+        0.25
+      ]
     },
     {
       "id": "108_sunroom_spa",
       "floor": "2F",
       "label": "1.08 Sunroom (Looking South to Spa & 1.09)",
-      "pos": [5.05, 7.52, 1.55],
-      "lookAt": [5.15, 7.12, 4.18]
+      "pos": [
+        5.05,
+        7.52,
+        1.55
+      ],
+      "lookAt": [
+        5.15,
+        7.12,
+        4.18
+      ]
     },
     {
       "id": "109_loft",
       "floor": "2F",
       "label": "1.09 Loft-Hatch Room",
-      "pos": [3.45, 7.22, 5.25],
-      "lookAt": [5.85, 7.12, 5.15]
+      "pos": [
+        3.45,
+        7.22,
+        5.25
+      ],
+      "lookAt": [
+        5.85,
+        7.12,
+        5.15
+      ]
     },
     {
       "id": "110_bed",
       "floor": "2F",
       "label": "1.10 Bedroom (Navy Wall)",
-      "pos": [1.18, 7.22, 3.05],
-      "lookAt": [1.15, 7.12, 0.25]
+      "pos": [
+        1.18,
+        7.22,
+        3.05
+      ],
+      "lookAt": [
+        1.15,
+        7.12,
+        0.25
+      ]
     },
     {
       "id": "110_bed_partition",
       "floor": "2F",
       "label": "1.10 Bedroom (Looking SE to Office)",
-      "pos": [0.75, 7.18, 2.05],
-      "lookAt": [1.85, 7.05, 4.45]
+      "pos": [
+        0.75,
+        7.18,
+        2.05
+      ],
+      "lookAt": [
+        1.85,
+        7.05,
+        4.45
+      ]
     },
     {
       "id": "110_office",
       "floor": "2F",
       "label": "1.10 Home Office (Coffered)",
-      "pos": [0.65, 7.22, 5.1],
-      "lookAt": [2.95, 7.12, 5.05]
+      "pos": [
+        0.65,
+        7.22,
+        5.1
+      ],
+      "lookAt": [
+        2.95,
+        7.12,
+        5.05
+      ]
     },
     {
       "id": "110_office_door",
       "floor": "2F",
       "label": "1.10 Home Office (Door Alcove)",
-      "pos": [2.58, 7.22, 5.25],
-      "lookAt": [2.58, 7.12, 3.45]
+      "pos": [
+        2.58,
+        7.22,
+        5.25
+      ],
+      "lookAt": [
+        2.58,
+        7.12,
+        3.45
+      ]
     }
   ],
   "exteriorPresets": [
     {
       "id": "ext_front",
       "label": "Front Street Facade",
-      "pos": [-6.5, 6.2, -5.5],
-      "target": [3.1, 4.2, 3.2]
+      "pos": [
+        -12.2,
+        3.8,
+        2.3
+      ],
+      "target": [
+        0.1,
+        4.1,
+        2.3
+      ]
     },
     {
       "id": "ext_west",
-      "label": "West Window Bay",
-      "pos": [-8.0, 5.8, 3.8],
-      "target": [2.5, 4.2, 3.2]
+      "label": "Main Facade (Photo 1)",
+      "pos": [
+        -10.4,
+        2.7,
+        3.5
+      ],
+      "target": [
+        0.1,
+        4.2,
+        3.2
+      ]
+    },
+    {
+      "id": "ext_bar_street",
+      "label": "North Extension (Photo 2)",
+      "pos": [
+        -8.2,
+        2.2,
+        -0.4
+      ],
+      "target": [
+        0.1,
+        2.7,
+        -0.4
+      ]
     },
     {
       "id": "ext_rear",
       "label": "Rear Sunroom & Terrace",
-      "pos": [12.5, 7.8, -1.5],
-      "target": [3.6, 5.2, 2.8]
+      "pos": [
+        12.5,
+        7.8,
+        -1.5
+      ],
+      "target": [
+        3.6,
+        5.2,
+        2.8
+      ]
     },
     {
       "id": "ext_iso",
       "label": "Aerial Overview",
-      "pos": [11.5, 13.5, 11.5],
-      "target": [3.1, 4.0, 3.0]
+      "pos": [
+        11.5,
+        13.5,
+        11.5
+      ],
+      "target": [
+        3.1,
+        4,
+        3
+      ]
     }
   ]
 }
