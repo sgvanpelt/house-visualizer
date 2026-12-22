@@ -212,14 +212,16 @@ export function buildWallMesh(wall, floorData, context) {
 
       if (opType === 'window') {
         const isExtWest = wall.exterior && (style === 'dutch_street_transom' || style === 'double_casement_white' || op.blinds === 'black_venetian');
-        const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : isExtWest ? getMaterial('dark_stone_sill') : trimMat;
+        const isDarkFrame = style === 'dark_store_window' || style === 'dark_casement';
+        const frameMat = isDarkFrame ? getMaterial('dark_metal') : trimMat;
+        const sillMat = style === '4pane_oak_sill' ? getMaterial('oak_wood') : isExtWest ? getMaterial('dark_stone_sill') : frameMat;
         const sillH = isExtWest ? 0.075 : 0.04;
         const sill = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.12, sillH, frameT + (isExtWest ? 0.11 : 0.08)), sillMat);
         sill.position.set(cx, oy - (isExtWest ? 0.02 : 0), isExtWest ? 0.025 : 0);
         group.add(sill);
 
         // Exterior brick soldier-course lintel hint above street windows
-        if (isExtWest) {
+        if (isExtWest && style !== 'dutch_stained_glass') {
           const lintel = new THREE.Mesh(
             new THREE.BoxGeometry(ow + 0.1, 0.14, 0.025),
             getMaterial('dutch_brown_brick')
@@ -229,14 +231,72 @@ export function buildWallMesh(wall, floorData, context) {
         }
 
         const isFrosted = style === 'frosted_interior' || style === 'frosted_high';
+        const isDarkStore = style === 'dutch_stained_glass' || style === 'dark_store_window';
+        if (isDarkStore) {
+          // Recessed dark interior backing (6-8 mm behind clear glazing to prevent z-fighting)
+          const darkBack = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.05, oh - 0.05, 0.012),
+            getMaterial('exterior_window_dark')
+          );
+          darkBack.position.set(cx, oy + oh / 2, -0.012);
+          group.add(darkBack);
+        }
         const pane = new THREE.Mesh(
-          new THREE.BoxGeometry(ow - 0.04, oh - 0.04, 0.02),
+          new THREE.BoxGeometry(ow - 0.04, oh - 0.04, 0.016),
           getMaterial(isFrosted ? 'frosted_glass' : 'glass')
         );
-        pane.position.set(cx, oy + oh / 2, 0);
+        pane.position.set(cx, oy + oh / 2, isDarkStore ? 0.012 : 0);
         group.add(pane);
 
-        if (op.blinds === 'black_venetian' || style === 'venetian_black' || style === 'dutch_street_transom') {
+        if (style === 'dutch_stained_glass') {
+          // Colorful stained-glass (glas-in-lood) transom panel in upper 28% + 6-pane white muntins
+          const transomRatio = 0.72;
+          const transomY = oy + oh * transomRatio;
+          const transH = oh * (1 - transomRatio) - 0.03;
+          const sgPane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.06, transH, 0.014),
+            getMaterial('stained_glass_transom')
+          );
+          sgPane.position.set(cx, transomY + transH / 2 + 0.015, 0.022);
+          const transBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, 0.055, frameT), frameMat);
+          transBar.position.set(cx, transomY, 0);
+          const mv = new THREE.Mesh(new THREE.BoxGeometry(0.04, oh - 0.04, 0.055), frameMat);
+          mv.position.set(cx, oy + oh / 2, 0.012);
+          const lowH = oh * transomRatio;
+          const mh1 = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.034, 0.046), frameMat);
+          mh1.position.set(cx, oy + lowH * 0.34, 0.012);
+          const mh2 = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.034, 0.046), frameMat);
+          mh2.position.set(cx, oy + lowH * 0.67, 0.012);
+          group.add(sgPane, transBar, mv, mh1, mh2);
+        } else if (style === 'dark_store_window') {
+          // Dark charcoal storefront window frame + horizontal mid-transom bar (Photo 1: 1c 0F)
+          const fBarT = 0.06;
+          const topF = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.04, fBarT, frameT + 0.02), frameMat);
+          topF.position.set(cx, oy + oh - 0.02, 0);
+          const botF = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.04, fBarT, frameT + 0.02), frameMat);
+          botF.position.set(cx, oy + 0.02, 0);
+          const lF = new THREE.Mesh(new THREE.BoxGeometry(fBarT, oh, frameT + 0.02), frameMat);
+          lF.position.set(cx - ow / 2 + 0.02, oy + oh / 2, 0);
+          const rF = new THREE.Mesh(new THREE.BoxGeometry(fBarT, oh, frameT + 0.02), frameMat);
+          rF.position.set(cx + ow / 2 - 0.02, oy + oh / 2, 0);
+          const midBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, 0.055, frameT + 0.02), frameMat);
+          midBar.position.set(cx, oy + oh * 0.42, 0.008);
+          group.add(topF, botF, lF, rF, midBar);
+        } else if (style === 'dark_casement') {
+          // Dark charcoal double casement frame (Photo 1: 1c 1F)
+          const fBarT = 0.055;
+          const topF = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.02, fBarT, frameT + 0.01), frameMat);
+          topF.position.set(cx, oy + oh - 0.02, 0);
+          const botF = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.02, fBarT, frameT + 0.01), frameMat);
+          botF.position.set(cx, oy + 0.02, 0);
+          const lF = new THREE.Mesh(new THREE.BoxGeometry(fBarT, oh, frameT + 0.01), frameMat);
+          lF.position.set(cx - ow / 2 + 0.02, oy + oh / 2, 0);
+          const rF = new THREE.Mesh(new THREE.BoxGeometry(fBarT, oh, frameT + 0.01), frameMat);
+          rF.position.set(cx + ow / 2 - 0.02, oy + oh / 2, 0);
+          const mv = new THREE.Mesh(new THREE.BoxGeometry(0.045, oh - 0.04, frameT + 0.01), frameMat);
+          mv.position.set(cx, oy + oh / 2, 0.005);
+          group.add(topF, botF, lF, rF, mv);
+        } else if (op.blinds === 'black_venetian' || style === 'venetian_black' || style === 'dutch_street_transom') {
           const blindMat = getMaterial('black_blind');
           const upperLimit = style === 'dutch_street_transom' ? oh * 0.68 : oh - 0.06;
           for (let s = 0.08; s < upperLimit; s += 0.09) {

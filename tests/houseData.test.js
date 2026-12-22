@@ -57,21 +57,26 @@ describe('composed estate structural & referential integrity', () => {
     expect(estateManifest.houses.length).toBe(4);
   });
 
-  it('keeps 135 directly beneath 1a, 1b at origin, and 1c north of 1b with accurate unit ceilings', () => {
+  it('keeps 135 spanning full 0F, 1a south of 1b, 1b at origin, and 1c north across 3.08 terrace', () => {
     const u135 = getUnitMeta(houseData, '135');
     const u1a = getUnitMeta(houseData, '1a');
     const u1b = getUnitMeta(houseData, '1b');
     const u1c = getUnitMeta(houseData, '1c');
 
-    expect(u135.offset).toEqual([0, 6.48]);
-    expect(u1a.offset).toEqual([0, 6.48]);
+    expect(u135.offset).toEqual([0, 0]);
+    expect(u135.bounds.z1).toBe(-12);
+    expect(u135.bounds.z2).toBe(17.9);
+    expect(u1a.offset).toEqual([0, 6.4]);
     expect(u1b.offset).toEqual([0, 0]);
-    expect(u1c.offset).toEqual([0, -7.22]);
+    expect(u1c.offset).toEqual([0, -12]);
 
-    expect(u135.floors).toEqual(['0F']);
-    expect(u1a.floors).toEqual(['1F', '2F']);
+    expect(u135.floors).toEqual(['-1F', '0F']);
+    expect(u1a.floors).toEqual(['1F', '2F', '3F']);
     expect(u1b.floors).toEqual(['0F', '1F', '2F']);
-    expect(u1c.floors).toEqual(['0F', '1F', '2F']);
+    expect(u1c.floors).toEqual(['1F', '2F']);
+
+    expect(houseData.floors.find(f => f.id === '-1F').rooms.some(r => r.id === '135_b1_002_main')).toBe(true);
+    expect(houseData.floors.find(f => f.id === '3F').rooms.some(r => r.id === '1a_3f_210')).toBe(true);
 
     expect(getUnitMeta(houseData, 'all')).toBeNull();
     expect(getUnitMeta(houseData, null)).toBeNull();
@@ -82,6 +87,10 @@ describe('composed estate structural & referential integrity', () => {
     expect(floor2F.rooms.find(r => r.unitId === '1a').unitCeilingHeight).toBe(1.52);
     expect(floor2F.rooms.find(r => r.unitId === '1c').unitCeilingHeight).toBe(1.72);
     expect(floor2F.rooms.find(r => r.unitId === '1b').unitCeilingHeight).toBe(2.15);
+
+    // 135 raised mid-store (+600mm) present
+    const raised = houseData.floors.find(f => f.id === '0F').rooms.find(r => r.id === '135_0f_001_raised');
+    expect(raised?.floorOffset).toBe(0.6);
 
     // 1b core modeled assets remain intact
     const stair1b = houseData.stairs.find(s => s.id === 'stair_1f_to_2f');

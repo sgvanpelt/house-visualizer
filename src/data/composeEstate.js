@@ -207,6 +207,10 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
     const floorIds = unitData.floors.map(f => f.id);
     const fw = unitData.footprint?.width ?? 6.2;
     const fd = unitData.footprint?.depth ?? 5.6;
+    const zMin = entry.bounds?.z1 ?? unitData.footprint?.zMin ?? oz;
+    const zMax = entry.bounds?.z2 ?? (unitData.footprint?.zMax ?? (zMin + fd));
+    const xMin = entry.bounds?.x1 ?? ox;
+    const xMax = entry.bounds?.x2 ?? (ox + fw);
 
     unitsMeta.push({
       id: entry.id,
@@ -215,8 +219,8 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
       status: entry.status || unitData.status || 'placeholder',
       offset: [ox, oz],
       floors: floorIds,
-      bounds: { x1: ox, z1: oz, x2: ox + fw, z2: oz + fd },
-      center: [ox + fw / 2, oz + fd / 2]
+      bounds: { x1: xMin, z1: zMin, x2: xMax, z2: zMax },
+      center: [(xMin + xMax) / 2, (zMin + zMax) / 2]
     });
 
     for (const f of unitData.floors || []) {

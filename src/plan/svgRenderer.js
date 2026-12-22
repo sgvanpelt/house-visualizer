@@ -98,13 +98,24 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
   for (const stair of (stairs || []).filter(s => isActiveInPreset(s, preset))) {
     if (stair.kind === 'straight') {
       if (stair.fromFloor === fid && stair.start && stair.end && stair.steps) {
-        const halfW = (stair.width || 0.86) / 2;
-        const stepDx = stair.steps > 1 ? (stair.end.x - stair.start.x) / (stair.steps - 1) : 0;
-        const z1 = stair.start.z - halfW;
-        const z2 = stair.start.z + halfW;
-        for (let i = 0; i < stair.steps; i++) {
-          const sx = tx(stair.start.x + i * stepDx);
-          out += `<line x1="${sx}" y1="${ty(z1)}" x2="${sx}" y2="${ty(z2)}" stroke="#64748b" stroke-width="1.3"/>`;
+        const halfW = (stair.width ?? stair.stepWidth ?? 0.86) / 2;
+        const isZ = stair.direction === 'z' || Math.abs(stair.end.z - stair.start.z) > Math.abs(stair.end.x - stair.start.x);
+        if (isZ) {
+          const stepDz = stair.steps > 1 ? (stair.end.z - stair.start.z) / (stair.steps - 1) : 0;
+          const x1 = stair.start.x - halfW;
+          const x2 = stair.start.x + halfW;
+          for (let i = 0; i < stair.steps; i++) {
+            const sy = ty(stair.start.z + i * stepDz);
+            out += `<line x1="${tx(x1)}" y1="${sy}" x2="${tx(x2)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
+          }
+        } else {
+          const stepDx = stair.steps > 1 ? (stair.end.x - stair.start.x) / (stair.steps - 1) : 0;
+          const z1 = stair.start.z - halfW;
+          const z2 = stair.start.z + halfW;
+          for (let i = 0; i < stair.steps; i++) {
+            const sx = tx(stair.start.x + i * stepDx);
+            out += `<line x1="${sx}" y1="${ty(z1)}" x2="${sx}" y2="${ty(z2)}" stroke="#64748b" stroke-width="1.3"/>`;
+          }
         }
       }
       if (stair.upperPreview?.floor === fid) {

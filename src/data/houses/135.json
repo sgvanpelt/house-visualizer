@@ -2,16 +2,125 @@
   "schemaVersion": "1.2.0",
   "id": "135",
   "label": "135",
-  "role": "Store (0F, under 1a)",
-  "status": "placeholder",
-  "name": "135 Store (Shell)",
+  "role": "Store (0F under 1a, 1b, 3.08 & 1c)",
+  "status": "schematic",
+  "name": "135 Ground Floor Store & Entries",
   "units": "meters",
   "footprint": {
     "width": 6.2,
-    "depth": 5.6
+    "depth": 29.9,
+    "zMin": -12,
+    "zMax": 17.9
   },
-  "notes": "Ground-floor retail store right (South) of 1b, beneath 1a. Replace shell with real schematics/photos when ready.",
+  "notes": "Built from BEGANE GROND schematic. Wraps around 1b's 1.01 Street Entry (x=0..4.20, z=0..1.28). 0.01 mid store is raised +600mm (600+P) above PEIL=0 front store.",
   "floors": [
+    {
+      "id": "-1F",
+      "label": "−1F Cellar",
+      "elevation": -2.4,
+      "ceilingHeight": 2.2,
+      "slabThickness": 0.2,
+      "rooms": [
+        {
+          "id": "135_b1_rear_west",
+          "name": "onb. ruimte (Rear Cellar (under 1b))",
+          "bounds": {
+            "x1": 0.25,
+            "z1": 0.35,
+            "x2": 3.15,
+            "z2": 4.55
+          },
+          "labelPos": [
+            1.7,
+            2.4
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#e2d8dc",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "ongewijzigd (niet in gebruik)"
+        },
+        {
+          "id": "135_b1_rear_ne",
+          "name": "onb. ruimte (NE)",
+          "bounds": {
+            "x1": 3.15,
+            "z1": 0.35,
+            "x2": 5.95,
+            "z2": 2.25
+          },
+          "labelPos": [
+            4.55,
+            1.3
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#ddd2d6",
+          "hasCeilingSlab": true
+        },
+        {
+          "id": "135_b1_rear_se",
+          "name": "onb. ruimte (SE)",
+          "bounds": {
+            "x1": 3.15,
+            "z1": 2.25,
+            "x2": 5.95,
+            "z2": 5.6
+          },
+          "labelPos": [
+            4.55,
+            3.9
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#ddd2d6",
+          "hasCeilingSlab": true
+        },
+        {
+          "id": "135_b1_rear_entry",
+          "name": "onb. ruimte (stair hall)",
+          "bounds": {
+            "x1": 1.45,
+            "z1": 4.55,
+            "x2": 3.15,
+            "z2": 5.6
+          },
+          "labelPos": [
+            2.3,
+            5.08
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#d8cdd1",
+          "hasCeilingSlab": true
+        },
+        {
+          "id": "135_b1_002_main",
+          "name": "0.02 onb. ruimte (front cellar)",
+          "bounds": {
+            "x1": 0.25,
+            "z1": 11.4,
+            "x2": 5.95,
+            "z2": 17.6
+          },
+          "labelPos": [
+            3.1,
+            14.2
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#dfd5d9",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "cellar beneath 0.01 PEIL=0 · 2 structural piers"
+        }
+      ]
+    },
     {
       "id": "0F",
       "label": "0F Store",
@@ -20,114 +129,1353 @@
       "slabThickness": 0.2,
       "rooms": [
         {
-          "id": "135_0f_store",
-          "name": "135 Store (Shell)",
+          "id": "135_0f_001_main",
+          "name": "0.01 winkelruimte (PEIL=0)",
           "bounds": {
             "x1": 0.18,
-            "z1": 0.18,
+            "z1": 10.6,
             "x2": 6.02,
-            "z2": 5.42
+            "z2": 17.72
           },
           "labelPos": [
-            3.1,
-            2.8
+            2.8,
+            14.5
           ],
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
-          "planFill": "#fef3c7",
+          "planFill": "#f5d0d0",
           "hasCeilingSlab": true,
           "ceilingLight": {
             "enabled": true
           },
-          "blueprintNote": "placeholder shell · awaiting schematics"
+          "blueprintNote": "vluchtafstand: 18m · 13p · 27.6dm³/s"
+        },
+        {
+          "id": "135_0f_002",
+          "name": "0.02 onb. ruimte",
+          "bounds": {
+            "x1": 4.35,
+            "z1": 10.6,
+            "x2": 5.05,
+            "z2": 12.1
+          },
+          "labelPos": [
+            4.7,
+            11.35
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#e8c4c4",
+          "hasCeilingSlab": true,
+          "blueprintNote": "onderzijde trap 60min WBDBO"
+        },
+        {
+          "id": "135_0f_001_raised",
+          "name": "0.01 winkelruimte (600+P)",
+          "polygon": [
+            [
+              0.18,
+              1.36
+            ],
+            [
+              4.28,
+              1.36
+            ],
+            [
+              4.28,
+              0.18
+            ],
+            [
+              5.05,
+              0.18
+            ],
+            [
+              5.05,
+              10.6
+            ],
+            [
+              0.18,
+              10.6
+            ]
+          ],
+          "labelPos": [
+            2.6,
+            5.4
+          ],
+          "floorOffset": 0.6,
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#f5d0d0",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "+600mm raised floor"
+        },
+        {
+          "id": "135_0f_201",
+          "name": "2.01 verkeers.r. (to 1a)",
+          "bounds": {
+            "x1": 5.05,
+            "z1": -1.62,
+            "x2": 6.02,
+            "z2": 10.6
+          },
+          "labelPos": [
+            5.54,
+            4.4
+          ],
+          "floorMaterial": "hallway_vinyl_beige",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#e2e8d0",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "vluchtafstand: 31m · aangepaste trap"
+        },
+        {
+          "id": "135_0f_lobby",
+          "name": "Gemeenschappelijke verk.r.",
+          "bounds": {
+            "x1": 0.18,
+            "z1": -1.62,
+            "x2": 5.05,
+            "z2": 0
+          },
+          "labelPos": [
+            2.4,
+            -0.8
+          ],
+          "floorMaterial": "entry_mat_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#e8e4dc",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "shared entry · MK · 30min WBDBO"
+        },
+        {
+          "id": "135_0f_301",
+          "name": "3.01 verk.r. (to 1c)",
+          "bounds": {
+            "x1": 0.18,
+            "z1": -4.2,
+            "x2": 1.25,
+            "z2": -1.62
+          },
+          "labelPos": [
+            0.72,
+            -2.9
+          ],
+          "floorMaterial": "entry_mat_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#d8e3e8",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          }
+        },
+        {
+          "id": "135_0f_004_wc",
+          "name": "0.04 toiletr.",
+          "bounds": {
+            "x1": 1.25,
+            "z1": -4.2,
+            "x2": 2.35,
+            "z2": -1.62
+          },
+          "labelPos": [
+            1.8,
+            -2.9
+          ],
+          "floorMaterial": "terracotta_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#ead8d8",
+          "hasCeilingSlab": true,
+          "blueprintNote": "7dm³/s"
+        },
+        {
+          "id": "135_0f_003",
+          "name": "0.03 onbenoemde ruimte",
+          "bounds": {
+            "x1": 2.35,
+            "z1": -5.4,
+            "x2": 6.02,
+            "z2": -1.62
+          },
+          "labelPos": [
+            4.2,
+            -3.5
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#eed4d4",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "21dm³/s pantry · CV"
+        },
+        {
+          "id": "135_0f_004_rear",
+          "name": "0.04 winkel/werk/opslag",
+          "bounds": {
+            "x1": 0.18,
+            "z1": -10.8,
+            "x2": 6.02,
+            "z2": -5.4
+          },
+          "labelPos": [
+            3.1,
+            -8.1
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#f5d0d0",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "max 3p · 6.4dm³/s"
+        },
+        {
+          "id": "135_0f_alley",
+          "name": "verkeers.r. (rear alley)",
+          "bounds": {
+            "x1": 0.18,
+            "z1": -11.9,
+            "x2": 6.02,
+            "z2": -10.8
+          },
+          "labelPos": [
+            3.1,
+            -11.35
+          ],
+          "floorMaterial": "dutch_klinker_paving",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#e2e8f0",
+          "hasCeilingSlab": true
         }
       ]
     }
   ],
   "walls": [
     {
-      "id": "135_w_0f_north",
+      "id": "135_w_0f_west_alley",
       "floor": "0F",
-      "name": "135 North Party Wall (to 1b)",
+      "name": "135 Rear Alley West Wall",
       "x1": 0.09,
-      "z1": 0.09,
-      "x2": 6.11,
-      "z2": 0.09,
-      "thickness": 0.18,
-      "exterior": true,
-      "sideA": "cream_ashlar_stucco",
-      "sideB": "white_plaster",
-      "openings": []
-    },
-    {
-      "id": "135_w_0f_south",
-      "floor": "0F",
-      "name": "135 South Wall",
-      "x1": 0.09,
-      "z1": 5.51,
-      "x2": 6.11,
-      "z2": 5.51,
-      "thickness": 0.18,
+      "z1": -11.9,
+      "x2": 0.09,
+      "z2": -10.8,
+      "thickness": 0.2,
       "exterior": true,
       "sideA": "white_plaster",
-      "sideB": "cream_ashlar_stucco",
+      "sideB": "painted_cream_brick",
+      "sideARoom": "135_0f_alley",
+      "openings": [
+        {
+          "id": "135_door_alley_exit",
+          "type": "door",
+          "offset": 0.14,
+          "width": 0.82,
+          "sill": 0,
+          "height": 2.1,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_0f_west_rear",
+      "floor": "0F",
+      "name": "135 Rear Store West Wall",
+      "x1": 0.09,
+      "z1": -10.8,
+      "x2": 0.09,
+      "z2": -4.2,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "painted_cream_brick",
+      "sideARoom": "135_0f_004_rear",
+      "openings": [
+        {
+          "id": "135_door_1c_street",
+          "type": "door",
+          "offset": 0.25,
+          "width": 0.88,
+          "sill": 0,
+          "height": 2.08,
+          "style": "front_transom"
+        },
+        {
+          "id": "135_win_1c_store_l",
+          "type": "window",
+          "offset": 1.65,
+          "width": 1.55,
+          "sill": 0.72,
+          "height": 1.66,
+          "style": "dark_store_window"
+        },
+        {
+          "id": "135_win_1c_store_r",
+          "type": "window",
+          "offset": 3.85,
+          "width": 1.55,
+          "sill": 0.72,
+          "height": 1.66,
+          "style": "dark_store_window"
+        }
+      ]
+    },
+    {
+      "id": "135_w_0f_west_301",
+      "floor": "0F",
+      "name": "135 Unit 1c Entry West Wall",
+      "x1": 0.09,
+      "z1": -4.2,
+      "x2": 0.09,
+      "z2": -1.62,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "painted_cream_brick",
+      "sideARoom": "135_0f_301",
       "openings": []
     },
     {
-      "id": "135_w_0f_west",
+      "id": "135_w_0f_west_lobby",
       "floor": "0F",
-      "name": "135 Street Facade (West)",
+      "name": "135 Shared Entry West Wall (under 1b bar)",
       "x1": 0.09,
-      "z1": 0.09,
+      "z1": -1.62,
       "x2": 0.09,
-      "z2": 5.51,
+      "z2": 0.09,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "painted_cream_brick",
+      "sideARoom": "135_0f_lobby",
+      "openings": []
+    },
+    {
+      "id": "135_w_0f_west_under1b",
+      "floor": "0F",
+      "name": "135 Mid Store West Wall (under 1b)",
+      "x1": 0.09,
+      "z1": 1.28,
+      "x2": 0.09,
+      "z2": 6.4,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "painted_cream_brick",
+      "sideARoom": "135_0f_001_raised",
+      "openings": []
+    },
+    {
+      "id": "135_w_0f_west_under1a_mid",
+      "floor": "0F",
+      "name": "135 Mid Store West Wall (under 1a)",
+      "x1": 0.09,
+      "z1": 6.4,
+      "x2": 0.09,
+      "z2": 10.6,
       "thickness": 0.2,
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "cream_ashlar_stucco",
+      "sideARoom": "135_0f_001_raised",
       "openings": [
         {
-          "id": "135_win_0f_street",
+          "id": "135_win_0f_sg_1",
           "type": "window",
-          "offset": 0.78,
-          "width": 1.22,
-          "sill": 0.96,
-          "height": 1.54,
+          "offset": 0.85,
+          "width": 1.18,
+          "sill": 0.48,
+          "height": 2.02,
+          "style": "dutch_stained_glass"
+        },
+        {
+          "id": "135_win_0f_sg_2",
+          "type": "window",
+          "offset": 2.55,
+          "width": 1.18,
+          "sill": 0.48,
+          "height": 2.02,
+          "style": "dutch_stained_glass"
+        }
+      ]
+    },
+    {
+      "id": "135_w_0f_west_front",
+      "floor": "0F",
+      "name": "135 Main Store West Wall (PEIL=0)",
+      "x1": 0.09,
+      "z1": 10.6,
+      "x2": 0.09,
+      "z2": 17.81,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "sideARoom": "135_0f_001_main",
+      "openings": [
+        {
+          "id": "135_win_0f_sg_3",
+          "type": "window",
+          "offset": 5.25,
+          "width": 1.18,
+          "sill": 0.48,
+          "height": 2.02,
+          "style": "dutch_stained_glass"
+        }
+      ]
+    },
+    {
+      "id": "135_w_0f_south_front",
+      "floor": "0F",
+      "name": "135 Storefront Facade (South)",
+      "x1": 0.09,
+      "z1": 17.81,
+      "x2": 6.11,
+      "z2": 17.81,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "sideARoom": "135_0f_001_main",
+      "openings": [
+        {
+          "id": "135_win_0f_south_l",
+          "type": "window",
+          "offset": 0.45,
+          "width": 1.65,
+          "sill": 0.45,
+          "height": 1.98,
+          "style": "double_casement_white"
+        },
+        {
+          "id": "135_door_0f_south_entree",
+          "type": "door",
+          "offset": 2.48,
+          "width": 1.06,
+          "sill": 0,
+          "height": 2.22,
+          "style": "front_transom"
+        },
+        {
+          "id": "135_win_0f_south_r",
+          "type": "window",
+          "offset": 3.92,
+          "width": 1.65,
+          "sill": 0.45,
+          "height": 1.98,
           "style": "double_casement_white"
         }
       ]
     },
     {
-      "id": "135_w_0f_east",
+      "id": "135_w_0f_east_full",
       "floor": "0F",
-      "name": "135 Rear Wall (East)",
+      "name": "135 East Party Wall (to Neighbor)",
       "x1": 6.11,
-      "z1": 0.09,
+      "z1": -11.9,
       "x2": 6.11,
-      "z2": 5.51,
+      "z2": 17.81,
       "thickness": 0.18,
       "exterior": true,
       "sideA": "cream_ashlar_stucco",
       "sideB": "white_plaster",
+      "sideBRoom": "135_0f_001_main",
+      "openings": []
+    },
+    {
+      "id": "135_w_0f_north_alley",
+      "floor": "0F",
+      "name": "135 North Boundary Wall",
+      "x1": 0.09,
+      "z1": -11.9,
+      "x2": 6.11,
+      "z2": -11.9,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "white_plaster",
+      "sideBRoom": "135_0f_alley",
+      "openings": []
+    },
+    {
+      "id": "135_w_alley_sep",
+      "floor": "0F",
+      "name": "0.04 / Alley Separation Wall",
+      "x1": 0.18,
+      "z1": -10.8,
+      "x2": 6.02,
+      "z2": -10.8,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_door_rear_exit",
+          "type": "door",
+          "offset": 3.1,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.1,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_004_rear_s",
+      "floor": "0F",
+      "name": "0.04 / 0.03 Separation Wall",
+      "x1": 0.18,
+      "z1": -5.4,
+      "x2": 6.02,
+      "z2": -5.4,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_pass_004_003",
+          "type": "passage",
+          "offset": 2.6,
+          "width": 1,
+          "sill": 0,
+          "height": 2.2
+        }
+      ]
+    },
+    {
+      "id": "135_w_301_wc_n",
+      "floor": "0F",
+      "name": "3.01 / 0.04 WC North Wall",
+      "x1": 0.18,
+      "z1": -4.2,
+      "x2": 2.35,
+      "z2": -4.2,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_301_wc_div",
+      "floor": "0F",
+      "name": "3.01 / 0.04 WC Partition",
+      "x1": 1.25,
+      "z1": -4.2,
+      "x2": 1.25,
+      "z2": -1.62,
+      "thickness": 0.1,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_wc_003_div",
+      "floor": "0F",
+      "name": "0.04 WC / 0.03 Partition",
+      "x1": 2.35,
+      "z1": -5.4,
+      "x2": 2.35,
+      "z2": -1.62,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_lobby_n",
+      "floor": "0F",
+      "name": "Shared Lobby North Wall (30min WBDBO)",
+      "x1": 0.18,
+      "z1": -1.62,
+      "x2": 6.02,
+      "z2": -1.62,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_door_lobby_wc",
+          "type": "door",
+          "offset": 1.2,
+          "width": 0.8,
+          "sill": 0,
+          "height": 2.1,
+          "style": "solid_white"
+        },
+        {
+          "id": "135_door_lobby_003",
+          "type": "door",
+          "offset": 2.6,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.1,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_201_west",
+      "floor": "0F",
+      "name": "2.01 Stair Hall West Wall (60min WBDBO)",
+      "x1": 5.05,
+      "z1": -1.62,
+      "x2": 5.05,
+      "z2": 10.6,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_door_lobby_201",
+          "type": "door",
+          "offset": 0.25,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.1,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_002_box_w",
+      "floor": "0F",
+      "name": "0.02 Under-Stair West Wall",
+      "x1": 4.35,
+      "z1": 10.6,
+      "x2": 4.35,
+      "z2": 12.1,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_002_box_s",
+      "floor": "0F",
+      "name": "0.02 Under-Stair South Wall",
+      "x1": 4.35,
+      "z1": 12.1,
+      "x2": 5.05,
+      "z2": 12.1,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_door_002",
+          "type": "door",
+          "offset": 0.08,
+          "width": 0.56,
+          "sill": 0,
+          "height": 1.95,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_002_box_e",
+      "floor": "0F",
+      "name": "0.02 Under-Stair East Wall",
+      "x1": 5.05,
+      "z1": 10.6,
+      "x2": 5.05,
+      "z2": 12.1,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_n",
+      "floor": "-1F",
+      "name": "Rear Cellar (under 1b) North Wall",
+      "x1": 0.25,
+      "z1": 0.35,
+      "x2": 5.95,
+      "z2": 0.35,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "large_warm_grey_concrete_tile",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_w",
+      "floor": "-1F",
+      "name": "Rear Cellar (under 1b) West Wall",
+      "x1": 0.25,
+      "z1": 0.35,
+      "x2": 0.25,
+      "z2": 5.6,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "large_warm_grey_concrete_tile",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_e",
+      "floor": "-1F",
+      "name": "Rear Cellar (under 1b) East Wall",
+      "x1": 5.95,
+      "z1": 0.35,
+      "x2": 5.95,
+      "z2": 5.6,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "large_warm_grey_concrete_tile",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_s",
+      "floor": "-1F",
+      "name": "Rear Cellar (under 1b) South Wall",
+      "x1": 0.25,
+      "z1": 5.6,
+      "x2": 5.95,
+      "z2": 5.6,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "large_warm_grey_concrete_tile",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_mid_v",
+      "floor": "-1F",
+      "name": "Kelder Center Divider",
+      "x1": 3.15,
+      "z1": 0.35,
+      "x2": 3.15,
+      "z2": 5.6,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_pass_b1_rear",
+          "type": "passage",
+          "offset": 0.9,
+          "width": 0.85,
+          "sill": 0,
+          "height": 1.9
+        }
+      ]
+    },
+    {
+      "id": "135_w_b1_rear_e_div",
+      "floor": "-1F",
+      "name": "Kelder East Cross Divider",
+      "x1": 3.15,
+      "z1": 2.25,
+      "x2": 5.95,
+      "z2": 2.25,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_se_spine",
+      "floor": "-1F",
+      "name": "Kelder SE Spine",
+      "x1": 4.55,
+      "z1": 2.25,
+      "x2": 4.55,
+      "z2": 4.85,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_rear_entry_n",
+      "floor": "-1F",
+      "name": "Kelder Entry North Wall",
+      "x1": 1.45,
+      "z1": 4.55,
+      "x2": 3.15,
+      "z2": 4.55,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "135_pass_b1_entry",
+          "type": "passage",
+          "offset": 0.4,
+          "width": 0.8,
+          "sill": 0,
+          "height": 1.9
+        }
+      ]
+    },
+    {
+      "id": "135_w_b1_002_n",
+      "floor": "-1F",
+      "name": "0.02 Cellar North Wall",
+      "x1": 0.25,
+      "z1": 11.4,
+      "x2": 5.95,
+      "z2": 11.4,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "large_warm_grey_concrete_tile",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_002_w",
+      "floor": "-1F",
+      "name": "0.02 Cellar West Wall",
+      "x1": 0.25,
+      "z1": 11.4,
+      "x2": 0.25,
+      "z2": 17.6,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "large_warm_grey_concrete_tile",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_002_e",
+      "floor": "-1F",
+      "name": "0.02 Cellar East Wall",
+      "x1": 5.95,
+      "z1": 11.4,
+      "x2": 5.95,
+      "z2": 17.6,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "large_warm_grey_concrete_tile",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_b1_002_s",
+      "floor": "-1F",
+      "name": "0.02 Cellar South Wall",
+      "x1": 0.25,
+      "z1": 17.6,
+      "x2": 5.95,
+      "z2": 17.6,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "large_warm_grey_concrete_tile",
       "openings": []
     }
   ],
-  "stairs": [],
+  "stairs": [
+    {
+      "id": "135_steps_001_600p",
+      "kind": "threshold_steps",
+      "fromFloor": "0F",
+      "toFloor": "0F",
+      "layer": "fixtures",
+      "material": "large_warm_grey_concrete_tile",
+      "stepsList": [
+        {
+          "pos": [
+            2.2,
+            11.44
+          ],
+          "size": [
+            3.9,
+            0.15,
+            0.28
+          ],
+          "yBottom": 0
+        },
+        {
+          "pos": [
+            2.2,
+            11.16
+          ],
+          "size": [
+            3.9,
+            0.3,
+            0.28
+          ],
+          "yBottom": 0
+        },
+        {
+          "pos": [
+            2.2,
+            10.88
+          ],
+          "size": [
+            3.9,
+            0.45,
+            0.28
+          ],
+          "yBottom": 0
+        },
+        {
+          "pos": [
+            2.2,
+            10.6
+          ],
+          "size": [
+            3.9,
+            0.6,
+            0.28
+          ],
+          "yBottom": 0
+        }
+      ],
+      "plan": {
+        "bounds": {
+          "x1": 0.25,
+          "z1": 10.46,
+          "x2": 4.15,
+          "z2": 11.58
+        },
+        "up": {
+          "floor": "0F",
+          "arrowFrom": [
+            2.2,
+            11.48
+          ],
+          "arrowTo": [
+            2.2,
+            10.55
+          ],
+          "labelPos": [
+            2.2,
+            11.02
+          ],
+          "label": "+600mm"
+        }
+      }
+    },
+    {
+      "id": "135_stair_201_to_1a",
+      "kind": "straight",
+      "fromFloor": "0F",
+      "toFloor": "1F",
+      "direction": "z",
+      "steps": 14,
+      "stepWidth": 0.88,
+      "start": {
+        "x": 5.54,
+        "z": 6.8
+      },
+      "end": {
+        "x": 5.54,
+        "z": 10.4
+      },
+      "material": "carpet_beige_ribbed",
+      "plan": {
+        "bounds": {
+          "x1": 5.1,
+          "z1": 6.8,
+          "x2": 5.98,
+          "z2": 10.4
+        },
+        "up": {
+          "floor": "0F",
+          "arrowFrom": [
+            5.54,
+            7
+          ],
+          "arrowTo": [
+            5.54,
+            10.2
+          ],
+          "labelPos": [
+            5.54,
+            8.6
+          ],
+          "label": "1a↑"
+        }
+      }
+    },
+    {
+      "id": "135_stair_301_to_1c",
+      "kind": "straight",
+      "fromFloor": "0F",
+      "toFloor": "1F",
+      "direction": "z",
+      "steps": 14,
+      "stepWidth": 0.86,
+      "start": {
+        "x": 0.72,
+        "z": -2
+      },
+      "end": {
+        "x": 0.72,
+        "z": -4.1
+      },
+      "material": "carpet_beige_ribbed",
+      "plan": {
+        "bounds": {
+          "x1": 0.28,
+          "z1": -4.1,
+          "x2": 1.15,
+          "z2": -2
+        },
+        "up": {
+          "floor": "0F",
+          "arrowFrom": [
+            0.72,
+            -2.1
+          ],
+          "arrowTo": [
+            0.72,
+            -4
+          ],
+          "labelPos": [
+            0.72,
+            -3.05
+          ],
+          "label": "1c↑"
+        }
+      }
+    },
+    {
+      "id": "135_stair_b1_002",
+      "kind": "straight",
+      "fromFloor": "-1F",
+      "toFloor": "0F",
+      "direction": "z",
+      "steps": 11,
+      "stepWidth": 0.72,
+      "start": {
+        "x": 4.7,
+        "z": 12.6
+      },
+      "end": {
+        "x": 4.7,
+        "z": 11.48
+      },
+      "material": "large_warm_grey_concrete_tile",
+      "plan": {
+        "bounds": {
+          "x1": 4.34,
+          "z1": 11.48,
+          "x2": 5.06,
+          "z2": 12.6
+        },
+        "up": {
+          "floor": "-1F",
+          "arrowFrom": [
+            4.7,
+            12.5
+          ],
+          "arrowTo": [
+            4.7,
+            11.55
+          ],
+          "labelPos": [
+            4.7,
+            12
+          ],
+          "label": "0F↑"
+        }
+      }
+    }
+  ],
   "fixtures": [
     {
-      "id": "135_plinth_black",
+      "id": "135_plinth_west_south",
       "floor": "0F",
-      "roomId": "135_0f_store",
+      "roomId": "135_0f_001_main",
       "kind": "box",
       "layer": "fixtures",
       "pos": [
-        -0.02,
-        2.8
+        -0.03,
+        12.15
       ],
+      "yOffset": 0.17,
       "size": [
         0.04,
         0.34,
-        5.6
+        11.5
+      ],
+      "material": "plinth_black",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "135_plinth_south_l",
+      "floor": "0F",
+      "roomId": "135_0f_001_main",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        1.22,
+        17.92
+      ],
+      "yOffset": 0.17,
+      "size": [
+        2.56,
+        0.34,
+        0.04
+      ],
+      "material": "plinth_black",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "135_plinth_south_r",
+      "floor": "0F",
+      "roomId": "135_0f_001_main",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        4.88,
+        17.92
+      ],
+      "yOffset": 0.17,
+      "size": [
+        2.46,
+        0.34,
+        0.04
+      ],
+      "material": "plinth_black",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "135_mk_front_east",
+      "floor": "0F",
+      "roomId": "135_0f_001_main",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.82,
+        15.2
+      ],
+      "yOffset": 1,
+      "size": [
+        0.36,
+        2,
+        0.8
+      ],
+      "material": "white_cabinet",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "MK",
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_mk_lobby_1",
+      "floor": "0F",
+      "roomId": "135_0f_lobby",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        1.7,
+        -1.42
+      ],
+      "yOffset": 1,
+      "size": [
+        0.65,
+        2,
+        0.34
+      ],
+      "material": "white_cabinet",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "MK",
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_mk_lobby_2",
+      "floor": "0F",
+      "roomId": "135_0f_lobby",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.45,
+        -1.42
+      ],
+      "yOffset": 1,
+      "size": [
+        0.65,
+        2,
+        0.34
+      ],
+      "material": "white_cabinet",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "MK",
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_cv_003",
+      "floor": "0F",
+      "roomId": "135_0f_003",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.7,
+        -4.95
+      ],
+      "yOffset": 1.15,
+      "size": [
+        0.46,
+        0.82,
+        0.36
+      ],
+      "material": "white_cabinet",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "CV",
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_pantry_003",
+      "floor": "0F",
+      "roomId": "135_0f_003",
+      "kind": "box",
+      "layer": "furniture",
+      "pos": [
+        4.2,
+        -5.02
+      ],
+      "yOffset": 0.45,
+      "size": [
+        1.6,
+        0.9,
+        0.62
+      ],
+      "material": "light_oak_cabinet",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fef3c7",
+        "stroke": "#92400e"
+      }
+    },
+    {
+      "id": "135_wc_004",
+      "floor": "0F",
+      "roomId": "135_0f_004_wc",
+      "kind": "toilet_wc",
+      "layer": "fixtures",
+      "pos": [
+        1.8,
+        -3.75
+      ],
+      "rotY": 0,
+      "plan": {
+        "show": "always",
+        "icon": "wc"
+      }
+    },
+    {
+      "id": "135_pier_b1_w",
+      "floor": "-1F",
+      "roomId": "135_b1_002_main",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        1.9,
+        15.6
+      ],
+      "yOffset": 1.1,
+      "size": [
+        0.46,
+        2.2,
+        0.28
+      ],
+      "material": "painted_grey_brick",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "fill": "#cbd5e1",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_pier_b1_e",
+      "floor": "-1F",
+      "roomId": "135_b1_002_main",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        4.3,
+        15.6
+      ],
+      "yOffset": 1.1,
+      "size": [
+        0.46,
+        2.2,
+        0.28
+      ],
+      "material": "painted_grey_brick",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "fill": "#cbd5e1",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "135_plinth_west_1c_l",
+      "floor": "0F",
+      "roomId": "135_0f_004_rear",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        -0.03,
+        -10.75
+      ],
+      "yOffset": 0.17,
+      "size": [
+        0.04,
+        0.34,
+        0.36
+      ],
+      "material": "plinth_black",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "135_plinth_west_1c_main",
+      "floor": "0F",
+      "roomId": "135_0f_004_rear",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        -0.03,
+        -5.64
+      ],
+      "yOffset": 0.17,
+      "size": [
+        0.04,
+        0.34,
+        8.04
       ],
       "material": "plinth_black",
       "params": {
@@ -138,7 +1486,32 @@
   "planOverlays": {
     "0F": {
       "infills": [],
-      "annotations": [],
+      "annotations": [
+        {
+          "pos": [
+            2.6,
+            10.9
+          ],
+          "text": "600+P ↑",
+          "fontSize": 10,
+          "fill": "#475569"
+        }
+      ],
+      "dashedLines": []
+    },
+    "-1F": {
+      "infills": [],
+      "annotations": [
+        {
+          "pos": [
+            3.1,
+            6.2
+          ],
+          "text": "REAR CELLAR (UNDER 1B) · ongewijzigd (niet in gebruik)",
+          "fontSize": 9.5,
+          "fill": "#475569"
+        }
+      ],
       "dashedLines": []
     }
   },
@@ -157,18 +1530,78 @@
   },
   "cameraPresets": [
     {
-      "id": "135_store_view",
+      "id": "135_store_front",
       "floor": "0F",
-      "label": "135 Store (Shell)",
+      "label": "135 Store Front (0.01 PEIL=0)",
       "pos": [
-        1.1,
-        1.55,
-        2.8
+        1.4,
+        1.6,
+        16.5
       ],
       "lookAt": [
-        5.4,
-        1.45,
-        2.8
+        3.2,
+        1.3,
+        10.8
+      ]
+    },
+    {
+      "id": "135_store_mid",
+      "floor": "0F",
+      "label": "135 Mid Store (0.01 +600mm)",
+      "pos": [
+        1.8,
+        2.15,
+        8.8
+      ],
+      "lookAt": [
+        3,
+        1.9,
+        2.5
+      ]
+    },
+    {
+      "id": "135_rear_work",
+      "floor": "0F",
+      "label": "135 Rear Workshop (0.04)",
+      "pos": [
+        1.6,
+        1.6,
+        -6.2
+      ],
+      "lookAt": [
+        4.2,
+        1.3,
+        -9.8
+      ]
+    },
+    {
+      "id": "135_cellar_002",
+      "floor": "-1F",
+      "label": "135 −1F Cellar (0.02)",
+      "pos": [
+        1.2,
+        -1,
+        16.9
+      ],
+      "lookAt": [
+        4.6,
+        -1.2,
+        12.2
+      ]
+    },
+    {
+      "id": "135_cellar_rear",
+      "floor": "-1F",
+      "label": "135 −1F Rear Cellar (under 1b)",
+      "pos": [
+        1.1,
+        -1,
+        4.1
+      ],
+      "lookAt": [
+        2.8,
+        -1.2,
+        0.9
       ]
     }
   ]

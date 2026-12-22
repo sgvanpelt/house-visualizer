@@ -154,9 +154,11 @@ export function createEnvironmentSystem(renderer, scene) {
   const hemiLight = new THREE.HemisphereLight(0xeaf2ff, 0x7c746a, 1.0);
   scene.add(hemiLight);
 
+  const isMobile = typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches);
   const sunLight = new THREE.DirectionalLight(0xfff5e0, 2.4);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  const shadowSize = isMobile ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(shadowSize, shadowSize);
   sunLight.shadow.camera.near = 1;
   sunLight.shadow.camera.far = 42;
   const extent = 10.5;
@@ -174,6 +176,14 @@ export function createEnvironmentSystem(renderer, scene) {
   const fillLight = new THREE.DirectionalLight(0xb8d0ee, 0.42);
   fillLight.position.set(11, 8, -9);
   scene.add(fillLight);
+
+  const _sunDir = new THREE.Vector3();
+  const _hemiSkyNight = new THREE.Color(0x3a4d70);
+  const _hemiSkyDay = new THREE.Color(0xedf4ff);
+  const _hemiGndNight = new THREE.Color(0x2a2420);
+  const _hemiGndDay = new THREE.Color(0x887c70);
+  const _bg3D = new THREE.Color(0xf1f4f8);
+  let lastFogKey = '';
 
   function update({ hour, is3D, isExt, isIntOrWalk, showFog, focusCenter = [3.1, 3.1], shadowExtent = 10.5 }) {
     // Solar elevation & azimuth across 6:00 AM - 10:00 PM
@@ -195,13 +205,13 @@ export function createEnvironmentSystem(renderer, scene) {
     }
 
     const azimuth = ((hour - 6) / 13.5) * Math.PI * 1.15 - 0.15;
-    const sunDir = new THREE.Vector3(
+    _sunDir.set(
       Math.cos(azimuth) * -13.5,
       1.8 + dayFactor * 15.0,
       Math.sin(azimuth) * 11.0
     );
     sunLight.target.position.set(cx, 3.6, cz);
-    sunLight.position.set(cx + sunDir.x, 3.6 + sunDir.y, cz + sunDir.z);
+    sunLight.position.set(cx + _sunDir.x, 3.6 + _sunDir.y, cz + _sunDir.z);
 
     // Sun & hemisphere lighting balance
     const sunColor = lerpColor(
@@ -214,12 +224,8 @@ export function createEnvironmentSystem(renderer, scene) {
       ? 0.9 + dayFactor * 1.75
       : 0.22 + dayFactor * 2.4 + goldenFactor * 0.55;
 
-    hemiLight.color.copy(
-      lerpColor(new THREE.Color(0x3a4d70), new THREE.Color(0xedf4ff), dayFactor * 0.88 + 0.12)
-    );
-    hemiLight.groundColor.copy(
-      lerpColor(new THREE.Color(0x2a2420), new THREE.Color(0x887c70), dayFactor * 0.75 + 0.25)
-    );
+    hemiLight.color.copy(lerpColor(_hemiSkyNight, _hemiSkyDay, dayFactor * 0.88 + 0.12));
+    hemiLight.groundColor.copy(lerpColor(_hemiGndNight, _hemiGndDay, dayFactor * 0.75 + 0.25));
     hemiLight.intensity = is3D
       ? 0.78 + dayFactor * 0.45
       : 0.38 + dayFactor * 0.72 + goldenFactor * 0.14;
@@ -242,7 +248,7 @@ export function createEnvironmentSystem(renderer, scene) {
     skyUniforms.uZenithColor.value.copy(zenith);
     skyUniforms.uHorizonColor.value.copy(horizon);
     skyUniforms.uGroundColor.value.copy(ground);
-    skyUniforms.uSunDir.value.copy(sunDir).normalize();
+    skyUniforms.uSunDir.value.copy(_sunDir).normalize();
     skyUniforms.uSunColor.value.copy(sunColor);
     skyUniforms.uCloudStrength.value = 0.45 + dayFactor * 0.38;
     skyUniforms.uStarStrength.value = clamp01((nightFactor - 0.35) / 0.55);
@@ -250,14 +256,26 @@ export function createEnvironmentSystem(renderer, scene) {
     // Mode-specific backdrop, reflections, and exposure
     if (is3D) {
       skyDome.visible = false;
-      scene.background = new THREE.Color(0xf1f4f8);
+      scene.background = _bg3D;
       scene.fog = null;
+      lastFogKey = '';
       scene.environmentIntensity = 0.52;
       renderer.toneMappingExposure = 1.08;
     } else {
       skyDome.visible = true;
-      scene.background = horizon.clone();
-      scene.fog = showFog ? new THREE.FogExp2(horizon.getHex(), isExt ? 0.011 : 0.008) : null;
+      scene.background = horizon;
+      if (showFog) {
+        const hex = horizon.getHex();
+        const density = isExt ? 0.011 : 0.008;
+        const fk = `${hex}:${density}`;
+        if (!scene.fog || lastFogKey !== fk) {
+          scene.fog = new THREE.FogExp2(hex, density);
+          lastFogKey = fk;
+        }
+      } else {
+        scene.fog = null;
+        lastFogKey = '';
+      }
       scene.environmentIntensity = 0.28 + dayFactor * 0.26 + goldenFactor * 0.08;
       renderer.toneMappingExposure = isIntOrWalk ? 1.12 + nightFactor * 0.14 : 1.02 + goldenFactor * 0.06;
     }

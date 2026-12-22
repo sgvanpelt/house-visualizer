@@ -1253,6 +1253,35 @@ export function getMaterial(rawKey) {
       mat = new THREE.MeshStandardMaterial({ color: 0xb8b2a8, roughness: 0.95 });
       break;
 
+    case 'stained_glass_transom': {
+      const palette = ['#8f7e48', '#68794c', '#8a5440', '#7e8660', '#a08c55', '#5a6e4b'];
+      const tex = makeCanvasTexture(128, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#2d3136';
+        ctx.fillRect(0, 0, w, h);
+        const cols = 8;
+        const rows = 4;
+        const cw = w / cols;
+        const ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const color = palette[(r * 3 + c * 5) % palette.length];
+            ctx.fillStyle = color;
+            ctx.fillRect(c * cw + 1.5, r * ch + 1.5, cw - 3, ch - 3);
+            ctx.fillStyle = 'rgba(255,248,220,0.16)';
+            ctx.fillRect(c * cw + 2, r * ch + 2, cw - 4, 3);
+          }
+        }
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.25,
+        metalness: 0.12,
+        emissive: 0x3b3018,
+        emissiveIntensity: 0.22
+      });
+      break;
+    }
+
     case 'roof_dark':
       mat = new THREE.MeshStandardMaterial({ color: 0x383e46, roughness: 0.85 });
       break;

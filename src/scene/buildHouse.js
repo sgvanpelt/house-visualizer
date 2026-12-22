@@ -186,14 +186,21 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
     const sx0 = stair.start?.x ?? 1.72;
     const ex0 = stair.end?.x ?? 3.92;
     const sz0 = stair.start?.z ?? 0.7;
-    const sw0 = stair.width ?? 0.86;
-    const treadD = stair.treadDepth ?? 0.19;
+    const ez0 = stair.end?.z ?? sz0;
+    const sw0 = stair.width ?? stair.stepWidth ?? 0.86;
+    const isZ = stair.direction === 'z' || Math.abs(ez0 - sz0) > Math.abs(ex0 - sx0);
+    const treadD = stair.treadDepth ?? (isZ ? Math.abs(ez0 - sz0) / Math.max(1, steps - 1) : 0.19);
 
     for (let i = 0; i < steps; i++) {
       const t = i / Math.max(1, steps - 1);
       const sx = sx0 + t * (ex0 - sx0);
+      const sz = sz0 + t * (ez0 - sz0);
       const sy = yFrom + (i + 0.5) * rise;
-      addBox(fixFrom, treadD, rise, sw0, sx, sy, sz0, stairMatKey);
+      if (isZ) {
+        addBox(fixFrom, sw0, rise, treadD, sx, sy, sz, stairMatKey);
+      } else {
+        addBox(fixFrom, treadD, rise, sw0, sx, sy, sz, stairMatKey);
+      }
     }
 
     const tl = stair.topLanding;
@@ -1441,25 +1448,64 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   }
   [
     [2.65, 6.9],
-    [5.85, 6.9]
+    [5.85, 6.9],
+    [3.05, 10.65],
+    [5.45, 10.65],
+    [3.2, 13.5],
+    [5.3, 13.5],
+    [3.4, 15.1],
+    [4.95, 15.1]
   ].forEach(([ay, az]) => {
-    addBox(parent, 0.04, 0.42, 0.045, -0.02, ay, az, ironMat, false);
+    addBox(parent, 0.04, 0.42, 0.042, -0.02, ay, az, ironMat, false);
   });
 
-  // 9. Low brick-edged street planting strips + ornamental grass tufts + slender arching sapling (Photo 2)
+  // 8b. 1a / 135 West street South-West corner details (Photos 2 & 3)
+  // Grey utility box right at the 1b/135 seam
+  addBox(parent, 0.24, 0.72, 0.52, -0.13, 0.36, 6.68, getMaterial('zinc_metal'), true);
+  // South-West downspout & vintage Dutch corner lantern
+  const cornerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 4.95, 10), zincMat);
+  cornerPipe.position.set(-0.06, 2.475, 15.25);
+  cornerPipe.castShadow = true;
+  parent.add(cornerPipe);
+  addStreetLantern(parent, exteriorLights, -0.44, 4.72, 15.42);
+  // Cream ashlar SW corner pilaster / stepped gable trim
+  addBox(parent, 0.14, 7.62, 0.22, -0.06, 3.81, 17.82, getMaterial('cream_ashlar_stucco'), true);
+  addBox(parent, 0.34, 0.14, 0.42, -0.12, 7.62, 17.82, trimMat, true);
+
+  // 8c. 1c West street facade details (Photo 1): dark brown eaves cornice + corbels, vent pipe, green shutters & planting bed
+  addBox(parent, 0.36, 0.14, 8.9, -0.16, 5.72, -6.1, 'dark_timber_plank', true);
+  addBox(parent, 0.16, 0.1, 8.9, -0.08, 5.56, -6.1, 'dark_timber_plank', true);
+  for (let i = 0; i < 6; i++) {
+    const cz = -9.9 + i * 1.5;
+    addBox(parent, 0.24, 0.22, 0.1, -0.12, 5.54, cz, 'dark_timber_plank', true);
+  }
+  // Small galvanized roof vent pipe on 1c South-West edge
+  const vent1c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 10), zincMat);
+  vent1c.position.set(-0.05, 6.08, -2.55);
+  parent.add(vent1c);
+  // Dark forest-green wooden flanking shutters on 1c 1F right/South window (world z = -5.65..-4.69)
+  addBox(parent, 0.05, 1.56, 0.36, -0.035, 4.42, -5.85, doorGreen, true);
+  addBox(parent, 0.05, 1.56, 0.36, -0.035, 4.42, -4.49, doorGreen, true);
+
+  // 9. Low brick-edged street planting strips + ornamental grass tufts + slender arching sapling (Photo 2 & 1c Photo 1)
   const grassMat = new THREE.MeshStandardMaterial({ color: 0x2f4d2c, roughness: 0.9, flatShading: true });
   grassMat.userData = { disposable: true };
   [
     [-0.24, -1.25, 0.44, 0.8],
     [-0.24, 0.02, 0.42, 0.62],
-    [-0.24, 1.85, 0.42, 1.1]
+    [-0.24, 1.85, 0.42, 1.1],
+    [-0.24, -5.5, 0.46, 5.4]
   ].forEach(([bx, bz, bw, bd]) => {
     addBox(parent, bw, 0.08, bd, bx, 0.04, bz, brownMat, false);
     addBox(parent, bw - 0.06, 0.06, bd - 0.06, bx, 0.055, bz, 'dark_timber_plank', false);
-    const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), grassMat);
-    tuft.position.set(bx, 0.15, bz);
-    tuft.scale.set(1.0, 0.68, bd * 1.15);
-    parent.add(tuft);
+    const tuftCount = bd > 2 ? 3 : 1;
+    for (let t = 0; t < tuftCount; t++) {
+      const tz = bz + (tuftCount === 1 ? 0 : (t - 1) * (bd * 0.32));
+      const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), grassMat);
+      tuft.position.set(bx, 0.15, tz);
+      tuft.scale.set(1.0, 0.68, tuftCount === 1 ? bd * 1.15 : 1.5);
+      parent.add(tuft);
+    }
   });
 
   if (sf.sapling) {
@@ -1661,6 +1707,8 @@ export function buildHouseScene({
         : floorData.elevation + ceilH + (rc.yOffset || 0);
     const [rw, rh, rd] = rc.size;
     const cap = addBox(roofGroup, rw, rh, rd, rc.pos[0], yBase, rc.pos[1], rc.material || 'roof_dark');
+    if (rc.rotX) cap.rotation.x = rc.rotX;
+    if (rc.rotZ) cap.rotation.z = rc.rotZ;
     tagUnit(cap, rc.unitId);
   }
   houseRoot.add(roofGroup);

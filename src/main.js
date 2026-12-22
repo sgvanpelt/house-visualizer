@@ -45,12 +45,17 @@ const state = {
 // =========================================================================
 // 2. THREE.JS RENDERER, SCENE, CAMERA, ORBIT CONTROLS & LIGHTING
 // =========================================================================
+const isMobileDevice = window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches;
+const getTargetPixelRatio = () => Math.min(window.devicePixelRatio, isMobileDevice ? 1.25 : 2);
+
 const container3d = document.getElementById('viewport-3d');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: !isMobileDevice, powerPreference: 'high-performance' });
+renderer.setPixelRatio(getTargetPixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isMobileDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+// Cache static shadow maps — re-render only when scene geometry, visibility, or sun angle changes
+renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -73,7 +78,7 @@ const envSystem = createEnvironmentSystem(renderer, scene);
 
 // Phase 4 selective HDR bloom post-processing (tuned for mobile & desktop)
 const composer = new EffectComposer(renderer);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2));
+composer.setPixelRatio(getTargetPixelRatio());
 const renderPass = new RenderPass(scene, camera);
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
@@ -175,9 +180,9 @@ function focus3DOnActiveUnit() {
   const elev = getFloorData(state.floor).elevation;
   const { center, extent } = getActiveCenterAndExtent();
   const isAll = state.activeUnit === 'all';
-  const dist = isAll ? Math.max(15.5, extent * 1.05) : 8.1;
+  const dist = isAll ? Math.max(22.0, extent * 0.95) : Math.max(8.1, extent * 0.78);
   orbit.target.set(center[0], elev + 1.0, center[1]);
-  camera.position.set(center[0] + dist, elev + (isAll ? 14.5 : 9.4), center[1] + dist);
+  camera.position.set(center[0] + dist, elev + (isAll ? 18.0 : Math.max(9.4, dist * 0.85)), center[1] + dist);
   orbit.update();
 }
 
@@ -192,13 +197,12 @@ function focusExteriorOnActiveUnit() {
     }
     return;
   }
-  const [cx, cz] = um.center;
-  const midY = um.id === '135' ? 1.5 : um.id === '1a' ? 5.2 : 3.9;
-  const dist = um.id === '1b' ? 12.2 : 11.4;
+  const [, cz] = um.center;
+  const midY = um.id === '135' ? 1.8 : um.id === '1a' ? 5.0 : 4.1;
+  const dist = um.id === '135' ? 28.0 : um.id === '1a' ? 18.5 : um.id === '1c' ? 16.5 : 12.2;
   orbit.target.set(0.1, midY, cz);
-  camera.position.set(-dist, midY - 0.1, cz + (um.id === '1b' ? -0.9 : 0.4));
+  camera.position.set(-dist, midY + (um.id === '135' ? 3.5 : -0.1), cz + (um.id === '1b' ? -0.9 : 0.8));
   orbit.update();
-  void cx;
 }
 
 function rebuild3D() {
@@ -222,11 +226,14 @@ function applyVisibilityAndLighting() {
   for (const f of state.house.floors) {
     const layer = builtScene.layers[f.id];
     if (!layer) continue;
-    const showFloor = isExt || isIntOrWalk || (is3D && (state.showBothFloors || state.floor === f.id));
+    const isUnderground = f.elevation < -0.1;
+    const showFloor = (isExt && !isUnderground) || isIntOrWalk || (is3D && (state.showBothFloors || state.floor === f.id));
     layer.root.visible = showFloor;
     layer.ceilings.visible = isExt || isIntOrWalk || state.showCeilings;
-    layer.furniture.visible = state.showFurniture;
-    layer.lights.visible = isIntOrWalk || isExt;
+    // Skip occluded indoor furniture & contact shadows in Exterior street mode
+    layer.furniture.visible = isExt ? false : state.showFurniture;
+    // Only evaluate indoor PointLights for the active floor in Interior/Walk (0 indoor lights in Exterior/3D!)
+    layer.lights.visible = isIntOrWalk && state.floor === f.id;
   }
 
   for (const entry of builtScene.unitObjects || []) {
@@ -253,20 +260,26 @@ function applyVisibilityAndLighting() {
     shadowExtent: focus.extent
   });
 
-  // Warm interior practical lamps (brighten automatically toward dusk/evening)
+  // Warm interior practical lamps (hidden outside Interior/Walk to avoid fragment shader overhead)
   const lampBoost = 1.9 + (1 - dayFactor) * 4.4;
   for (const light of builtScene.interiorLights) {
-    light.intensity = isIntOrWalk || isExt ? lampBoost : 0.6;
+    light.intensity = isIntOrWalk ? lampBoost : 0.0;
   }
 
-  // Exterior architectural brick sconces (subtle by day, warm glow at dusk/night)
+  // Exterior architectural sconces & lanterns: completely toggle .visible off during bright day
+  // so Three.js removes them from the compiled PBR light loop (huge mobile GPU speedup!)
   const extBoost = 0.25 + (1 - dayFactor) * 2.6 + nightFactor * 1.4;
+  const enableExtLights = isExt && (dayFactor < 0.72 || nightFactor > 0.05);
   for (const light of builtScene.exteriorLights || []) {
-    light.intensity = isExt ? extBoost : 0.0;
+    light.visible = enableExtLights;
+    light.intensity = enableExtLights ? extBoost : 0.0;
   }
 
-  // Selective bloom intensity: whisper-light in 3D dollhouse, cozy glow on LEDs/sconces at dusk
-  bloomPass.strength = is3D ? 0.06 : 0.16 + nightFactor * 0.14;
+  // Selective bloom intensity: skip full HDR bloom pipeline in daytime on mobile or 3D dollhouse
+  bloomPass.strength = is3D ? 0.0 : isExt && dayFactor > 0.45 ? 0.0 : 0.14 + nightFactor * 0.16;
+
+  // Refresh cached shadow map whenever scene visibility, mode, unit, or sun angle updates
+  renderer.shadowMap.needsUpdate = true;
 }
 
 function updateBrandSubtitle() {
@@ -749,7 +762,7 @@ planEl.addEventListener('click', e => {
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  const pr = Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2);
+  const pr = getTargetPixelRatio();
   renderer.setPixelRatio(pr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(pr);
@@ -772,7 +785,11 @@ function animate() {
   }
 
   if (state.mode !== 'plan') {
-    composer.render();
+    if (bloomPass.strength > 0.01 && !(isMobileDevice && bloomPass.strength < 0.16)) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
   }
 }
 
