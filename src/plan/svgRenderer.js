@@ -369,12 +369,24 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
 }
 
 export function renderPlanSVG(svgEl, state) {
-  const { house, floor: fid, preset, selectedWallId, planPan, showFurniture, showDimensions, showLabels } = state;
+  const { house, floor: fid, preset, activeUnit = 'all', selectedWallId, planPan, showFurniture, showDimensions, showLabels } = state;
   const floorData = house.floors.find(f => f.id === fid);
   if (!floorData) return;
 
-  const rooms = floorData.rooms || [];
-  const walls = house.walls.filter(w => w.floor === fid && isActiveInPreset(w, preset));
+  const matchesUnit = item => activeUnit === 'all' || !item.unitId || item.unitId === activeUnit;
+  const rooms = (floorData.rooms || []).filter(matchesUnit);
+  const walls = (house.walls || []).filter(w => w.floor === fid && isActiveInPreset(w, preset) && matchesUnit(w));
+  const stairs = (house.stairs || []).filter(matchesUnit);
+  const fixtures = (house.fixtures || []).filter(matchesUnit);
+
+  const floorOvRaw = house.planOverlays?.[fid] || {};
+  const overlays = {
+    [fid]: {
+      infills: (floorOvRaw.infills || []).filter(matchesUnit),
+      annotations: (floorOvRaw.annotations || []).filter(matchesUnit),
+      dashedLines: (floorOvRaw.dashedLines || []).filter(matchesUnit)
+    }
+  };
 
   const scale = 82; // px per meter
   const ox = 195;
@@ -382,13 +394,23 @@ export function renderPlanSVG(svgEl, state) {
   const tx = x => ox + x * scale;
   const ty = z => oy + z * scale;
 
-  const vbW = 940;
-  const vbH = 1040;
+  // Dynamic viewBox centered on active unit (or full 4-unit row when 'all')
+  const unitMeta = activeUnit !== 'all' ? (house.unitsMeta || []).find(u => u.id === activeUnit) : null;
+  const focusBounds = unitMeta
+    ? unitMeta.bounds
+    : (house.estateBounds || { x1: 0, z1: 0, x2: house.footprint?.width || 6.2, z2: house.footprint?.depth || 6.4 });
+  const pad = activeUnit === 'all' ? 3.0 : 2.6;
+  const baseW = (focusBounds.x2 - focusBounds.x1 + pad * 2) * scale;
+  const baseH = (focusBounds.z2 - focusBounds.z1 + pad * 2) * scale;
+  const vbW = Math.max(940, baseW);
+  const vbH = Math.max(1040, baseH);
+  const cxPx = tx((focusBounds.x1 + focusBounds.x2) / 2);
+  const cyPx = ty((focusBounds.z1 + focusBounds.z2) / 2);
   const zoom = planPan.zoom;
   const vw = vbW / zoom;
   const vh = vbH / zoom;
-  const vx = (vbW - vw) / 2 - planPan.x;
-  const vy = (vbH - vh) / 2 - planPan.y;
+  const vx = cxPx - vw / 2 - planPan.x;
+  const vy = cyPx - vh / 2 - planPan.y;
   svgEl.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
 
   let out = `
@@ -413,13 +435,13 @@ export function renderPlanSVG(svgEl, state) {
   }
 
   // Structural infills, dashed overlays, annotations
-  out += renderPlanOverlays(house.planOverlays || {}, fid, preset, tx, ty, scale);
+  out += renderPlanOverlays(overlays, fid, preset, tx, ty, scale);
 
   // Parametric stairs schematic
-  out += renderStairs2D(house.stairs || [], fid, preset, tx, ty, scale);
+  out += renderStairs2D(stairs, fid, preset, tx, ty, scale);
 
   // Parametric fixtures & furniture icons (respects plan.show: 'always' | 'furniture')
-  out += renderFixtures2D(house.fixtures || [], fid, preset, showFurniture, tx, ty, scale);
+  out += renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale);
 
   // Walls + Openings (clickable)
   for (const w of walls) {
@@ -498,30 +520,46 @@ export function renderPlanSVG(svgEl, state) {
     }
   }
 
+  // Unit number callout pills along East margin when viewing All units
+  if (activeUnit === 'all' && showLabels && house.unitsMeta) {
+    for (const u of house.unitsMeta) {
+      if (!u.floors.includes(fid)) continue;
+      const midZ = (u.bounds.z1 + u.bounds.z2) / 2;
+      const bx = tx(u.bounds.x2 + 0.55);
+      const by = ty(midZ);
+      out += `<g><rect x="${bx - 24}" y="${by - 12}" width="48" height="24" rx="6" fill="#0f172a"/><text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${escapeXml(u.label)}</text></g>`;
+    }
+  }
+
   // Metric Dimensions, Scale Bar & North Arrow
   if (showDimensions) {
-    const fw = house.footprint?.width || 6.2;
-    const fd = house.footprint?.depth || 6.4;
+    const dimBounds = unitMeta ? unitMeta.bounds : { x1: 0, z1: 0, x2: house.footprint?.width || 6.2, z2: house.footprint?.depth || 6.4 };
+    const x1 = activeUnit === 'all' ? focusBounds.x1 : dimBounds.x1;
+    const z1 = activeUnit === 'all' ? focusBounds.z1 : dimBounds.z1;
+    const x2 = activeUnit === 'all' ? focusBounds.x2 : dimBounds.x2;
+    const z2 = activeUnit === 'all' ? focusBounds.z2 : dimBounds.z2;
+    const fw = x2 - x1;
+    const fd = z2 - z1;
     out += `
-      <line x1="${tx(0)}" y1="${ty(fd + 0.35)}" x2="${tx(fw)}" y2="${ty(fd + 0.35)}" stroke="#334155" stroke-width="1.2"/>
-      <line x1="${tx(0)}" y1="${ty(fd + 0.25)}" x2="${tx(0)}" y2="${ty(fd + 0.45)}" stroke="#334155" stroke-width="1.2"/>
-      <line x1="${tx(fw)}" y1="${ty(fd + 0.25)}" x2="${tx(fw)}" y2="${ty(fd + 0.45)}" stroke="#334155" stroke-width="1.2"/>
-      <text x="${tx(fw / 2)}" y="${ty(fd + 0.55)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${fw.toFixed(2)} m</text>
+      <line x1="${tx(x1)}" y1="${ty(z2 + 0.35)}" x2="${tx(x2)}" y2="${ty(z2 + 0.35)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(x1)}" y1="${ty(z2 + 0.25)}" x2="${tx(x1)}" y2="${ty(z2 + 0.45)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(x2)}" y1="${ty(z2 + 0.25)}" x2="${tx(x2)}" y2="${ty(z2 + 0.45)}" stroke="#334155" stroke-width="1.2"/>
+      <text x="${tx((x1 + x2) / 2)}" y="${ty(z2 + 0.55)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${fw.toFixed(2)} m</text>
 
-      <line x1="${tx(-0.48)}" y1="${ty(0)}" x2="${tx(-0.48)}" y2="${ty(fd)}" stroke="#334155" stroke-width="1.2"/>
-      <line x1="${tx(-0.58)}" y1="${ty(0)}" x2="${tx(-0.38)}" y2="${ty(0)}" stroke="#334155" stroke-width="1.2"/>
-      <line x1="${tx(-0.58)}" y1="${ty(fd)}" x2="${tx(-0.38)}" y2="${ty(fd)}" stroke="#334155" stroke-width="1.2"/>
-      <text x="${tx(-0.68)}" y="${ty(fd / 2)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ${tx(-0.68)} ${ty(fd / 2)})">${fd.toFixed(2)} m</text>
+      <line x1="${tx(x1 - 0.48)}" y1="${ty(z1)}" x2="${tx(x1 - 0.48)}" y2="${ty(z2)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(x1 - 0.58)}" y1="${ty(z1)}" x2="${tx(x1 - 0.38)}" y2="${ty(z1)}" stroke="#334155" stroke-width="1.2"/>
+      <line x1="${tx(x1 - 0.58)}" y1="${ty(z2)}" x2="${tx(x1 - 0.38)}" y2="${ty(z2)}" stroke="#334155" stroke-width="1.2"/>
+      <text x="${tx(x1 - 0.68)}" y="${ty((z1 + z2) / 2)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" transform="rotate(-90 ${tx(x1 - 0.68)} ${ty((z1 + z2) / 2)})">${fd.toFixed(2)} m</text>
 
       <!-- North Compass -->
-      <g transform="translate(${tx(fw + 0.55)}, ${ty(0.55)})">
+      <g transform="translate(${tx(x2 + 0.55)}, ${ty(z1 + 0.55)})">
         <circle r="18" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
         <polygon points="0,-12 5,4 0,0 -5,4" fill="#0f172a"/>
         <text y="-15" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">N</text>
       </g>
 
       <!-- Scale Bar (2m) -->
-      <g transform="translate(${tx(fw - 2.0)}, ${ty(fd + 0.85)})">
+      <g transform="translate(${tx(x2 - 2.0)}, ${ty(z2 + 0.85)})">
         <rect x="0" y="0" width="${scale}" height="6" fill="#0f172a"/>
         <rect x="${scale}" y="0" width="${scale}" height="6" fill="#fff" stroke="#0f172a" stroke-width="1"/>
         <text x="0" y="18" font-size="9.5" fill="#475569">0</text>

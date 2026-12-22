@@ -6,12 +6,14 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-import houseDataBaseline from './data/houseData.json';
+import { composeEstate, getUnitMeta } from './data/composeEstate.js';
 import { buildHouseScene } from './scene/buildHouse.js';
 import { createEnvironmentSystem } from './scene/environment.js';
 import { renderPlanSVG } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
 import { RenovationStudio } from './editor/renovationStudio.js';
+
+const houseDataBaseline = composeEstate();
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -22,6 +24,7 @@ function deepClone(obj) {
 // =========================================================================
 const state = {
   house: deepClone(houseDataBaseline),
+  activeUnit: houseDataBaseline.defaultUnit || '1b', // 'all' | '1c' | '1b' | '1a' | '135'
   preset: houseDataBaseline.activePreset || 'current', // 'current' | 'desired'
   mode: '3d', // 'plan' | '3d' | 'interior' | 'walk' | 'exterior'
   floor: '1F', // '0F' | '1F' | '2F'
@@ -96,7 +99,8 @@ let builtScene = {
   wallHitMeshes: [],
   collisionSegments: [],
   interiorLights: [],
-  exteriorLights: []
+  exteriorLights: [],
+  unitObjects: []
 };
 
 // =========================================================================
@@ -137,6 +141,66 @@ function getFloorData(fid) {
   return state.house.floors.find(f => f.id === fid) || state.house.floors[0];
 }
 
+function getActiveUnitMeta() {
+  return getUnitMeta(state.house, state.activeUnit);
+}
+
+function getActiveCenterAndExtent() {
+  const um = getActiveUnitMeta();
+  if (um) {
+    const w = um.bounds.x2 - um.bounds.x1;
+    const d = um.bounds.z2 - um.bounds.z1;
+    return {
+      center: um.center,
+      extent: Math.max(10.5, Math.max(w, d) * 1.65)
+    };
+  }
+  const eb = state.house.estateBounds || { x1: 0, z1: -7.22, x2: 6.2, z2: 12.08 };
+  const w = eb.x2 - eb.x1;
+  const d = eb.z2 - eb.z1;
+  return {
+    center: [(eb.x1 + eb.x2) / 2, (eb.z1 + eb.z2) / 2],
+    extent: Math.max(16, Math.max(w, d) * 0.85)
+  };
+}
+
+function getVisibleCameraPresets() {
+  const all = state.house.cameraPresets || [];
+  return all
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => state.activeUnit === 'all' || (p.unitId || '1b') === state.activeUnit);
+}
+
+function focus3DOnActiveUnit() {
+  const elev = getFloorData(state.floor).elevation;
+  const { center, extent } = getActiveCenterAndExtent();
+  const isAll = state.activeUnit === 'all';
+  const dist = isAll ? Math.max(15.5, extent * 1.05) : 8.1;
+  orbit.target.set(center[0], elev + 1.0, center[1]);
+  camera.position.set(center[0] + dist, elev + (isAll ? 14.5 : 9.4), center[1] + dist);
+  orbit.update();
+}
+
+function focusExteriorOnActiveUnit() {
+  const um = getActiveUnitMeta();
+  if (!um) {
+    const ep = state.house.exteriorPresets?.[0];
+    if (ep) {
+      camera.position.set(...ep.pos);
+      orbit.target.set(...ep.target);
+      orbit.update();
+    }
+    return;
+  }
+  const [cx, cz] = um.center;
+  const midY = um.id === '135' ? 1.5 : um.id === '1a' ? 5.2 : 3.9;
+  const dist = um.id === '1b' ? 12.2 : 11.4;
+  orbit.target.set(0.1, midY, cz);
+  camera.position.set(-dist, midY - 0.1, cz + (um.id === '1b' ? -0.9 : 0.4));
+  orbit.update();
+  void cx;
+}
+
 function rebuild3D() {
   builtScene = buildHouseScene({
     house: state.house,
@@ -153,6 +217,7 @@ function applyVisibilityAndLighting() {
   const isExt = state.mode === 'exterior';
   const isIntOrWalk = state.mode === 'interior' || state.mode === 'walk';
   const is3D = state.mode === '3d';
+  const showAllUnits = state.activeUnit === 'all' || isExt || isIntOrWalk;
 
   for (const f of state.house.floors) {
     const layer = builtScene.layers[f.id];
@@ -164,10 +229,18 @@ function applyVisibilityAndLighting() {
     layer.lights.visible = isIntOrWalk || isExt;
   }
 
+  for (const entry of builtScene.unitObjects || []) {
+    entry.obj.visible = showAllUnits || entry.unitId === state.activeUnit;
+  }
+
   if (builtScene.roofGroup) {
     builtScene.roofGroup.visible = isExt;
   }
   exteriorEnvGroup.visible = isExt || isIntOrWalk;
+
+  const focus = isExt || isIntOrWalk
+    ? { center: [3.1, 2.4], extent: 18 }
+    : getActiveCenterAndExtent();
 
   // Time-of-day sky dome, reflections, shadows & exposure
   const { dayFactor, nightFactor } = envSystem.update({
@@ -175,7 +248,9 @@ function applyVisibilityAndLighting() {
     is3D,
     isExt,
     isIntOrWalk,
-    showFog: state.showFog
+    showFog: state.showFog,
+    focusCenter: focus.center,
+    shadowExtent: focus.extent
   });
 
   // Warm interior practical lamps (brighten automatically toward dusk/evening)
@@ -194,6 +269,27 @@ function applyVisibilityAndLighting() {
   bloomPass.strength = is3D ? 0.06 : 0.16 + nightFactor * 0.14;
 }
 
+function updateBrandSubtitle() {
+  const sub = document.getElementById('brand-sub');
+  if (!sub) return;
+  const um = getActiveUnitMeta();
+  if (!um) {
+    sub.textContent = 'All 4 units · 1c · 1b · 1a/135';
+    return;
+  }
+  const w = (um.bounds.x2 - um.bounds.x1).toFixed(2);
+  const d = (um.bounds.z2 - um.bounds.z1).toFixed(2);
+  const tag = um.status === 'placeholder' ? 'shell' : `${w} × ${d} m`;
+  sub.textContent = `${um.label} · ${tag}`;
+}
+
+function updateUnitButtons() {
+  document.querySelectorAll('#unit-seg .btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.unit === state.activeUnit);
+  });
+  updateBrandSubtitle();
+}
+
 function updatePresetButtons() {
   document.querySelectorAll('#preset-seg .btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.preset === state.preset);
@@ -201,13 +297,18 @@ function updatePresetButtons() {
 }
 
 function updateFloorButtons() {
+  const um = getActiveUnitMeta();
   document.querySelectorAll('#floor-seg .btn').forEach(btn => {
+    const allowed = !um || um.floors.includes(btn.dataset.floor);
+    btn.disabled = !allowed;
     btn.classList.toggle('active', btn.dataset.floor === state.floor);
   });
 }
 
 function syncAllViews() {
+  updateUnitButtons();
   updatePresetButtons();
+  updateFloorButtons();
   rebuild3D();
   if (state.mode === 'plan') {
     renderPlanSVG(document.getElementById('plan-svg'), state);
@@ -228,6 +329,14 @@ function applyInteriorPreset(idx) {
   walkController.setLookAt(p.pos, p.lookAt);
   applyVisibilityAndLighting();
   renderBottomBar();
+}
+
+function stepVisibleInteriorPreset(delta) {
+  const visible = getVisibleCameraPresets();
+  if (!visible.length) return;
+  const curPos = Math.max(0, visible.findIndex(v => v.idx === state.interiorIdx));
+  const next = visible[(curPos + delta + visible.length) % visible.length];
+  applyInteriorPreset(next.idx);
 }
 
 function setMode(newMode) {
@@ -254,10 +363,7 @@ function setMode(newMode) {
       orbit.enabled = true;
       camera.fov = 48;
       camera.updateProjectionMatrix();
-      const elev = getFloorData(state.floor).elevation;
-      orbit.target.set(3.1, elev + 1.0, 3.1);
-      camera.position.set(11.2, elev + 9.4, 11.2);
-      orbit.update();
+      focus3DOnActiveUnit();
     } else if (newMode === 'exterior') {
       orbit.enabled = true;
       camera.fov = 46;
@@ -274,7 +380,9 @@ function setMode(newMode) {
         state.selectedWallId = null;
         rebuild3D();
       }
-      applyInteriorPreset(state.interiorIdx);
+      const visible = getVisibleCameraPresets();
+      const match = visible.find(v => v.idx === state.interiorIdx) || visible[0];
+      applyInteriorPreset(match ? match.idx : state.interiorIdx);
     }
     applyVisibilityAndLighting();
   }
@@ -377,9 +485,12 @@ function renderBottomBar() {
       e.target.previousElementSibling.textContent = formatHour(state.hour);
     };
   } else if (state.mode === 'interior' || state.mode === 'walk') {
-    const presets = state.house.cameraPresets || [];
-    const opts = presets
-      .map((p, i) => `<option value="${i}" ${i === state.interiorIdx ? 'selected' : ''}>${p.label}</option>`)
+    const visible = getVisibleCameraPresets();
+    const opts = visible
+      .map(({ p, idx }) => {
+        const prefix = state.activeUnit === 'all' ? `[${p.unitId || '1b'}] ` : '';
+        return `<option value="${idx}" ${idx === state.interiorIdx ? 'selected' : ''}>${prefix}${p.label}</option>`;
+      })
       .join('');
     bar.innerHTML = `
       <div class="ctrl-group">
@@ -396,8 +507,8 @@ function renderBottomBar() {
       </div>
       <span class="hint-badge">${state.mode === 'walk' ? 'WASD / Joystick + Drag to look' : 'Drag to look 360°'}</span>
     `;
-    bar.querySelector('#p-prev').onclick = () => applyInteriorPreset(state.interiorIdx - 1);
-    bar.querySelector('#p-next').onclick = () => applyInteriorPreset(state.interiorIdx + 1);
+    bar.querySelector('#p-prev').onclick = () => stepVisibleInteriorPreset(-1);
+    bar.querySelector('#p-next').onclick = () => stepVisibleInteriorPreset(1);
     bar.querySelector('#p-sel').onchange = e => applyInteriorPreset(parseInt(e.target.value, 10));
     bar.querySelector('#t-furn').onclick = () => {
       state.showFurniture = !state.showFurniture;
@@ -456,6 +567,39 @@ function renderBottomBar() {
 // =========================================================================
 // 7. TOPBAR, RAYCAST SELECTION & PLAN PAN/ZOOM LISTENERS
 // =========================================================================
+document.querySelectorAll('#unit-seg .btn').forEach(btn => {
+  btn.onclick = () => {
+    const nextUnit = btn.dataset.unit;
+    if (!nextUnit || nextUnit === state.activeUnit) return;
+    state.activeUnit = nextUnit;
+    state.planPan = { x: 0, y: 0, zoom: 1.0 };
+
+    const um = getActiveUnitMeta();
+    if (um && !um.floors.includes(state.floor)) {
+      state.floor = um.floors[0];
+    }
+
+    updateUnitButtons();
+    updateFloorButtons();
+
+    if (state.mode === 'plan') {
+      renderPlanSVG(document.getElementById('plan-svg'), state);
+    } else if (state.mode === '3d') {
+      focus3DOnActiveUnit();
+      applyVisibilityAndLighting();
+    } else if (state.mode === 'exterior') {
+      focusExteriorOnActiveUnit();
+      applyVisibilityAndLighting();
+    } else if (state.mode === 'interior' || state.mode === 'walk') {
+      const visible = getVisibleCameraPresets();
+      const match = visible.find(v => v.p.floor === state.floor) || visible[0];
+      if (match) applyInteriorPreset(match.idx);
+    }
+    renderBottomBar();
+    showToast(um ? `Focused ${um.label} — ${um.role}` : 'Showing all 4 units (1c · 1b · 1a/135)');
+  };
+});
+
 document.querySelectorAll('#preset-seg .btn').forEach(btn => {
   btn.onclick = () => {
     state.preset = btn.dataset.preset;
@@ -463,7 +607,7 @@ document.querySelectorAll('#preset-seg .btn').forEach(btn => {
     const label = state.house.renovationPresets?.[state.preset]?.label || state.preset;
     showToast(
       state.preset === 'desired'
-        ? `Switched to ${label} (1.04 Bath, 1.05/1.02 Openings & 1.07 Hall)`
+        ? `Switched to ${label} (1b: 1.04 Bath, 1.05/1.02 Openings & 1.07 Hall)`
         : `Switched to ${label}`
     );
   };
@@ -471,19 +615,18 @@ document.querySelectorAll('#preset-seg .btn').forEach(btn => {
 
 document.querySelectorAll('#floor-seg .btn').forEach(btn => {
   btn.onclick = () => {
+    if (btn.disabled) return;
     state.floor = btn.dataset.floor;
     updateFloorButtons();
     if (state.mode === 'plan') {
       renderPlanSVG(document.getElementById('plan-svg'), state);
     } else if (state.mode === '3d') {
-      const elev = getFloorData(state.floor).elevation;
-      orbit.target.set(3.1, elev + 1.0, 3.1);
-      camera.position.set(11.2, elev + 9.4, 11.2);
-      orbit.update();
+      focus3DOnActiveUnit();
       applyVisibilityAndLighting();
     } else if (state.mode === 'interior' || state.mode === 'walk') {
-      const match = (state.house.cameraPresets || []).findIndex(p => p.floor === state.floor);
-      if (match >= 0) applyInteriorPreset(match);
+      const visible = getVisibleCameraPresets();
+      const match = visible.find(v => v.p.floor === state.floor);
+      if (match) applyInteriorPreset(match.idx);
     }
   };
 });

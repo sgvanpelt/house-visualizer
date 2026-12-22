@@ -1531,6 +1531,14 @@ export function buildHouseScene({
   const collisionSegments = [];
   const interiorLights = [];
   const exteriorLights = [];
+  const unitObjects = [];
+
+  const tagUnit = (obj, unitId) => {
+    const uid = unitId || '1b';
+    obj.userData.unitId = uid;
+    unitObjects.push({ obj, unitId: uid });
+    return obj;
+  };
 
   const overrides = house.renovationPresets?.[preset]?.roomOverrides || {};
   const floorsById = getFloorMap(house);
@@ -1574,20 +1582,24 @@ export function buildHouseScene({
 
     // Build room floor slabs, ceiling slabs, and practical interior lights
     for (const room of floorData.rooms) {
+      const uid = room.unitId || '1b';
+      const roomCeilH = room.unitCeilingHeight ?? floorData.ceilingHeight;
       const yBase = floorData.elevation + (room.floorOffset || 0);
       const effectiveFloorMat = overrides[room.id]?.floorMaterial || room.floorMaterial;
 
       const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
+      tagUnit(floorSlab, uid);
       groupSet.floors.add(floorSlab);
 
       if (room.hasCeilingSlab !== false) {
         const ceilSlab = createRoomSlab(
           room,
           0.08,
-          floorData.elevation + floorData.ceilingHeight + 0.04,
+          floorData.elevation + roomCeilH + 0.04,
           'white_plaster',
           false
         );
+        tagUnit(ceilSlab, uid);
         groupSet.ceilings.add(ceilSlab);
       }
 
@@ -1600,7 +1612,8 @@ export function buildHouseScene({
           cl.distance ?? 9.2,
           cl.decay ?? 1.5
         );
-        pl.position.set(cx, floorData.elevation + floorData.ceilingHeight + (cl.yOffset ?? -0.28), cz);
+        pl.position.set(cx, floorData.elevation + roomCeilH + (cl.yOffset ?? -0.28), cz);
+        tagUnit(pl, uid);
         groupSet.lights.add(pl);
         interiorLights.push(pl);
 
@@ -1609,7 +1622,8 @@ export function buildHouseScene({
             new THREE.CylinderGeometry(0.11, 0.11, 0.025, 16),
             getMaterial('led_warm')
           );
-          disc.position.set(cx, floorData.elevation + floorData.ceilingHeight - 0.014, cz);
+          disc.position.set(cx, floorData.elevation + roomCeilH - 0.014, cz);
+          tagUnit(disc, uid);
           groupSet.ceilings.add(disc);
         }
       }
@@ -1630,6 +1644,7 @@ export function buildHouseScene({
     const floorData = floorsById[wall.floor];
     if (!floorData || !layers[wall.floor]) continue;
     const wallGroup = buildWallMesh(wall, floorData, wallContext);
+    tagUnit(wallGroup, wall.unitId);
     layers[wall.floor].walls.add(wallGroup);
   }
 
@@ -1639,21 +1654,53 @@ export function buildHouseScene({
   for (const rc of house.exterior?.roofCaps || []) {
     const floorData = floorsById[rc.floor];
     if (!floorData) continue;
+    const ceilH = rc.unitCeilingHeight ?? floorData.ceilingHeight;
     const yBase =
       rc.anchorY === 'floor'
         ? floorData.elevation + (rc.yOffset || 0)
-        : floorData.elevation + floorData.ceilingHeight + (rc.yOffset || 0);
+        : floorData.elevation + ceilH + (rc.yOffset || 0);
     const [rw, rh, rd] = rc.size;
-    addBox(roofGroup, rw, rh, rd, rc.pos[0], yBase, rc.pos[1], rc.material || 'roof_dark');
+    const cap = addBox(roofGroup, rw, rh, rd, rc.pos[0], yBase, rc.pos[1], rc.material || 'roof_dark');
+    tagUnit(cap, rc.unitId);
   }
   houseRoot.add(roofGroup);
 
-  // Build stairs, fixtures/furniture, and exterior environment from houseData.json
+  // Helper to tag all newly appended children across any layer during stair/fixture builds
+  const snapshotLayerCounts = () => {
+    const counts = {};
+    for (const [fid, gs] of Object.entries(layers)) {
+      counts[fid] = {
+        floors: gs.floors.children.length,
+        walls: gs.walls.children.length,
+        ceilings: gs.ceilings.children.length,
+        fixtures: gs.fixtures.children.length,
+        furniture: gs.furniture.children.length,
+        lights: gs.lights.children.length
+      };
+    }
+    return counts;
+  };
+  const tagNewLayerChildren = (before, unitId) => {
+    for (const [fid, gs] of Object.entries(layers)) {
+      for (const lk of ['floors', 'walls', 'ceilings', 'fixtures', 'furniture', 'lights']) {
+        const arr = gs[lk].children;
+        for (let i = before[fid][lk]; i < arr.length; i++) {
+          tagUnit(arr[i], unitId);
+        }
+      }
+    }
+  };
+
+  // Build stairs, fixtures/furniture, and exterior environment from houseData/estate
   for (const stair of house.stairs || []) {
+    const before = snapshotLayerCounts();
     buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
+    tagNewLayerChildren(before, stair.unitId);
   }
   for (const fx of house.fixtures || []) {
+    const before = snapshotLayerCounts();
     buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset);
+    tagNewLayerChildren(before, fx.unitId);
   }
   buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, house.exterior || {}, floorsById);
 
@@ -1664,6 +1711,7 @@ export function buildHouseScene({
     wallHitMeshes,
     collisionSegments,
     interiorLights,
-    exteriorLights
+    exteriorLights,
+    unitObjects
   };
 }

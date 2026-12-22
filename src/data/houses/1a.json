@@ -1,0 +1,320 @@
+{
+  "schemaVersion": "1.2.0",
+  "id": "1a",
+  "label": "1a",
+  "role": "House above 135 (1F/2F)",
+  "status": "placeholder",
+  "name": "1a Residence (Shell)",
+  "units": "meters",
+  "footprint": {
+    "width": 6.2,
+    "depth": 5.6
+  },
+  "notes": "Upper residence above 135 store, right (South) of 1b. Cream ashlar stucco street facade. Replace shell with real schematics/photos when ready.",
+  "floors": [
+    {
+      "id": "1F",
+      "label": "1st Floor",
+      "elevation": 2.9,
+      "ceilingHeight": 2.75,
+      "slabThickness": 0.2,
+      "rooms": [
+        {
+          "id": "1a_1f_shell",
+          "name": "1a 1F (Shell)",
+          "bounds": {
+            "x1": 0.18,
+            "z1": 0.18,
+            "x2": 6.02,
+            "z2": 5.42
+          },
+          "labelPos": [
+            3.1,
+            2.8
+          ],
+          "floorMaterial": "warm_oak_laminate",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#f1f5f9",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "placeholder shell · awaiting schematics"
+        }
+      ]
+    },
+    {
+      "id": "2F",
+      "label": "2nd Floor",
+      "elevation": 5.85,
+      "ceilingHeight": 1.52,
+      "slabThickness": 0.2,
+      "rooms": [
+        {
+          "id": "1a_2f_shell",
+          "name": "1a 2F (Shell)",
+          "bounds": {
+            "x1": 0.18,
+            "z1": 0.18,
+            "x2": 6.02,
+            "z2": 5.42
+          },
+          "labelPos": [
+            3.1,
+            2.8
+          ],
+          "floorMaterial": "warm_oak_laminate",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#f1f5f9",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "placeholder shell · awaiting schematics"
+        }
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "1a_w_1f_north",
+      "floor": "1F",
+      "name": "1a 1F North Party Wall (to 1b)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 0.09,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_1f_south",
+      "floor": "1F",
+      "name": "1a 1F South Wall",
+      "x1": 0.09,
+      "z1": 5.51,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    },
+    {
+      "id": "1a_w_1f_west",
+      "floor": "1F",
+      "name": "1a 1F Street Facade (West)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 5.51,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": [
+        {
+          "id": "1a_win_1f_street",
+          "type": "window",
+          "offset": 0.5,
+          "width": 1.12,
+          "sill": 0.78,
+          "height": 1.48,
+          "style": "double_casement_white"
+        }
+      ]
+    },
+    {
+      "id": "1a_w_1f_east",
+      "floor": "1F",
+      "name": "1a 1F Rear Wall (East)",
+      "x1": 6.11,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_north",
+      "floor": "2F",
+      "name": "1a 2F North Party Wall (to 1b)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 0.09,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_south",
+      "floor": "2F",
+      "name": "1a 2F South Wall",
+      "x1": 0.09,
+      "z1": 5.51,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_west",
+      "floor": "2F",
+      "name": "1a 2F Street Facade (West)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 5.51,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_east",
+      "floor": "2F",
+      "name": "1a 2F Rear Wall (East)",
+      "x1": 6.11,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    }
+  ],
+  "stairs": [],
+  "fixtures": [
+    {
+      "id": "1a_spandrel_1f",
+      "floor": "1F",
+      "roomId": "1a_1f_shell",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.09,
+        2.8
+      ],
+      "yOffset": -0.2,
+      "size": [
+        0.2,
+        0.2,
+        5.6
+      ],
+      "material": "cream_ashlar_stucco",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_spandrel_2f",
+      "floor": "2F",
+      "roomId": "1a_2f_shell",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.09,
+        2.8
+      ],
+      "yOffset": -0.2,
+      "size": [
+        0.2,
+        0.2,
+        5.6
+      ],
+      "material": "cream_ashlar_stucco",
+      "params": {
+        "castShadow": false
+      }
+    }
+  ],
+  "planOverlays": {
+    "1F": {
+      "infills": [],
+      "annotations": [],
+      "dashedLines": []
+    },
+    "2F": {
+      "infills": [],
+      "annotations": [],
+      "dashedLines": []
+    }
+  },
+  "exterior": {
+    "roofCaps": [
+      {
+        "id": "1a_roof_cap",
+        "floor": "2F",
+        "yOffset": 0.1,
+        "pos": [
+          3.1,
+          2.8
+        ],
+        "size": [
+          6.22,
+          0.18,
+          5.62
+        ],
+        "material": "roof_dark"
+      }
+    ]
+  },
+  "renovationPresets": {
+    "current": {
+      "label": "Current Reality",
+      "roomOverrides": {}
+    },
+    "desired": {
+      "label": "Desired Renovation",
+      "roomOverrides": {}
+    }
+  },
+  "cameraPresets": [
+    {
+      "id": "1a_1f_view",
+      "floor": "1F",
+      "label": "1a 1F (Shell)",
+      "pos": [
+        1.1,
+        4.45,
+        2.8
+      ],
+      "lookAt": [
+        5.4,
+        4.35,
+        2.8
+      ]
+    },
+    {
+      "id": "1a_2f_view",
+      "floor": "2F",
+      "label": "1a 2F (Shell)",
+      "pos": [
+        1.1,
+        6.85,
+        2.8
+      ],
+      "lookAt": [
+        5.4,
+        6.75,
+        2.8
+      ]
+    }
+  ]
+}

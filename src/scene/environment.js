@@ -175,7 +175,7 @@ export function createEnvironmentSystem(renderer, scene) {
   fillLight.position.set(11, 8, -9);
   scene.add(fillLight);
 
-  function update({ hour, is3D, isExt, isIntOrWalk, showFog }) {
+  function update({ hour, is3D, isExt, isIntOrWalk, showFog, focusCenter = [3.1, 3.1], shadowExtent = 10.5 }) {
     // Solar elevation & azimuth across 6:00 AM - 10:00 PM
     const solarPhase = (hour - 6) / 13.5; // peak around 12:45, sunset around 19:30
     const rawElev = Math.sin(clamp01(solarPhase) * Math.PI);
@@ -183,13 +183,25 @@ export function createEnvironmentSystem(renderer, scene) {
     const goldenFactor = clamp01(1 - Math.abs(dayFactor - 0.24) / 0.28) * (hour >= 16 || hour <= 8.5 ? 1 : 0.35);
     const nightFactor = clamp01(1 - dayFactor * 2.2);
 
+    const cx = focusCenter[0];
+    const cz = focusCenter[1];
+    if (sunLight.shadow.camera.right !== shadowExtent) {
+      sunLight.shadow.camera.left = -shadowExtent;
+      sunLight.shadow.camera.right = shadowExtent;
+      sunLight.shadow.camera.top = shadowExtent;
+      sunLight.shadow.camera.bottom = -shadowExtent;
+      sunLight.shadow.camera.far = Math.max(42, shadowExtent * 3.8);
+      sunLight.shadow.camera.updateProjectionMatrix();
+    }
+
     const azimuth = ((hour - 6) / 13.5) * Math.PI * 1.15 - 0.15;
     const sunDir = new THREE.Vector3(
       Math.cos(azimuth) * -13.5,
       1.8 + dayFactor * 15.0,
-      Math.sin(azimuth) * 11.0 + 3.1
+      Math.sin(azimuth) * 11.0
     );
-    sunLight.position.set(3.1 + sunDir.x, 3.6 + sunDir.y, 3.1 + sunDir.z);
+    sunLight.target.position.set(cx, 3.6, cz);
+    sunLight.position.set(cx + sunDir.x, 3.6 + sunDir.y, cz + sunDir.z);
 
     // Sun & hemisphere lighting balance
     const sunColor = lerpColor(

@@ -15,8 +15,16 @@
   <header class="topbar">
     <div class="pill brand">
       <div>
-        <div class="brand-title">Dutch Bovenwoning</div>
-        <div class="brand-sub">6.20 &times; 6.40 m &middot; 3 Levels (0F / 1F / 2F)</div>
+        <div class="brand-title">Townhouse Row</div>
+        <div class="brand-sub" id="brand-sub">1b &middot; 6.20 &times; 6.40 m</div>
+      </div>
+      <div class="divider"></div>
+      <div class="seg" id="unit-seg" title="Switch active house/unit">
+        <button class="btn btn-sm" data-unit="all" title="Show all 4 units side by side">All</button>
+        <button class="btn btn-sm" data-unit="1c" title="1c — North House (connected via terrace)">1c</button>
+        <button class="btn btn-sm active" data-unit="1b" title="1b — Main House (between 1a & 1c)">1b</button>
+        <button class="btn btn-sm" data-unit="1a" title="1a — House above 135 (1F/2F)">1a</button>
+        <button class="btn btn-sm" data-unit="135" title="135 — Store (0F, under 1a)">135</button>
       </div>
       <div class="divider"></div>
       <div class="seg" id="preset-seg" title="Switch between Current Reality and Desired Renovation">

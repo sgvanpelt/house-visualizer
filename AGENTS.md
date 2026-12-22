@@ -19,7 +19,7 @@ Operational guide for coding and verification agents working in this repository.
 | Dev server | `npm run dev` | Runs `vite` with `server: { host: true, port: 5173 }` → `http://localhost:5173` |
 | Production build | `npm run build` | Bundles static site to `dist/` (`sourcemap: false`) |
 | Preview build | `npm run preview` | Runs `vite preview --host` (serves `dist/`, default port `4173`) |
-| Automated tests | `npm test` / `npm run test:watch` | Runs 11 Vitest unit tests in `tests/` (`houseData.test.js`, `helpers.test.js`) |
+| Automated tests | `npm test` / `npm run test:watch` | Runs 16 Vitest unit tests in `tests/` (`houseData.test.js`, `helpers.test.js`) |
 | Lint | `npm run lint` (`eslint .`) | ESLint flat config (`eslint.config.js`) with `@eslint/js` recommended rules |
 
 Verification relies on `npm run build` plus visual/interactive checks via the `verify-project` skill (`.agents/skills/verify-project/SKILL.md`).
@@ -28,8 +28,16 @@ Verification relies on `npm run build` plus visual/interactive checks via the `v
 
 Keep edits scoped to the layer responsible for the task. Do not cross boundaries without updating [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
-### Data / Single Source of Truth
-- **`src/data/houseData.json`** (`schemaVersion: "1.2.0"`): Single source of truth for floors, rooms (`planFill`/`hasCeilingSlab`/`ceilingLight`), walls, openings, stairs (4 entries incl. 14-step `stair_1f_to_2f`), fixtures (91 entries), `planOverlays`, `exterior` (roofCaps/landscaping/lights), `renovationPresets` (`current` / `desired`), `cameraPresets`, and `exteriorPresets`. All parametric layout changes belong here so `Plan`, `3D`, `Interior`, `Walk`, and `Exterior` stay synchronized.
+### Data / Single Source of Truth (Multi-Unit Schema `2.0.0`)
+Each real-life property unit lives in its own JSON file so edits stay unambiguous:
+- **`src/data/estate.json`** (`schemaVersion: "2.0.0"`): Row manifest defining unit IDs, street offsets `[ox, oz]`, `defaultUnit` (`"1b"`), and shared `exteriorPresets`.
+- **`src/data/composeEstate.js`**: Merges `estate.json` + all 4 unit JSONs into one unified runtime world (offset translation, `unitId` tagging, per-unit `unitCeilingHeight`/`wall.height`, tallest-unit floor `ceilingHeight`, and `getUnitMeta()`).
+- **`src/data/houses/135.json`**: Store (`0F`), right/South of `1b`, directly beneath `1a` (`offset: [0, 6.48]`, `placeholder`).
+- **`src/data/houses/1a.json`**: Residence (`1F`/`2F`) above `135`, right/South of `1b` (`offset: [0, 6.48]`, `2F` height `1.52 m`, `placeholder`).
+- **`src/data/houses/1b.json`**: Modeled main house (`0F`/`1F`/`2F`) between `1a`/`135` and `1c` (`offset: [0, 0]`, `modeled` — stairs, 91 fixtures, rich street exterior base).
+- **`src/data/houses/1c.json`**: North house (`0F`/`1F`/`2F`), left of `1b`, connected via terrace/bar (`offset: [0, -7.22]`, `2F` height `1.72 m`, `placeholder`).
+
+All parametric layout changes belong in the corresponding `src/data/houses/<id>.json` so `Plan`, `3D`, `Interior`, `Walk`, and `Exterior` stay synchronized.
 
 ### 3D Scene, Materials & Collision (3D Owner)
 - **`src/scene/buildHouse.js`** (1003 lines): Assembles per-floor `THREE.Group` layers (`floors`, `walls`, `ceilings`, `fixtures`, `furniture`, `lights`), roof cap, procedural stairs/fixtures, and exterior environment.
@@ -40,7 +48,7 @@ Keep edits scoped to the layer responsible for the task. Do not cross boundaries
 - **`src/walk/collision.js`** (174 lines): First-person `WalkController` (look drag, `WASD`/Arrow keys, mobile joystick, axis-independent 2D wall-sliding collision).
 
 ### UI, 2D Plan & App Shell (UI Owner)
-- **`index.html`** (142 lines): Static DOM skeleton for `#viewport-3d`, `#viewport-plan`, topbar (`#preset-seg`, `#floor-seg`, `#mode-seg`), `#bottombar`, `#joystick-zone`, `#renovate-drawer`, and `#toast`.
+- **`index.html`**: Static DOM skeleton for `#viewport-3d`, `#viewport-plan`, topbar (`#unit-seg`, `#preset-seg`, `#floor-seg`, `#mode-seg`), `#bottombar`, `#joystick-zone`, `#renovate-drawer`, and `#toast`.
 - **`src/styles/main.css`** (591 lines): Theme tokens, floating glass HUD, responsive layout, drawer, joystick, and toast styling.
 - **`src/main.js`** (638 lines): App `state`, Three.js `WebGLRenderer`/`EffectComposer`/`OrbitControls` bootstrap, `rebuild3D()`/`applyVisibilityAndLighting()`, mode switching, bottombar template rendering, 3D raycast wall selection, 2D plan pan/zoom/pinch/click handlers, and `requestAnimationFrame` loop.
 - **`src/plan/svgRenderer.js`** (325 lines): Parametric 2D CAD SVG renderer (room fills, stair schematics, toggleable furniture/dimensions/labels, wall opening symbols, click targets via `.wall-svg[data-wall-id]`).

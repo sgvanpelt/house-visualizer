@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.2.0",
+  "id": "135",
+  "label": "135",
+  "role": "Store (0F, under 1a)",
+  "status": "placeholder",
+  "name": "135 Store (Shell)",
+  "units": "meters",
+  "footprint": {
+    "width": 6.2,
+    "depth": 5.6
+  },
+  "notes": "Ground-floor retail store right (South) of 1b, beneath 1a. Replace shell with real schematics/photos when ready.",
+  "floors": [
+    {
+      "id": "0F",
+      "label": "0F Store",
+      "elevation": 0,
+      "ceilingHeight": 2.7,
+      "slabThickness": 0.2,
+      "rooms": [
+        {
+          "id": "135_0f_store",
+          "name": "135 Store (Shell)",
+          "bounds": {
+            "x1": 0.18,
+            "z1": 0.18,
+            "x2": 6.02,
+            "z2": 5.42
+          },
+          "labelPos": [
+            3.1,
+            2.8
+          ],
+          "floorMaterial": "large_warm_grey_concrete_tile",
+          "ceilingMaterial": "white_plaster",
+          "planFill": "#fef3c7",
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true
+          },
+          "blueprintNote": "placeholder shell · awaiting schematics"
+        }
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "135_w_0f_north",
+      "floor": "0F",
+      "name": "135 North Party Wall (to 1b)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 0.09,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "135_w_0f_south",
+      "floor": "0F",
+      "name": "135 South Wall",
+      "x1": 0.09,
+      "z1": 5.51,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    },
+    {
+      "id": "135_w_0f_west",
+      "floor": "0F",
+      "name": "135 Street Facade (West)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 5.51,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": [
+        {
+          "id": "135_win_0f_street",
+          "type": "window",
+          "offset": 0.78,
+          "width": 1.22,
+          "sill": 0.96,
+          "height": 1.54,
+          "style": "double_casement_white"
+        }
+      ]
+    },
+    {
+      "id": "135_w_0f_east",
+      "floor": "0F",
+      "name": "135 Rear Wall (East)",
+      "x1": 6.11,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 5.51,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    }
+  ],
+  "stairs": [],
+  "fixtures": [
+    {
+      "id": "135_plinth_black",
+      "floor": "0F",
+      "roomId": "135_0f_store",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        -0.02,
+        2.8
+      ],
+      "size": [
+        0.04,
+        0.34,
+        5.6
+      ],
+      "material": "plinth_black",
+      "params": {
+        "castShadow": false
+      }
+    }
+  ],
+  "planOverlays": {
+    "0F": {
+      "infills": [],
+      "annotations": [],
+      "dashedLines": []
+    }
+  },
+  "exterior": {
+    "roofCaps": []
+  },
+  "renovationPresets": {
+    "current": {
+      "label": "Current Reality",
+      "roomOverrides": {}
+    },
+    "desired": {
+      "label": "Desired Renovation",
+      "roomOverrides": {}
+    }
+  },
+  "cameraPresets": [
+    {
+      "id": "135_store_view",
+      "floor": "0F",
+      "label": "135 Store (Shell)",
+      "pos": [
+        1.1,
+        1.55,
+        2.8
+      ],
+      "lookAt": [
+        5.4,
+        1.45,
+        2.8
+      ]
+    }
+  ]
+}

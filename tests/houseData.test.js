@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { composeEstate, getUnitMeta, estateManifest, UNIT_DATA } from '../src/data/composeEstate.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const houseData = JSON.parse(
-  readFileSync(resolve(__dirname, '../src/data/houseData.json'), 'utf8')
-);
+const houseData = composeEstate();
 
 const VALID_OPENING_TYPES = new Set(['door', 'window', 'passage']);
 const VALID_PRESETS = new Set(Object.keys(houseData.renovationPresets || {}));
@@ -47,13 +42,51 @@ function expectMaterialStrings(obj) {
   }
 }
 
-describe('houseData.json structural & referential integrity', () => {
-  it('defines schemaVersion 1.2.0, units, and positive footprint dimensions', () => {
-    expect(houseData.schemaVersion).toBe('1.2.0');
+describe('composed estate structural & referential integrity', () => {
+  it('defines schemaVersion 2.0.0, all 4 real-life units, and positive footprint dimensions', () => {
+    expect(houseData.schemaVersion).toBe('2.0.0');
     expect(houseData.units).toBe('meters');
+    expect(houseData.defaultUnit).toBe('1b');
     expect(houseData.footprint).toBeDefined();
     expect(houseData.footprint.width).toBeGreaterThan(0);
     expect(houseData.footprint.depth).toBeGreaterThan(0);
+
+    const ids = houseData.unitsMeta.map(u => u.id).sort();
+    expect(ids).toEqual(['135', '1a', '1b', '1c']);
+    expect(Object.keys(UNIT_DATA).sort()).toEqual(['135', '1a', '1b', '1c']);
+    expect(estateManifest.houses.length).toBe(4);
+  });
+
+  it('keeps 135 directly beneath 1a, 1b at origin, and 1c north of 1b with accurate unit ceilings', () => {
+    const u135 = getUnitMeta(houseData, '135');
+    const u1a = getUnitMeta(houseData, '1a');
+    const u1b = getUnitMeta(houseData, '1b');
+    const u1c = getUnitMeta(houseData, '1c');
+
+    expect(u135.offset).toEqual([0, 6.48]);
+    expect(u1a.offset).toEqual([0, 6.48]);
+    expect(u1b.offset).toEqual([0, 0]);
+    expect(u1c.offset).toEqual([0, -7.22]);
+
+    expect(u135.floors).toEqual(['0F']);
+    expect(u1a.floors).toEqual(['1F', '2F']);
+    expect(u1b.floors).toEqual(['0F', '1F', '2F']);
+    expect(u1c.floors).toEqual(['0F', '1F', '2F']);
+
+    expect(getUnitMeta(houseData, 'all')).toBeNull();
+    expect(getUnitMeta(houseData, null)).toBeNull();
+
+    // Shared 2F ceilingHeight preserves tallest unit (1b = 2.15m) while room unitCeilingHeight preserves each unit
+    const floor2F = houseData.floors.find(f => f.id === '2F');
+    expect(floor2F.ceilingHeight).toBe(2.15);
+    expect(floor2F.rooms.find(r => r.unitId === '1a').unitCeilingHeight).toBe(1.52);
+    expect(floor2F.rooms.find(r => r.unitId === '1c').unitCeilingHeight).toBe(1.72);
+    expect(floor2F.rooms.find(r => r.unitId === '1b').unitCeilingHeight).toBe(2.15);
+
+    // 1b core modeled assets remain intact
+    const stair1b = houseData.stairs.find(s => s.id === 'stair_1f_to_2f');
+    expect(stair1b?.steps).toBe(14);
+    expect(houseData.fixtures.filter(f => f.unitId === '1b').length).toBeGreaterThanOrEqual(90);
   });
 
   it('orders floors strictly ascending by elevation with unique IDs and valid rooms', () => {
@@ -324,6 +357,9 @@ describe('houseData.json structural & referential integrity', () => {
 
     expect(Array.isArray(ext.ground.size) && ext.ground.size.every(n => n > 0)).toBe(true);
     expect(isFiniteVec2(ext.ground.pos)).toBe(true);
+    expect(ext.roofCaps.some(rc => rc.unitId === '1b')).toBe(true);
+    expect(ext.roofCaps.some(rc => rc.unitId === '1a')).toBe(true);
+    expect(ext.roofCaps.some(rc => rc.unitId === '1c')).toBe(true);
     for (const list of [ext.street, ext.neighbors, ext.foundation]) {
       for (const box of list || []) {
         expect(isFiniteVec2(box.pos)).toBe(true);

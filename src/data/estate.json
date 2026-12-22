@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "2.0.0",
+  "name": "Dutch Townhouse Row (135 · 1a · 1b · 1c)",
+  "activePreset": "current",
+  "defaultUnit": "1b",
+  "units": "meters",
+  "houses": [
+    {
+      "id": "135",
+      "label": "135",
+      "role": "Store (0F, under 1a)",
+      "file": "./houses/135.json",
+      "offset": [
+        0,
+        6.48
+      ],
+      "status": "placeholder"
+    },
+    {
+      "id": "1a",
+      "label": "1a",
+      "role": "House above 135 (1F/2F)",
+      "file": "./houses/1a.json",
+      "offset": [
+        0,
+        6.48
+      ],
+      "status": "placeholder"
+    },
+    {
+      "id": "1b",
+      "label": "1b",
+      "role": "Main House (between 1a & 1c)",
+      "file": "./houses/1b.json",
+      "offset": [
+        0,
+        0
+      ],
+      "status": "modeled"
+    },
+    {
+      "id": "1c",
+      "label": "1c",
+      "role": "North House (connected via terrace)",
+      "file": "./houses/1c.json",
+      "offset": [
+        0,
+        -7.22
+      ],
+      "status": "placeholder"
+    }
+  ],
+  "exteriorPresets": [
+    {
+      "id": "ext_row",
+      "label": "Full Row (1c · 1b · 1a/135)",
+      "pos": [
+        -19.5,
+        5.2,
+        2.4
+      ],
+      "target": [
+        1.2,
+        4,
+        2.4
+      ]
+    },
+    {
+      "id": "ext_front",
+      "label": "1b Front Street Facade",
+      "pos": [
+        -12.2,
+        3.8,
+        2.3
+      ],
+      "target": [
+        0.1,
+        4.1,
+        2.3
+      ]
+    },
+    {
+      "id": "ext_west",
+      "label": "1b Main Facade (Photo 1)",
+      "pos": [
+        -10.4,
+        2.7,
+        3.5
+      ],
+      "target": [
+        0.1,
+        4.2,
+        3.2
+      ]
+    },
+    {
+      "id": "ext_bar_street",
+      "label": "1b North Extension (Photo 2)",
+      "pos": [
+        -8.2,
+        2.2,
+        -0.4
+      ],
+      "target": [
+        0.1,
+        2.7,
+        -0.4
+      ]
+    },
+    {
+      "id": "ext_rear",
+      "label": "Rear Sunroom & Terrace",
+      "pos": [
+        12.5,
+        7.8,
+        -1.5
+      ],
+      "target": [
+        3.6,
+        5.2,
+        2.8
+      ]
+    },
+    {
+      "id": "ext_iso",
+      "label": "Aerial Overview",
+      "pos": [
+        15.5,
+        16.5,
+        14.5
+      ],
+      "target": [
+        3.1,
+        3.8,
+        2.4
+      ]
+    }
+  ]
+}

@@ -4200,38 +4200,7 @@
         "castShadow": false
       }
     ],
-    "neighbors": [
-      {
-        "id": "neighbor_south",
-        "pos": [
-          3.1,
-          9.28
-        ],
-        "y": 3.725,
-        "size": [
-          6.2,
-          7.45,
-          5.6
-        ],
-        "material": "cream_ashlar_stucco",
-        "castShadow": true
-      },
-      {
-        "id": "neighbor_north",
-        "pos": [
-          3.1,
-          -4.42
-        ],
-        "y": 3.825,
-        "size": [
-          6.2,
-          7.65,
-          5.6
-        ],
-        "material": "dutch_brown_brick",
-        "castShadow": true
-      }
-    ],
+    "neighbors": [],
     "foundation": [
       {
         "id": "ground_cream_main",
@@ -4508,24 +4477,7 @@
           "y": 3.28
         }
       ],
-      "southNeighborWindows": [
-        {
-          "id": "nb_south_win_1f",
-          "x": -0.02,
-          "y": 4.42,
-          "z": 7.62,
-          "w": 1.12,
-          "h": 1.48
-        },
-        {
-          "id": "nb_south_win_0f",
-          "x": -0.02,
-          "y": 1.75,
-          "z": 7.95,
-          "w": 1.22,
-          "h": 1.56
-        }
-      ],
+      "southNeighborWindows": [],
       "sapling": {
         "x": -0.26,
         "z": 0.02
@@ -4969,5 +4921,9 @@
         3
       ]
     }
-  ]
+  ],
+  "id": "1b",
+  "label": "1b",
+  "role": "Main House (between 1a & 1c)",
+  "status": "modeled"
 }

@@ -101,7 +101,8 @@ export class RenovationStudio {
 
     noMsg.style.display = 'none';
     ctrls.style.display = 'flex';
-    document.getElementById('sel-wall-name').textContent = `${wall.name || wall.id} (${wall.floor})`;
+    const unitTag = wall.unitId ? `[${wall.unitId}] ` : '';
+    document.getElementById('sel-wall-name').textContent = `${unitTag}${wall.name || wall.id} (${wall.floor})`;
 
     const remBtn = document.getElementById('btn-toggle-wall-removed');
     remBtn.textContent = wall.removed ? 'Restore Wall' : 'Remove Wall';

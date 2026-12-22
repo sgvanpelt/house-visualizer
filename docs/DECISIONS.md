@@ -4,6 +4,12 @@ Record significant architectural and schema decisions here in reverse-chronologi
 
 ---
 
+## ADR-006: Option C Multi-Unit World (`135`, `1a`, `1b`, `1c`)
+- **Status**: Accepted
+- **Context**: The visualizer needs to expand from a single unit (`1b`) to 4 adjacent real-life properties on the same street (`1c` North, `1b` center, `1a` above `135` South, and `135` ground-floor store) without making future edits ambiguous or duplicating scene/render code.
+- **Decision**: Split data into `src/data/estate.json` (`schemaVersion: "2.0.0"`) plus one self-contained JSON per unit (`src/data/houses/135.json`, `1a.json`, `1b.json`, `1c.json`). Compose them at load time via `src/data/composeEstate.js` into a single unified Three.js/2D runtime world with offset translation, `unitId` tagging, per-unit `unitCeilingHeight`/`wall.height` preservation (tallest-unit floor height), and a topbar `#unit-seg` filter (`All | 1c | 1b | 1a | 135`). Remove the superseded single-file `src/data/houseData.json`.
+- **Consequences**: `135`, `1a`, and `1c` start as clean placeholder shells aligned to real street proportions and can be fleshed out independently as schematics/photos arrive. `RenovationStudio` displays `[unitId]` and operates on the composed snapshot for now; per-unit JSON export can be added later once placeholder units contain interior layouts.
+
 ## ADR-005: Schema v1.2.0 Unifies Stairs, Fixtures, Exterior & 2D Overlays
 - **Status**: Accepted
 - **Context**: `buildHouse.js` (3D) and `svgRenderer.js` (2D) previously hardcoded stairs, fixtures, exterior landscaping, and schematic overlays separately from `houseData.json`, causing drift (e.g., `0F` stair width, `1F→2F` 13 vs 14 steps, missing 2D wine rack / bath fixtures, fridge/stool offsets).

@@ -11,9 +11,14 @@ Documents the current repository layout, runtime data flow, and shared contracts
 | `eslint.config.js` | 12 | Config | ESLint flat config (`@eslint/js`, browser/node globals, ignore rules) |
 | `package.json` | 24 | Config | Scripts (`dev`, `build`, `preview`, `lint`, `test`, `test:watch`), deps (`three`), devDeps (`vite`, `vitest`, `eslint`) |
 | `.github/workflows/deploy.yml` | 53 | CI | Builds with Node 22 and deploys `./dist` to GitHub Pages |
-| `tests/houseData.test.js` | ~60 | Test | Vitest unit tests verifying `houseData.json` schema & structural integrity |
-| `tests/helpers.test.js` | ~110 | Test | Vitest unit tests verifying materials, normalization, and `WalkController` |
-| `src/data/houseData.json` | 1442 | Data | Canonical parametric schema (`schemaVersion: "1.1.0"`) |
+| `tests/houseData.test.js` | ~385 | Test | Vitest unit tests verifying `composeEstate()`, all 4 units (`135`, `1a`, `1b`, `1c`), and referential integrity |
+| `tests/helpers.test.js` | 147 | Test | Vitest unit tests verifying materials, normalization, and `WalkController` |
+| `src/data/estate.json` | 139 | Data | Multi-unit manifest (`schemaVersion: "2.0.0"`), unit offsets, `defaultUnit`, shared `exteriorPresets` |
+| `src/data/composeEstate.js` | 333 | Data | Composes `estate.json` + `houses/*.json` into unified runtime world with `unitId` tagging |
+| `src/data/houses/135.json` | 175 | Data | Store (`0F`), beneath `1a`, South/right of `1b` (`placeholder`) |
+| `src/data/houses/1a.json` | 320 | Data | Residence (`1F`/`2F`) above `135`, South/right of `1b` (`placeholder`) |
+| `src/data/houses/1b.json` | — | Data | Modeled main house (`0F`/`1F`/`2F`), center (`offset: [0, 0]`, `modeled`) |
+| `src/data/houses/1c.json` | 417 | Data | North house (`0F`/`1F`/`2F`), left of `1b`, connected via terrace (`placeholder`) |
 | `src/main.js` | 638 | App / UI | Central state, renderer/composer/controls, HUD wiring, raycasting, plan input, render loop |
 | `src/styles/main.css` | 591 | UI | Visual styling, CSS custom properties, responsive mobile layout |
 | `src/plan/svgRenderer.js` | 325 | UI / 2D | Parametric CAD SVG blueprint renderer |
@@ -31,7 +36,7 @@ Documents the current repository layout, runtime data flow, and shared contracts
 
 ```mermaid
 flowchart LR
-  JSON["src/data/houseData.json"] -->|deepClone baseline| State["state (src/main.js)"]
+  Units["src/data/houses/{135,1a,1b,1c}.json + estate.json"] -->|composeEstate| State["state (src/main.js)"]
   State -->|buildHouseScene| Scene["3D Layers & Roof (src/scene/*)"]
   Scene -->|wallHitMeshes| Raycast["3D Click Picking (src/main.js)"]
   Scene -->|collisionSegments| Walk["WalkController (src/walk/collision.js)"]
@@ -44,22 +49,23 @@ flowchart LR
   Sync --> Studio
 ```
 
-## Canonical Schema (`src/data/houseData.json`)
+## Multi-Unit Schema (`src/data/estate.json` + `src/data/houses/*.json`)
 
-- **Top-level keys**: `schemaVersion` (`"1.2.0"`), `name`, `activePreset` (`"current"`), `units` (`"meters"`), `footprint` (`6.2 × 6.4`, `northBarExtensionDepth: 1.8`), `floors` (optional `planFill`, `hasCeilingSlab`, `ceilingLight`), `walls` (49), `stairs` (4: `straight`, `quarter_turn_winder` w/ 14 steps, 2 `threshold_steps`), `fixtures` (91), `planOverlays` (`0F`/`1F`/`2F`), `exterior` (`roofCaps`, `ground`, `street`, `neighbors`, `foundation`, `spandrelBands`, `courtyard`, `planters`, `trees`, `bollards`, `sconces`), `renovationPresets` (`current`, `desired`), `cameraPresets` (22), `exteriorPresets` (4).
-- **Floors & Room IDs**:
-  - `0F` (`y = 0.00 m`, `h = 2.70 m`): `0.01` (`1.01 Street Entry`)
-  - `1F` (`y = 2.90 m`, `h = 2.75 m`): `1.02` (Hallway), `1.03` (Toilet), `1.04` (Bathroom), `1.05` (Living Room), `1.05b` (Bar Lounge `+34cm`), `1.06` (Kitchen)
-  - `2F` (`y = 5.85 m`, `h = 2.15 m`): `1.07` (2F Hallway), `1.08` (Sunroom), `1.09` (Loft Room), `1.10a` (Bedroom), `1.10b` (Home Office)
-- **Preset overrides (`renovationPresets[preset].roomOverrides[roomId]`)**: Can override `floorMaterial`, `wallMaterial`, `stairsMaterial`, `sunroomStepsMaterial`, `doorStyle`, and `fixtures[]`.
-- **Conditional geometry**: Walls and openings support `presetOnly` (`"current"` or `"desired"`). Openings also support `desiredStyle`, `desiredType`, `desiredOffset`, `desiredWidth`, `desiredHeight`, and `desiredSill`.
+- **Manifest (`estate.json`, `schemaVersion: "2.0.0"`)**: Lists the 4 adjacent street units (North `-Z` → South `+Z` along the West street) with explicit offsets:
+  - **`1c`** (`[0, -7.22]`, `0F`/`1F`/`2F`, `2F` ceiling `1.72 m`, `placeholder`) — North house connected to `1b` via terrace/bar.
+  - **`1b`** (`[0, 0]`, `0F`/`1F`/`2F`, `2F` ceiling `2.15 m`, `modeled`) — Main modeled house (`0.01`, `1.02`–`1.10b`, 14-step `stair_1f_to_2f`, 91 fixtures, shared street/ground/courtyard exterior base).
+  - **`1a`** (`[0, 6.48]`, `1F`/`2F`, `2F` ceiling `1.52 m`, `placeholder`) — Residence above `135` (cream ashlar stucco).
+  - **`135`** (`[0, 6.48]`, `0F`, `0F` ceiling `2.70 m`, `placeholder`) — Ground-floor store beneath `1a` (cream ashlar stucco + black plinth).
+- **Composition (`composeEstate.js`)**: Shifts every room, wall, stair, fixture, overlay, camera preset, and roof cap by each unit's `[ox, oz]` offset; stamps `unitId` on every runtime object; preserves per-unit `unitCeilingHeight` (rooms, roofCaps) and `wall.height` while setting shared floor `ceilingHeight` to the tallest unit.
+- **Filtering & Editing**: `#unit-seg` switches `state.activeUnit` (`all` | `1c` | `1b` | `1a` | `135`). `Plan` and `3D` isolate the active unit (or show all 4 side by side); `Exterior`/`Interior`/`Walk` keep neighbor context visible while focusing cameras and filtering `cameraPresets` / floor buttons. `RenovationStudio` displays `[unitId]` in the selected-wall header and currently imports/exports the composed snapshot in-memory.
 
 ## Module Contracts
 
 ### Application State (`src/main.js`)
 ```js
 {
-  house,                 // mutable clone of houseDataBaseline
+  house,                 // mutable clone of composeEstate() output
+  activeUnit,            // 'all' | '1c' | '1b' | '1a' | '135' (default '1b')
   preset,                // 'current' | 'desired'
   mode,                  // 'plan' | '3d' | 'interior' | 'walk' | 'exterior'
   floor,                 // '0F' | '1F' | '2F'
@@ -81,7 +87,7 @@ flowchart LR
 ### `src/scene/buildHouse.js`
 - **`buildHouseScene({ house, preset, selectedWallId, allowSelectionHighlight = true, houseRoot, exteriorEnvGroup })`**
   - Clears `houseRoot`, rebuilds per-floor `THREE.Group` hierarchies named `floor_<fid>` containing `<fid>_floors`, `<fid>_walls`, `<fid>_ceilings`, `<fid>_fixtures`, `<fid>_furniture`, `<fid>_lights`, plus `roof_cap`.
-  - Returns: `{ layers, floorRoots, roofGroup, wallHitMeshes, collisionSegments, interiorLights, exteriorLights }`.
+  - Returns: `{ layers, floorRoots, roofGroup, wallHitMeshes, collisionSegments, interiorLights, exteriorLights, unitObjects }`.
 
 ### `src/scene/wallBuilder.js`
 - **`resolveWallMaterials(wall, house, preset)`** → `{ matA, matB }` (manual overrides `manualMatA`/`manualMatB` take precedence over `roomOverrides[roomId].wallMaterial`). Shared with `RenovationStudio`.
@@ -93,7 +99,7 @@ flowchart LR
 
 ### `src/scene/environment.js`
 - **`createEnvironmentSystem(renderer, scene)`** → `{ skyDome, sunLight, hemiLight, fillLight, update }`
-- **`update({ hour, is3D, isExt, isIntOrWalk, showFog })`** → `{ dayFactor, goldenFactor, nightFactor }`.
+- **`update({ hour, is3D, isExt, isIntOrWalk, showFog, focusCenter, shadowExtent })`** → `{ dayFactor, goldenFactor, nightFactor }`.
   - In `3d` dollhouse mode: hides `skyDome`, sets light background `0xf1f4f8`, disables fog.
   - In `interior`/`walk`/`exterior`: enables `skyDome`, applies optional `FogExp2`, adjusts exposure.
 
