@@ -1362,28 +1362,22 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
     addBox(parent, 0.03, 0.14, bw.width + 0.08, fx + 0.02, bw.sillY + bw.height + 0.11, bw.z, brownMat, false);
   }
 
-  // 4. Ground-floor 4-pane shop display window (Photo 1 right bay) — real recessed glass + interior
+  // 4. Ground-floor 4-pane shop display window (Photo 1 right bay) — clean dark tinted glazing, zero z-fighting
   if (sf.shopWindow) {
     const sw = sf.shopWindow;
     const cy = sw.sillY + sw.height / 2;
     const fx = sw.x;
     const fT = 0.09;
-    // Recessed dark shop interior backing + subtle cream display cards behind glass
-    addBox(parent, 0.04, sw.height - 0.08, sw.width - 0.08, fx + 0.05, cy, sw.z, getMaterial('asphalt'), false);
-    // Subtle framed display items (matches Photo 1 shop window vibe)
-    addBox(parent, 0.02, 0.42, 0.24, fx + 0.032, sw.sillY + sw.height * 0.56, sw.z - 0.22, getMaterial('ceramic_white'), false);
-    addBox(parent, 0.02, 0.42, 0.24, fx + 0.032, sw.sillY + sw.height * 0.56, sw.z + 0.42, getMaterial('ceramic_white'), false);
-    addBox(parent, 0.02, 0.24, 0.34, fx + 0.032, sw.sillY + 0.22, sw.z - 0.44, getMaterial('bed_linen'), false);
-    addBox(parent, 0.02, 0.24, 0.34, fx + 0.032, sw.sillY + 0.22, sw.z + 0.44, getMaterial('bed_linen'), false);
-    // Glazing plane inside frame
-    addBox(parent, 0.02, sw.height - 0.06, sw.width - 0.06, fx + 0.015, cy, sw.z, getMaterial('glass'), false);
-    // Proud outer perimeter frame + center mullion + upper transom bar
-    addBox(parent, 0.095, fT, sw.width + 0.1, fx, sw.sillY + sw.height, sw.z, trimMat, true);
-    addBox(parent, 0.095, fT, sw.width + 0.1, fx, sw.sillY + 0.02, sw.z, trimMat, true);
-    addBox(parent, 0.095, sw.height, fT, fx, cy, sw.z - sw.width / 2, trimMat, true);
-    addBox(parent, 0.095, sw.height, fT, fx, cy, sw.z + sw.width / 2, trimMat, true);
-    addBox(parent, 0.08, sw.height - 0.04, 0.06, fx + 0.005, cy, sw.z, trimMat, true);
-    addBox(parent, 0.08, 0.055, sw.width - 0.04, fx + 0.005, sw.sillY + sw.height * 0.66, sw.z, trimMat, true);
+    // Wall face is at x = -0.01; keep backing ([-0.028..-0.016]) and glass ([-0.044..-0.036]) well clear
+    addBox(parent, 0.012, sw.height - 0.06, sw.width - 0.06, fx + 0.018, cy, sw.z, getMaterial('exterior_window_dark'), false);
+    addBox(parent, 0.008, sw.height - 0.06, sw.width - 0.06, fx, cy, sw.z, getMaterial('glass'), false);
+    // Proud outer perimeter frame + center mullion + upper transom bar (front face at x = -0.092)
+    addBox(parent, 0.08, fT, sw.width + 0.1, fx - 0.012, sw.sillY + sw.height, sw.z, trimMat, true);
+    addBox(parent, 0.08, fT, sw.width + 0.1, fx - 0.012, sw.sillY + 0.02, sw.z, trimMat, true);
+    addBox(parent, 0.08, sw.height, fT, fx - 0.012, cy, sw.z - sw.width / 2, trimMat, true);
+    addBox(parent, 0.08, sw.height, fT, fx - 0.012, cy, sw.z + sw.width / 2, trimMat, true);
+    addBox(parent, 0.065, sw.height - 0.04, 0.06, fx - 0.008, cy, sw.z, trimMat, true);
+    addBox(parent, 0.065, 0.055, sw.width - 0.04, fx - 0.008, sw.sillY + sw.height * 0.66, sw.z, trimMat, true);
     // Thick weathered stone sill + brown brick soldier-course lintel
     addBox(parent, 0.18, 0.095, sw.width + 0.18, fx - 0.04, sw.sillY - 0.035, sw.z, stoneMat, true);
     addBox(parent, 0.03, 0.14, sw.width + 0.1, fx + 0.02, sw.sillY + sw.height + 0.11, sw.z, brownMat, false);
@@ -1432,17 +1426,17 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
     addStreetLantern(parent, exteriorLights, ln.pos[0], ln.y, ln.pos[1]);
   }
 
-  // 8. South neighbor windows & wrought-iron wall anchors (muurankers) — recessed frames
+  // 8. South neighbor windows & wrought-iron wall anchors (muurankers) — recessed dark glass frames
   for (const nw of sf.southNeighborWindows || []) {
     const fT = 0.07;
-    addBox(parent, 0.03, nw.h - 0.06, nw.w - 0.06, nw.x + 0.02, nw.y, nw.z, getMaterial('asphalt'), false);
-    addBox(parent, 0.02, nw.h - 0.06, nw.w - 0.06, nw.x + 0.005, nw.y, nw.z, getMaterial('glass'), false);
-    addBox(parent, 0.075, fT, nw.w + 0.06, nw.x - 0.015, nw.y + nw.h / 2, nw.z, trimMat, false);
-    addBox(parent, 0.075, fT, nw.w + 0.06, nw.x - 0.015, nw.y - nw.h / 2, nw.z, trimMat, false);
-    addBox(parent, 0.075, nw.h, fT, nw.x - 0.015, nw.y, nw.z - nw.w / 2, trimMat, false);
-    addBox(parent, 0.075, nw.h, fT, nw.x - 0.015, nw.y, nw.z + nw.w / 2, trimMat, false);
-    addBox(parent, 0.065, nw.h, 0.04, nw.x - 0.01, nw.y, nw.z, trimMat, false);
-    addBox(parent, 0.065, 0.04, nw.w, nw.x - 0.01, nw.y + nw.h * 0.2, nw.z, trimMat, false);
+    addBox(parent, 0.012, nw.h - 0.06, nw.w - 0.06, nw.x + 0.006, nw.y, nw.z, getMaterial('exterior_window_dark'), false);
+    addBox(parent, 0.008, nw.h - 0.06, nw.w - 0.06, nw.x - 0.01, nw.y, nw.z, getMaterial('glass'), false);
+    addBox(parent, 0.075, fT, nw.w + 0.06, nw.x - 0.02, nw.y + nw.h / 2, nw.z, trimMat, false);
+    addBox(parent, 0.075, fT, nw.w + 0.06, nw.x - 0.02, nw.y - nw.h / 2, nw.z, trimMat, false);
+    addBox(parent, 0.075, nw.h, fT, nw.x - 0.02, nw.y, nw.z - nw.w / 2, trimMat, false);
+    addBox(parent, 0.075, nw.h, fT, nw.x - 0.02, nw.y, nw.z + nw.w / 2, trimMat, false);
+    addBox(parent, 0.065, nw.h, 0.04, nw.x - 0.016, nw.y, nw.z, trimMat, false);
+    addBox(parent, 0.065, 0.04, nw.w, nw.x - 0.016, nw.y + nw.h * 0.2, nw.z, trimMat, false);
     addBox(parent, 0.16, 0.08, nw.w + 0.16, nw.x - 0.04, nw.y - nw.h / 2 - 0.02, nw.z, stoneMat, true);
   }
   [

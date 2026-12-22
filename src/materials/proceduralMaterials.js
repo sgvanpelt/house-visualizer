@@ -596,6 +596,15 @@ export function getMaterial(rawKey) {
       mat = new THREE.MeshStandardMaterial({ color: 0x5d6166, roughness: 0.84, metalness: 0.04 });
       break;
 
+    case 'exterior_window_dark':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x263340,
+        roughness: 0.28,
+        metalness: 0.18,
+        envMapIntensity: 1.35
+      });
+      break;
+
     case 'front_door_green':
       mat = new THREE.MeshStandardMaterial({ color: 0x16221c, roughness: 0.34, metalness: 0.08, envMapIntensity: 1.0 });
       break;
