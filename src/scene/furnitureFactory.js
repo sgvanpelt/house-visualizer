@@ -1053,3 +1053,465 @@ export function buildWallClock(parent, x, y, z, rotY = 0, radius = 0.17) {
   parent.add(g);
   return g;
 }
+
+/**
+ * 1a 1F 2.02 accessible bottom winder turn (4 dark-carpeted turning steps entering
+ * West->East off the 2.03 landing, z = 3.12..4.00) leading into the straight flight
+ * climbing South->North along the East wall to the mid-landing (+1.33m) + cream flush
+ * door to the upper 2F flight, white vertical balustrade, honey-wood soffit, clean bare
+ * black coat rail, white upper cabinet, and sloped white upper-stair bulkhead.
+ */
+export function buildHallway1aStairsUp(parent, x, y, z, ceilH = 2.75) {
+  const g = new THREE.Group();
+  const carpet = getMaterial('charcoal_ribbed_carpet');
+  const trim = getMaterial('white_trim');
+  const plaster = getMaterial('white_plaster');
+  const creamDoor = getMaterial('cream_door_leaf');
+  const chrome = getMaterial('chrome');
+  const metal = getMaterial('dark_metal');
+  const woodSoffit = getMaterial('honey_wood_plank_ceiling');
+
+  // Helper: extrude a horizontal winder polygon in local (lx, lz) coordinates from ly = yBot to yTop
+  const addWinderStep = (pts, yBot, yTop, mat) => {
+    const sh = new THREE.Shape();
+    pts.forEach(([px, pz], idx) => {
+      if (idx === 0) sh.moveTo(px, -pz);
+      else sh.lineTo(px, -pz);
+    });
+    sh.closePath();
+    const mesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.01, yTop - yBot), bevelEnabled: false }),
+      mat
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = yBot;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  };
+
+  // Anchor is inner turn corner (x = 5.12, z = 3.12):
+  //   South wall (2.03) = lz +0.88 | North wall (1b) = lz -2.94 | East wall = lx +0.90
+  const rise = 0.19;
+  const turnCount = 4;
+  const straightCount = 2;
+  const treadD = 0.26;
+  const landingY = (turnCount + straightCount + 1) * rise; // 1.33m
+  const landingZStart = -straightCount * treadD; // -0.52
+  const landingZEnd = -1.94;
+  const landingLen = landingZStart - landingZEnd; // 1.42m
+  const landingCenterZ = (landingZStart + landingZEnd) / 2;
+
+  // 4 accessible winder steps turning 90° from West entry (open to landing!) -> North flight
+  const winderFans = [
+    [[0, 0], [0, 0.88], [0.48, 0.88]],      // Step 1: full 0.88m wide open West entry (0.19m)
+    [[0, 0], [0.48, 0.88], [0.9, 0.88]],    // Step 2: 0.38m
+    [[0, 0], [0.9, 0.88], [0.9, 0.46]],     // Step 3: 0.57m
+    [[0, 0], [0.9, 0.46], [0.9, 0]]         // Step 4: 0.76m
+  ];
+  winderFans.forEach((pts, i) => {
+    const topY = (i + 1) * rise;
+    // Solid white structural base + crisp dark charcoal carpet cap
+    addWinderStep(pts, 0, Math.max(0.02, topY - 0.036), plaster);
+    addWinderStep(pts, topY - 0.036, topY, carpet);
+  });
+
+  // 2 straight dark-carpeted steps climbing South -> North (lz = 0 -> -0.52)
+  for (let i = 0; i < straightCount; i++) {
+    const topY = (turnCount + i + 1) * rise;
+    const sz = -(i + 0.5) * treadD;
+    addBox(g, 0.88, topY - 0.03, treadD, 0.45, (topY - 0.03) / 2, sz, plaster, true);
+    addBox(g, 0.86, 0.04, treadD + 0.02, 0.45, topY - 0.018, sz + 0.004, carpet, true);
+    addBox(g, 0.86, rise - 0.02, 0.022, 0.45, topY - rise / 2, sz + treadD / 2 + 0.004, carpet, false);
+  }
+
+  // Flat mid-landing deck (top at landingY = 1.33m, lz = -0.52..-1.94)
+  addBox(g, 0.9, 0.14, landingLen, 0.45, landingY - 0.07, landingCenterZ, trim, true);
+  addBox(g, 0.88, 0.032, landingLen - 0.02, 0.45, landingY - 0.014, landingCenterZ, carpet, false);
+
+  // Honey-wood plank soffit strictly tucked behind Step 6 riser (zero front bleed!)
+  addBox(g, 0.88, 0.04, landingLen - 0.24, 0.45, landingY - 0.16, landingCenterZ - 0.12, woodSoffit, false);
+
+  // White sloped stringer along straight run (lx = 0.02, lz = 0..-0.52) + horizontal landing fascia
+  const runBotY = turnCount * rise; // 0.76m
+  const runLen = straightCount * treadD;
+  const runRise = (straightCount + 1) * rise; // 0.57m
+  const slopeLen = Math.hypot(runLen, runRise);
+  const slopeAngle = Math.atan2(runRise, runLen);
+  const stringer = addBox(g, 0.06, 0.22, slopeLen + 0.06, 0.02, (runBotY + landingY) / 2 - 0.04, -runLen / 2, trim, true);
+  stringer.rotation.x = slopeAngle;
+  addBox(g, 0.06, 0.22, landingLen + 0.04, 0.02, landingY - 0.04, landingCenterZ, trim, true);
+
+  // White newel post at inner corner of turn (x = 5.14, z = 3.14) — leaves ENTIRE z=3.12..4.00 entry open!
+  addBox(g, 0.09, 1.04, 0.09, 0.02, 0.52, 0.0, trim, true);
+  addBox(g, 0.11, 0.04, 0.11, 0.02, 1.05, 0.0, trim, false);
+
+  // White vertical square-slat balustrade reaching ceiling along straight run & flat landing ONLY
+  addBox(g, 0.065, 0.045, Math.abs(landingZEnd) + 0.08, 0.02, ceilH - 0.025, landingZEnd / 2, trim, false);
+  for (let lz = -0.06; lz >= landingZStart; lz -= 0.13) {
+    const t = Math.min(1, (-lz) / runLen);
+    const botY = runBotY + t * runRise - 0.02;
+    const sh = Math.max(0.2, ceilH - botY);
+    addBox(g, 0.028, sh, 0.028, 0.02, botY + sh / 2, lz, trim, true);
+  }
+  for (let lz = landingZStart - 0.12; lz >= landingZEnd + 0.06; lz -= 0.13) {
+    const sh = ceilH - (landingY + 0.04);
+    addBox(g, 0.028, sh, 0.028, 0.02, landingY + 0.04 + sh / 2, lz, trim, true);
+  }
+
+  // White wall-mounted sloped handrail along East wall (lx = 0.86)
+  const hrLen = Math.hypot(0.88 + runLen, landingY);
+  const hrAngle = Math.atan2(landingY - 0.25, 0.88 + runLen);
+  const hr = addBox(g, 0.036, 0.04, hrLen * 0.86, 0.86, 1.38, 0.12, trim, false);
+  hr.rotation.x = hrAngle;
+
+  // Open space beneath the straight run & flat landing (NO blocking white wall!)
+  // Coat rail suspended neatly beneath the flat landing edge via upward mounting brackets
+  addBox(g, 0.03, 0.025, 1.36, 0.03, 1.02, landingCenterZ, metal, false);
+  [-0.68, -1.23, -1.78].forEach(pz => {
+    addBox(g, 0.022, 0.18, 0.022, 0.03, 1.11, pz, metal, false);
+  });
+
+  // Cream flush door + frame on North edge of mid-landing (lz = -1.94, leading to upper 2F flight)
+  const doorH = 1.54;
+  const doorBot = landingY;
+  const wallTop = ceilH + 0.18;
+  addBox(g, 0.9, wallTop - doorBot, 0.06, 0.45, doorBot + (wallTop - doorBot) / 2, landingZEnd, plaster, true);
+  const doorGapMat = new THREE.MeshStandardMaterial({ color: 0x9b9589, roughness: 0.75 });
+  doorGapMat.userData = { disposable: true };
+  addBox(g, 0.77, doorH + 0.02, 0.02, 0.45, doorBot + doorH / 2, landingZEnd + 0.032, doorGapMat, false);
+  addBox(g, 0.055, doorH + 0.02, 0.09, 0.05, doorBot + doorH / 2, landingZEnd + 0.02, trim, false);
+  addBox(g, 0.055, doorH + 0.02, 0.09, 0.85, doorBot + doorH / 2, landingZEnd + 0.02, trim, false);
+  addBox(g, 0.86, 0.055, 0.09, 0.45, doorBot + doorH + 0.01, landingZEnd + 0.02, trim, false);
+  addBox(g, 0.73, doorH - 0.02, 0.04, 0.45, doorBot + doorH / 2, landingZEnd + 0.04, creamDoor, true);
+  addBox(g, 0.11, 0.024, 0.065, 0.18, doorBot + 0.88, landingZEnd + 0.072, chrome, false);
+  addBox(g, 0.035, 0.12, 0.014, 0.14, doorBot + 0.84, landingZEnd + 0.064, metal, false);
+
+  // Alcove wall behind cream door ONLY above landing level (leaves stairwell landing wide open below!)
+  const alcoveH = ceilH + 0.24 - landingY;
+  addBox(g, 0.06, alcoveH, 1.04, 0.02, landingY + alcoveH / 2, -2.44, plaster, false);
+  addBox(g, 0.96, 0.08, 2.52, 0.47, ceilH + 0.03, -0.76, plaster, false);
+  addBox(g, 0.96, 0.08, 1.06, 0.47, ceilH + 0.03, -2.44, plaster, false);
+
+  // Sloped white triangular upper-stair soffit bulkhead over North wall (hides 100% of upper stair treads!)
+  const upperTri = new THREE.Shape();
+  upperTri.moveTo(-1.52, ceilH + 0.04);
+  upperTri.lineTo(0.03, ceilH + 0.04);
+  upperTri.lineTo(0.03, landingY - 0.24);
+  upperTri.closePath();
+  const upperBulkhead = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(upperTri, { depth: 1.02, bevelEnabled: false }),
+    plaster
+  );
+  upperBulkhead.position.set(0, 0, -2.94);
+  upperBulkhead.castShadow = false;
+  upperBulkhead.receiveShadow = true;
+  g.add(upperBulkhead);
+  const triW = 1.55;
+  const triH = (ceilH + 0.04) - (landingY - 0.24);
+  const diagLen = Math.hypot(triW, triH);
+  const diagAngle = Math.atan2(triH, triW);
+  const soffitTrim = addBox(g, diagLen - 0.14, 0.032, 0.055, -0.78, (ceilH + 0.04 + landingY - 0.24) / 2 + 0.04, -1.96, woodSoffit, false);
+  soffitTrim.rotation.z = -diagAngle;
+
+  // High white wall-mounted upper cabinet on South wall above turn (leaves full headroom!)
+  addRounded(g, 0.42, 0.56, 0.26, 0.24, 2.34, 0.72, trim, 0.01, true, 2);
+  addBox(g, 0.012, 0.48, 0.016, 0.24, 2.34, 0.585, metal, false);
+  addBox(g, 0.016, 0.1, 0.028, 0.33, 2.32, 0.575, chrome, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.02 clean side-by-side 180° dog-leg open-riser dark espresso wood stairs down to 135:
+ * - Upper Flight 1 (West bay x = 4.30..5.12): 6 open-riser treads descending South->North
+ *   (z = 3.12 -> 1.24) to the wide mid-landing (-1.26m) with twin stringers & West per-tread balusters.
+ * - Wide Mid-Landing (spans BOTH West & East bays: x = 4.30..6.02, z = 0.18..1.24, -1.26m).
+ * - Lower Flight 2 (East bay x = 5.12..6.02, under 1a stairs up landing): 180° turn descending
+ *   North->South (z = 1.24 -> 3.04) down to 135 (-2.14m), with inner dark espresso bent handrail.
+ * - Centered 2.03 dark wood threshold bar (no clothing, boxes, or clutter).
+ */
+export function buildHallway1aStairwellDown(parent, x, y, z) {
+  const g = new THREE.Group();
+  const darkWood = getMaterial('dark_espresso_wood');
+  const plaster = getMaterial('white_plaster');
+  const floorMat = getMaterial('cream_square_tile');
+  const balusterMetal = getMaterial('dark_metal');
+
+  // Anchor is (4.71, 2.74, 2.10):
+  //   West wall (x=4.30) = lx -0.41 | Divider (x=5.12) = lx +0.41 | East wall (x=6.02) = lx +1.31
+  //   North wall (z=0.18) = lz -1.92 | Mid-landing edge (z=1.24) = lz -0.86 | Top (z=3.12) = lz +1.02
+  const wellD = 2.14;
+  const wallH = wellD - 0.015;
+  const f1DropY = 1.26; // wide mid-landing top at ly = -1.26m
+
+  // Outer perimeter stairwell enclosure walls (cleanly opened between West & East bays at mid-landing!)
+  addBox(g, 0.05, wallH, 3.0, -0.435, -0.015 - wallH / 2, -0.44, plaster, false); // West wall
+  addBox(g, 0.05, wallH, 3.6, 1.33, -0.015 - wallH / 2, -0.14, plaster, false);   // East outer wall
+  addBox(g, 1.82, wallH, 0.05, 0.45, -0.015 - wallH / 2, -1.94, plaster, false);  // North wall (spans both bays!)
+  addBox(g, 1.82, 0.06, 3.6, 0.45, -wellD - 0.02, -0.14, floorMat, false);        // 135 floor base below both bays
+
+  // Open view between West bay (Flight 1) and East bay (Flight 2) — NO blocking center wall!
+
+  // --- Flight 1: Upper open-riser dark espresso wood stair (West bay, South z=3.12 -> North z=1.24) ---
+  const f1TopZ = 1.02;
+  const f1BotZ = -0.86;
+  const f1SpanZ = f1TopZ - f1BotZ; // 1.88m
+  const f1Treads = 6;
+  const f1Rise = f1DropY / (f1Treads + 1); // 0.18m (7 drops onto mid-landing)
+  const f1StepDz = f1SpanZ / f1Treads; // 0.313m
+
+  for (let i = 0; i < f1Treads; i++) {
+    const ty = -(i + 1) * f1Rise;
+    const tz = f1TopZ - (i + 0.5) * f1StepDz;
+    addBox(g, 0.78, 0.044, 0.33, 0, ty - 0.022, tz, darkWood, true);
+
+    // Per-tread square baluster rising to the sloped West handrail
+    const railYAtTread = 0.88 - ((f1TopZ - tz) / f1SpanZ) * f1DropY;
+    const balH = Math.max(0.45, railYAtTread - ty);
+    addBox(g, 0.02, balH, 0.02, -0.37, ty + balH / 2, tz, balusterMetal, false);
+    addBox(g, 0.042, 0.01, 0.042, -0.37, ty + 0.005, tz, balusterMetal, false);
+  }
+
+  // Twin sloped dark espresso wood side stringers flanking Flight 1
+  const f1Len = Math.hypot(f1SpanZ, f1DropY);
+  const f1Angle = -Math.atan2(f1DropY, f1SpanZ);
+  [-0.37, 0.37].forEach(sx => {
+    const str = addBox(g, 0.048, 0.19, f1Len + 0.08, sx, -f1DropY / 2 - 0.07, (f1TopZ + f1BotZ) / 2, darkWood, true);
+    str.rotation.x = f1Angle;
+  });
+
+  // Sloped dark espresso handrail above Flight 1 West balusters
+  const f1Rail = addBox(g, 0.062, 0.052, f1Len + 0.14, -0.37, 0.88 - f1DropY / 2, (f1TopZ + f1BotZ) / 2, darkWood, true);
+  f1Rail.rotation.x = f1Angle;
+
+  // --- Wide Mid-Landing at North end (spans BOTH West & East bays: x = 4.30..6.02, z = 0.18..1.24) ---
+  addBox(g, 1.74, 0.052, 1.08, 0.45, -f1DropY - 0.026, -1.39, darkWood, true);
+  [-1.9, -1.39, -0.88].forEach(bz => {
+    addBox(g, 1.74, 0.06, 0.05, 0.45, -f1DropY - 0.08, bz, darkWood, false);
+  });
+
+  // --- Flight 2: Lower open-riser return flight (East bay x=5.12..6.02, North z=1.24 -> South z=3.04) ---
+  const f2CenterX = 0.88; // world x = 4.71 + 0.88 = 5.59 (centered in East bay 5.14..6.02)
+  const f2TopZ = -0.86;
+  const f2BotZ = 0.94;
+  const f2SpanZ = f2BotZ - f2TopZ; // 1.80m
+  const f2DropY = wellD - f1DropY; // 0.88m
+  const f2Treads = 5;
+  const f2Rise = f2DropY / (f2Treads + 1); // ~0.147m
+  const f2StepDz = f2SpanZ / f2Treads; // 0.36m
+
+  for (let j = 0; j < f2Treads; j++) {
+    const ty = -f1DropY - (j + 1) * f2Rise;
+    const tz = f2TopZ + (j + 0.5) * f2StepDz;
+    addBox(g, 0.84, 0.044, 0.34, f2CenterX, ty - 0.022, tz, darkWood, true);
+  }
+  const f2Len = Math.hypot(f2SpanZ, f2DropY);
+  const f2Angle = Math.atan2(f2DropY, f2SpanZ);
+  [f2CenterX - 0.4, f2CenterX + 0.4].forEach(sx => {
+    const str2 = addBox(g, 0.046, 0.15, f2Len - 0.08, sx, -f1DropY - f2DropY / 2 - 0.04, (f2TopZ + f2BotZ) / 2, darkWood, true);
+    str2.rotation.x = f2Angle;
+  });
+
+  // Dark espresso inner handrail along East bay (horizontal at mid-landing -> bends down South along Flight 2!)
+  const eRailY = -f1DropY + 0.86;
+  const eRailX = 0.46;
+  // Vertical support posts anchoring inner Flight 2 handrail cleanly to landing & bottom
+  addBox(g, 0.054, 0.88, 0.054, eRailX, -f1DropY + 0.44, -0.86, darkWood, false);
+  addBox(g, 0.048, 0.88, 0.048, eRailX, -wellD + 0.44, f2BotZ, darkWood, false);
+  // Horizontal rail running across North-East landing
+  addBox(g, 0.052, 0.05, 0.82, 1.26, eRailY, -1.39, darkWood, false);
+  // Sloped rail along East outer wall descending South alongside Flight 2
+  const eOuterSlope = addBox(g, 0.05, 0.052, f2Len + 0.06, 1.26, eRailY - f2DropY / 2, (f2TopZ + f2BotZ) / 2, darkWood, false);
+  eOuterSlope.rotation.x = f2Angle;
+  // Sloped inner rail descending South alongside Flight 2 (open-air view straight through!)
+  const eInnerSlope = addBox(g, 0.05, 0.052, f2Len + 0.04, eRailX, eRailY - f2DropY / 2, (f2TopZ + f2BotZ) / 2, darkWood, false);
+  eInnerSlope.rotation.x = f2Angle;
+
+  // --- West floor-level balustrade along 1a 1F hallway edge (lx = -0.41) ---
+  addBox(g, 0.088, 0.96, 0.088, -0.41, 0.48, 1.02, darkWood, true);
+  addBox(g, 0.09, 0.052, 2.34, -0.41, 0.9, -0.15, darkWood, true);
+  addBox(g, 0.072, 0.045, 2.34, -0.41, 0.06, -0.15, darkWood, false);
+  for (let lz = 0.86; lz >= -1.24; lz -= 0.16) {
+    addBox(g, 0.026, 0.84, 0.026, -0.41, 0.48, lz, darkWood, true);
+  }
+
+  // Dark brown wood threshold bar centered on the 2.03 tech. ruimte doorway (straight across from 135↓!)
+  addBox(g, 0.84, 0.036, 0.14, 0, 0.018, 1.9, darkWood, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.02 North wall clean white horizontal shiplap cladding and bare NW framed
+ * coat wardrobe recess (no folders, boxes, jackets, or purses clutter).
+ */
+export function buildHallway1aNorthStorage(parent, x, y, z) {
+  const g = new THREE.Group();
+  const shiplap = getMaterial('white_horizontal_shiplap');
+  const trim = getMaterial('white_trim');
+  const chrome = getMaterial('chrome');
+
+  // White horizontal shiplap facing South into 2.02 (keeps 1b & 2.04 party wall unchanged)
+  const panelGeo = new THREE.BoxGeometry(2.47, 2.75, 0.022);
+  const uv = panelGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) * 2.47, uv.getY(i) * 2.75);
+  }
+  uv.needsUpdate = true;
+  const panel = new THREE.Mesh(panelGeo, shiplap);
+  panel.position.set(0.485, 1.375, -0.045);
+  panel.receiveShadow = true;
+  g.add(panel);
+
+  // Clean empty NW coat wardrobe niche (proud white frame + chrome hanging rod)
+  const nicheBackMat = new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.9 });
+  nicheBackMat.userData = { disposable: true };
+  addBox(g, 0.56, 1.9, 0.015, -0.37, 0.95, -0.028, nicheBackMat, false);
+  addBox(g, 0.045, 1.98, 0.06, -0.67, 0.99, -0.008, trim, false);
+  addBox(g, 0.045, 1.98, 0.06, -0.07, 0.99, -0.008, trim, false);
+  addBox(g, 0.65, 0.05, 0.06, -0.37, 1.97, -0.008, trim, false);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.56, 10), chrome);
+  rod.rotation.z = Math.PI / 2;
+  rod.position.set(-0.37, 1.78, 0.02);
+  g.add(rod);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.02 West wall bare black twin-track wall shelving (clean wood shelves, no clutter).
+ */
+export function buildHallway1aWallShelves(parent, x, y, z) {
+  const g = new THREE.Group();
+  const metal = getMaterial('dark_metal');
+  const wood = getMaterial('beech_wood');
+
+  // Vertical black twin-track rails on West wall
+  [-0.54, 0.54].forEach(rz => {
+    addBox(g, 0.022, 1.88, 0.03, 0.015, 1.12, rz, metal, false);
+  });
+  // Clean light birch/oak shelves + bracket arms
+  [0.24, 0.54, 0.9, 1.88].forEach(sy => {
+    addBox(g, 0.28, 0.026, 1.38, 0.15, sy, 0, wood, true);
+    [-0.54, 0.54].forEach(rz => {
+      addBox(g, 0.26, 0.024, 0.022, 0.14, sy - 0.024, rz, metal, false);
+    });
+  });
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.02 South wall light switch plate and high round vent (vacuum removed).
+ */
+export function buildCordlessVacuumDock(parent, x, y, z) {
+  const g = new THREE.Group();
+  const trim = getMaterial('white_trim');
+
+  // Light switch plates flanking the centered 2.03 doorway
+  [0.24, -0.78].forEach(sx => {
+    addBox(g, 0.08, 0.08, 0.018, sx, 1.12, 0.05, trim, false);
+  });
+  // Round white wall vent cover high above 2.03 doorway
+  const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16), trim);
+  vent.rotation.x = Math.PI / 2;
+  vent.position.set(-0.24, 2.48, 0.05);
+  g.add(vent);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.03 tech. ruimte storage shelving, wood counter, stereo stack, folding bike,
+ * and dark hanging curtain along the SW wall (NO CV boiler).
+ */
+export function buildTechRoomStorage(parent, x, y, z) {
+  const g = new THREE.Group();
+  const trim = getMaterial('white_trim');
+  const wood = getMaterial('beech_wood');
+  const metal = getMaterial('dark_metal');
+  const curtain = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.92, side: THREE.DoubleSide });
+  curtain.userData = { disposable: true };
+  const boxMat = new THREE.MeshStandardMaterial({ color: 0xb79066, roughness: 0.86 });
+  boxMat.userData = { disposable: true };
+
+  // Built-in East wall white shelving + wood countertop/lower shelf (Photos 1 & 3)
+  addBox(g, 0.56, 0.04, 2.04, 0.2, 0.88, 0, wood, true);
+  addBox(g, 0.54, 0.032, 2.04, 0.2, 2.16, 0, trim, true);
+  [-0.98, -0.32, 0.34, 0.98].forEach(dz => {
+    addBox(g, 0.52, 1.28, 0.03, 0.2, 1.52, dz, trim, true);
+  });
+  // Vintage black stereo deck on top shelf (Photo 3)
+  addRounded(g, 0.34, 0.28, 0.36, 0.2, 2.32, -0.64, metal, 0.015, false, 2);
+  // Cardboard boxes & folding bike silhouette tucked neatly underneath counter (Photos 1 & 3)
+  addBox(g, 0.44, 0.28, 0.52, 0.16, 1.04, 0.62, boxMat, false);
+  const wheelGeo = new THREE.TorusGeometry(0.24, 0.024, 8, 18);
+  const w1 = new THREE.Mesh(wheelGeo, metal);
+  w1.position.set(0.18, 0.3, 0.52);
+  const w2 = new THREE.Mesh(wheelGeo, metal);
+  w2.position.set(0.16, 0.34, 0.72);
+  w2.rotation.y = 0.28;
+  g.add(w1, w2);
+
+  // Soft pleated charcoal-grey fabric curtain hanging on South wall corner (Photos 1 & 3)
+  const curtainRod = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.86, 10), metal);
+  curtainRod.rotation.z = Math.PI / 2;
+  curtainRod.position.set(-1.46, 1.94, 1.07);
+  g.add(curtainRod);
+  const curtainLight = new THREE.MeshStandardMaterial({ color: 0x525864, roughness: 0.92, side: THREE.DoubleSide });
+  curtainLight.userData = { disposable: true };
+  for (let i = 0; i < 6; i++) {
+    const fx = -1.8 + i * 0.136;
+    const pleat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.048, 0.056, 1.9, 10),
+      i % 2 === 0 ? curtainLight : curtain
+    );
+    pleat.scale.set(1.45, 1, 0.48);
+    pleat.position.set(fx, 0.98, 1.08 + (i % 2 === 0 ? 0.012 : -0.01));
+    g.add(pleat);
+  }
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1a 1F 2.02 honey-wood tongue-and-groove ceiling with white-slatted ceiling section
+ * above the upper stair landing and flush round white LED ceiling lamp (Photos 2 & 5).
+ */
+export function buildHallway1aCeiling(parent, x, y, z) {
+  const g = new THREE.Group();
+  const woodCeil = getMaterial('honey_wood_plank_ceiling');
+  const whiteSlats = getMaterial('white_horizontal_shiplap');
+
+  // Main South honey-wood plank ceiling strip (x=3.55..6.02, z=2.25..4.00)
+  addBox(g, 2.47, 0.06, 1.75, 0, 0.03, 1.035, woodCeil, false);
+  // West honey-wood plank ceiling strip (x=3.55..4.35, z=0.18..2.25)
+  addBox(g, 0.8, 0.06, 2.07, -0.835, 0.03, -0.875, woodCeil, false);
+  // White wood-slat ceiling panel above stairwell/landing edge (x=4.35..5.14, z=0.18..2.25, Photo 5)
+  addBox(g, 0.79, 0.06, 2.07, -0.04, 0.03, -0.875, whiteSlats, false);
+
+  // Flush round white LED ceiling lamp on honey-wood ceiling (Photo 5)
+  const lamp = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.19, 0.19, 0.04, 24),
+    getMaterial('led_warm')
+  );
+  lamp.position.set(-0.76, -0.015, -0.58);
+  g.add(lamp);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}

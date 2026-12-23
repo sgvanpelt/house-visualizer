@@ -730,11 +730,11 @@
     {
       "id": "135_w_201_west",
       "floor": "0F",
-      "name": "2.01 Stair Hall West Wall (60min WBDBO)",
+      "name": "2.01 Stair Hall West Wall (North of 1a Stairwell)",
       "x1": 5.05,
       "z1": -1.62,
       "x2": 5.05,
-      "z2": 10.6,
+      "z2": 6.58,
       "thickness": 0.14,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -749,6 +749,19 @@
           "style": "solid_white"
         }
       ]
+    },
+    {
+      "id": "135_w_201_west_s",
+      "floor": "0F",
+      "name": "2.01 Stair Hall West Wall (South of 1a Stairwell)",
+      "x1": 5.05,
+      "z1": 9.52,
+      "x2": 5.05,
+      "z2": 10.6,
+      "thickness": 0.14,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
     },
     {
       "id": "135_w_002_box_w",

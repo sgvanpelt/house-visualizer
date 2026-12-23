@@ -29,7 +29,14 @@ import {
   buildKitchenWestGalley,
   buildCeilingFandelier,
   buildLinearPendant,
-  buildWallClock
+  buildWallClock,
+  buildHallway1aStairsUp,
+  buildHallway1aStairwellDown,
+  buildHallway1aNorthStorage,
+  buildHallway1aWallShelves,
+  buildCordlessVacuumDock,
+  buildTechRoomStorage,
+  buildHallway1aCeiling
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -183,6 +190,7 @@ function getRoomCenter(room) {
 
 function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides) {
   if (!isActiveInPreset(stair, preset)) return;
+  if (stair.render3D === false) return;
 
   const fromFloor = floorsById[stair.fromFloor];
   const toFloor = floorsById[stair.toFloor || stair.fromFloor];
@@ -1114,6 +1122,41 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 
     case 'wall_clock': {
       buildWallClock(target, x, baseY, z, fx.rotY ?? 0, p.radius ?? 0.17);
+      break;
+    }
+
+    case 'hallway_1a_stairs_up': {
+      buildHallway1aStairsUp(target, x, baseY, z, floorData.ceilingHeight);
+      break;
+    }
+
+    case 'hallway_1a_stairwell_down': {
+      buildHallway1aStairwellDown(target, x, baseY, z);
+      break;
+    }
+
+    case 'hallway_1a_north_storage': {
+      buildHallway1aNorthStorage(target, x, baseY, z);
+      break;
+    }
+
+    case 'hallway_1a_wall_shelves': {
+      buildHallway1aWallShelves(target, x, baseY, z);
+      break;
+    }
+
+    case 'cordless_vacuum_dock': {
+      buildCordlessVacuumDock(target, x, baseY, z);
+      break;
+    }
+
+    case 'tech_room_storage': {
+      buildTechRoomStorage(target, x, baseY, z);
+      break;
+    }
+
+    case 'hallway_1a_ceiling': {
+      buildHallway1aCeiling(target, x, baseY, z);
       break;
     }
 

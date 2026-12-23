@@ -14,7 +14,10 @@ export const MATERIAL_OPTIONS = [
   ['rustic_wood_plank', 'Rustic Wood Planks'],
   ['dark_timber_plank', 'Dark Timber Cladding'],
   ['weathered_vertical_slats', 'Weathered Timber Slats'],
-  ['exterior_white_trim', 'Exterior White Trim']
+  ['exterior_white_trim', 'Exterior White Trim'],
+  ['white_horizontal_shiplap', 'White Horizontal Shiplap'],
+  ['honey_wood_plank_ceiling', 'Honey Wood Plank Ceiling'],
+  ['cream_square_tile', 'Cream Square Tile']
 ];
 
 // Normalize legacy / alternate keys into canonical schema material names
@@ -1622,6 +1625,214 @@ export function getMaterial(rawKey) {
       });
       break;
     }
+
+    case 'white_horizontal_shiplap': {
+      const rand = seededRand(2021);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#ecebe6';
+        ctx.fillRect(0, 0, w, h);
+        const planks = 6;
+        const ph = h / planks;
+        for (let i = 0; i < planks; i++) {
+          const y = i * ph;
+          const shade = 232 + Math.floor(rand() * 10);
+          ctx.fillStyle = `rgb(${shade},${shade - 1},${shade - 4})`;
+          ctx.fillRect(0, y + 1, w, ph - 2);
+          // Subtle wood-grain horizontal streaks
+          for (let s = 0; s < 5; s++) {
+            ctx.fillStyle = 'rgba(180,175,165,0.08)';
+            ctx.fillRect(0, y + 4 + rand() * (ph - 8), w, 1.5);
+          }
+          // Crisp tongue-and-groove shadow line
+          ctx.fillStyle = '#bab7ae';
+          ctx.fillRect(0, y, w, 2.2);
+          ctx.fillStyle = '#fbfaf7';
+          ctx.fillRect(0, y + 2.2, w, 1.2);
+        }
+      }, 1.0, 1.0);
+      const { bumpMap, roughnessMap } = makeBumpRoughnessPair(
+        256, 256,
+        (ctx, w, h) => {
+          ctx.fillStyle = '#c8c8c8';
+          ctx.fillRect(0, 0, w, h);
+          const ph = h / 6;
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = '#242424';
+            ctx.fillRect(0, i * ph, w, 3);
+          }
+        },
+        (ctx, w, h) => {
+          ctx.fillStyle = '#888888';
+          ctx.fillRect(0, 0, w, h);
+          const ph = h / 6;
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = '#cfcfcf';
+            ctx.fillRect(0, i * ph, w, 3);
+          }
+        },
+        1.0, 1.0
+      );
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap,
+        bumpScale: 0.018,
+        roughnessMap,
+        roughness: 1.0,
+        metalness: 0.02,
+        envMapIntensity: 0.65
+      });
+      break;
+    }
+
+    case 'honey_wood_plank_ceiling': {
+      const rand = seededRand(2022);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#8b5c34';
+        ctx.fillRect(0, 0, w, h);
+        const planks = 8;
+        const ph = h / planks;
+        for (let i = 0; i < planks; i++) {
+          const y = i * ph;
+          const r = 132 + Math.floor(rand() * 28);
+          const g = 86 + Math.floor(rand() * 20);
+          const b = 46 + Math.floor(rand() * 14);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(0, y + 1, w, ph - 2);
+          for (let s = 0; s < 10; s++) {
+            ctx.fillStyle = s % 2 ? 'rgba(60,34,14,0.14)' : 'rgba(220,175,115,0.09)';
+            ctx.fillRect(0, y + rand() * ph, w, 1.6);
+          }
+          ctx.fillStyle = '#472a13';
+          ctx.fillRect(0, y, w, 2.5);
+        }
+      }, 1.0, 1.0);
+      const bump = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#c0c0c0';
+        ctx.fillRect(0, 0, w, h);
+        const ph = h / 8;
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = '#202020';
+          ctx.fillRect(0, i * ph, w, 3);
+        }
+      }, 1.0, 1.0, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.016,
+        roughness: 0.56,
+        metalness: 0.04,
+        envMapIntensity: 0.72
+      });
+      break;
+    }
+
+    case 'charcoal_ribbed_carpet': {
+      const rand = seededRand(2023);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#242528';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 6) {
+          ctx.fillStyle = y % 12 === 0 ? '#1c1d20' : '#2d2f33';
+          ctx.fillRect(0, y, w, 3);
+        }
+        for (let i = 0; i < 1600; i++) {
+          const v = 26 + Math.floor(rand() * 34);
+          ctx.fillStyle = `rgb(${v},${v},${v + 2})`;
+          ctx.fillRect(rand() * w, rand() * h, 2, 2);
+        }
+      }, 2.0, 2.0);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.94,
+        metalness: 0.01,
+        envMapIntensity: 0.35
+      });
+      break;
+    }
+
+    case 'dark_espresso_wood': {
+      const rand = seededRand(2024);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#3b281c';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 42; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(20,12,7,0.22)' : 'rgba(98,68,46,0.16)';
+          ctx.fillRect(0, rand() * h, w, 2 + rand() * 4);
+        }
+      }, 1.0, 1.0);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.44,
+        metalness: 0.05,
+        envMapIntensity: 0.85
+      });
+      break;
+    }
+
+    case 'cream_square_tile': {
+      const rand = seededRand(2031);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#ece5d6';
+        ctx.fillRect(0, 0, w, h);
+        const step = 64;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            const d = Math.floor(rand() * 8) - 4;
+            ctx.fillStyle = `rgb(${236 + d},${229 + d},${213 + d})`;
+            ctx.fillRect(c * step + 2, r * step + 2, step - 4, step - 4);
+          }
+        }
+        ctx.strokeStyle = '#c2b7a3';
+        ctx.lineWidth = 2.5;
+        for (let g = 0; g <= w; g += step) {
+          ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(w, g); ctx.stroke();
+        }
+      }, 1.0, 1.0);
+      const { bumpMap, roughnessMap } = makeBumpRoughnessPair(
+        256, 256,
+        (ctx, w, h) => {
+          ctx.fillStyle = '#d4d4d4';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#303030';
+          ctx.lineWidth = 4;
+          for (let g = 0; g <= w; g += 64) {
+            ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(w, g); ctx.stroke();
+          }
+        },
+        (ctx, w, h) => {
+          ctx.fillStyle = '#505050';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#d6d6d6';
+          ctx.lineWidth = 4;
+          for (let g = 0; g <= w; g += 64) {
+            ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(w, g); ctx.stroke();
+          }
+        },
+        1.0, 1.0
+      );
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap,
+        bumpScale: 0.015,
+        roughnessMap,
+        roughness: 1.0,
+        metalness: 0.04,
+        envMapIntensity: 0.9
+      });
+      break;
+    }
+
+    case 'cream_door_leaf':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xe7e2d5,
+        roughness: 0.42,
+        metalness: 0.03,
+        envMapIntensity: 0.78
+      });
+      break;
 
     default:
       mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });

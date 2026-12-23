@@ -34,6 +34,7 @@ const state = {
   showBothFloors: false,
   showCeilings: false,
   showFog: true,
+  showCompass: true,
   hour: 16.5,
   interiorIdx: 5,
   exteriorIdx: 0,
@@ -469,6 +470,7 @@ function renderBottomBar() {
         <button class="toggle-chip ${state.showFurniture ? 'on' : ''}" id="t-furn">Furniture</button>
         <button class="toggle-chip ${state.showBothFloors ? 'on' : ''}" id="t-both">All Floors</button>
         <button class="toggle-chip ${state.showCeilings ? 'on' : ''}" id="t-ceil">Ceilings</button>
+        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
       </div>
       <div class="divider"></div>
       <div class="ctrl-group">
@@ -490,6 +492,11 @@ function renderBottomBar() {
     bar.querySelector('#t-ceil').onclick = () => {
       state.showCeilings = !state.showCeilings;
       applyVisibilityAndLighting();
+      renderBottomBar();
+    };
+    bar.querySelector('#t-comp').onclick = () => {
+      state.showCompass = !state.showCompass;
+      updateCompassHUD();
       renderBottomBar();
     };
     bar.querySelector('#s-time').oninput = e => {
@@ -515,6 +522,7 @@ function renderBottomBar() {
       <div class="ctrl-group">
         <button class="toggle-chip ${state.showFurniture ? 'on' : ''}" id="t-furn">Furniture</button>
         <button class="toggle-chip ${state.showFog ? 'on' : ''}" id="t-fog">Fog</button>
+        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
         <span class="ctrl-label">${formatHour(state.hour)}</span>
         <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
       </div>
@@ -531,6 +539,11 @@ function renderBottomBar() {
     bar.querySelector('#t-fog').onclick = () => {
       state.showFog = !state.showFog;
       applyVisibilityAndLighting();
+      renderBottomBar();
+    };
+    bar.querySelector('#t-comp').onclick = () => {
+      state.showCompass = !state.showCompass;
+      updateCompassHUD();
       renderBottomBar();
     };
     bar.querySelector('#s-time').oninput = e => {
@@ -550,6 +563,7 @@ function renderBottomBar() {
       <div class="divider"></div>
       <div class="ctrl-group">
         <button class="toggle-chip ${state.showFog ? 'on' : ''}" id="t-fog">Fog</button>
+        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
         <span class="ctrl-label">${formatHour(state.hour)}</span>
         <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
       </div>
@@ -567,6 +581,11 @@ function renderBottomBar() {
     bar.querySelector('#t-fog').onclick = () => {
       state.showFog = !state.showFog;
       applyVisibilityAndLighting();
+      renderBottomBar();
+    };
+    bar.querySelector('#t-comp').onclick = () => {
+      state.showCompass = !state.showCompass;
+      updateCompassHUD();
       renderBottomBar();
     };
     bar.querySelector('#s-time').oninput = e => {
@@ -818,6 +837,42 @@ function applyOrbitWASD(dt) {
   orbit.target.add(_panMove);
 }
 
+const compassHudEl = document.getElementById('compass-hud');
+const compassRingEl = document.getElementById('compass-ring');
+const compassReadoutEl = document.getElementById('compass-readout');
+const compassLblEls = [...document.querySelectorAll('.compass-lbl')];
+const _compassDir = new THREE.Vector3();
+const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+let lastCompassKey = '';
+function updateCompassHUD() {
+  if (!compassHudEl || !compassRingEl || !compassReadoutEl) return;
+  const visible = state.showCompass && state.mode !== 'plan';
+  compassHudEl.classList.toggle('hidden', !visible);
+  if (!visible) return;
+
+  camera.getWorldDirection(_compassDir);
+  const lenXZ = Math.hypot(_compassDir.x, _compassDir.z);
+  const fx = lenXZ > 1e-4 ? _compassDir.x / lenXZ : 0;
+  const fz = lenXZ > 1e-4 ? _compassDir.z / lenXZ : -1;
+  // North is -Z, East is +X, South is +Z, West is -X
+  const headingDeg = ((Math.atan2(fx, -fz) * 180) / Math.PI + 360) % 360;
+  const rounded = Math.round(headingDeg);
+  const key = `${rounded}`;
+  if (key === lastCompassKey) return;
+  lastCompassKey = key;
+
+  const ringDeg = -headingDeg;
+  compassRingEl.style.transform = `rotate(${ringDeg.toFixed(1)}deg)`;
+  compassLblEls.forEach(g => {
+    const gx = g.dataset.x;
+    const gy = g.dataset.y;
+    g.setAttribute('transform', `translate(${gx},${gy}) rotate(${headingDeg.toFixed(1)})`);
+  });
+  const card = CARDINALS[Math.round(headingDeg / 45) % 8];
+  compassReadoutEl.textContent = `${card} · ${rounded}°`;
+}
+
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -829,6 +884,8 @@ function animate() {
   } else if (state.mode === 'walk') {
     walkController.update(dt);
   }
+
+  updateCompassHUD();
 
   if (state.mode !== 'plan') {
     if (bloomPass.strength > 0.01 && !(isMobileDevice && bloomPass.strength < 0.16)) {

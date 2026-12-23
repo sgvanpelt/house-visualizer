@@ -22,22 +22,45 @@
         {
           "id": "1a_1f_202",
           "name": "2.02 verkeers.r.",
-          "bounds": {
-            "x1": 3.55,
-            "z1": 0.18,
-            "x2": 6.02,
-            "z2": 4
-          },
+          "polygon": [
+            [
+              3.55,
+              0.18
+            ],
+            [
+              4.3,
+              0.18
+            ],
+            [
+              4.3,
+              3.12
+            ],
+            [
+              6.02,
+              3.12
+            ],
+            [
+              6.02,
+              4
+            ],
+            [
+              3.55,
+              4
+            ]
+          ],
           "labelPos": [
             4.78,
-            2.1
+            3.68
           ],
-          "floorMaterial": "hallway_vinyl_beige",
-          "ceilingMaterial": "white_plaster",
+          "floorMaterial": "warm_oak_laminate",
+          "ceilingMaterial": "honey_wood_plank_ceiling",
           "planFill": "#d8e0c8",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.6,
+            "distance": 8.5,
+            "disc": false
           },
           "blueprintNote": "vluchtafstand: 47.5m"
         },
@@ -54,11 +77,15 @@
             4.78,
             5.2
           ],
-          "floorMaterial": "large_warm_grey_concrete_tile",
-          "ceilingMaterial": "white_plaster",
+          "floorMaterial": "cream_square_tile",
+          "ceilingMaterial": "honey_wood_plank_ceiling",
           "planFill": "#cfd8be",
           "hasCeilingSlab": true,
-          "blueprintNote": "CV"
+          "ceilingLight": {
+            "enabled": true,
+            "intensity": 2.0,
+            "distance": 6.5
+          }
         },
         {
           "id": "1a_1f_204",
@@ -400,13 +427,13 @@
     {
       "id": "1a_w_1f_div_long",
       "floor": "1F",
-      "name": "2.04 Dining East Partition",
+      "name": "2.04 Dining / 2.02 Hallway Partition",
       "x1": 3.55,
       "z1": 0.18,
       "x2": 3.55,
-      "z2": 6.4,
+      "z2": 4,
       "thickness": 0.12,
-      "sideA": "white_plaster",
+      "sideA": "white_horizontal_shiplap",
       "sideB": "white_plaster",
       "openings": [
         {
@@ -416,9 +443,22 @@
           "width": 0.88,
           "sill": 0,
           "height": 2.1,
-          "style": "solid_white"
+          "style": "solid_white_open_west"
         }
       ]
+    },
+    {
+      "id": "1a_w_1f_203_west",
+      "floor": "1F",
+      "name": "2.04 Living / 2.03 Tech Room Partition",
+      "x1": 3.55,
+      "z1": 4,
+      "x2": 3.55,
+      "z2": 6.4,
+      "thickness": 0.12,
+      "sideA": "cream_square_tile",
+      "sideB": "white_plaster",
+      "openings": []
     },
     {
       "id": "1a_w_1f_living_east",
@@ -474,17 +514,17 @@
       "x2": 6.02,
       "z2": 4,
       "thickness": 0.12,
-      "sideA": "white_plaster",
-      "sideB": "white_plaster",
+      "sideA": "white_horizontal_shiplap",
+      "sideB": "cream_square_tile",
       "openings": [
         {
           "id": "1a_door_202_203",
           "type": "door",
-          "offset": 0.4,
-          "width": 0.85,
+          "offset": 0.75,
+          "width": 0.82,
           "sill": 0,
           "height": 2.1,
-          "style": "solid_white"
+          "style": "solid_white_open_south"
         }
       ]
     },
@@ -497,7 +537,7 @@
       "x2": 6.02,
       "z2": 6.4,
       "thickness": 0.12,
-      "sideA": "white_plaster",
+      "sideA": "cream_square_tile",
       "sideB": "white_plaster",
       "openings": []
     },
@@ -722,38 +762,40 @@
       "kind": "straight",
       "fromFloor": "1F",
       "toFloor": "2F",
+      "fromElevation": 4.07,
+      "toElevation": 5.69,
       "direction": "x",
-      "steps": 14,
-      "stepWidth": 0.88,
+      "steps": 9,
+      "stepWidth": 0.84,
       "start": {
-        "x": 5.85,
-        "z": 0.82
+        "x": 5.65,
+        "z": 0.72
       },
       "end": {
-        "x": 3.7,
-        "z": 0.82
+        "x": 3.65,
+        "z": 0.72
       },
-      "material": "carpet_beige_ribbed",
+      "material": "charcoal_ribbed_carpet",
       "plan": {
         "bounds": {
-          "x1": 3.7,
-          "z1": 0.38,
-          "x2": 5.85,
-          "z2": 1.26
+          "x1": 3.65,
+          "z1": 0.3,
+          "x2": 5.65,
+          "z2": 1.14
         },
         "up": {
           "floor": "1F",
           "arrowFrom": [
-            5.75,
-            0.82
+            5.55,
+            3.55
           ],
           "arrowTo": [
-            3.8,
-            0.82
+            5.55,
+            1.45
           ],
           "labelPos": [
-            4.8,
-            0.82
+            5.55,
+            2.5
           ],
           "label": "2F↑"
         },
@@ -761,17 +803,62 @@
           "floor": "2F",
           "arrowFrom": [
             3.8,
-            0.82
+            0.72
           ],
           "arrowTo": [
-            5.75,
-            0.82
+            5.55,
+            0.72
           ],
           "labelPos": [
-            4.8,
-            0.82
+            4.7,
+            0.72
           ],
           "label": "1F↓"
+        }
+      }
+    },
+    {
+      "id": "1a_stair_202_down_to_135",
+      "kind": "straight",
+      "render3D": false,
+      "fromFloor": "1F",
+      "toFloor": "1F",
+      "fromElevation": 1.48,
+      "toElevation": 2.74,
+      "direction": "z",
+      "steps": 6,
+      "stepWidth": 0.8,
+      "start": {
+        "x": 4.71,
+        "z": 1.24
+      },
+      "end": {
+        "x": 4.71,
+        "z": 3.12
+      },
+      "material": "dark_espresso_wood",
+      "plan": {
+        "bounds": {
+          "x1": 4.3,
+          "z1": 1.24,
+          "x2": 5.12,
+          "z2": 3.12
+        },
+        "down": {
+          "floor": "1F",
+          "arrowFrom": [
+            4.71,
+            3.02
+          ],
+          "arrowTo": [
+            4.71,
+            1.34
+          ],
+          "labelPos": [
+            4.71,
+            2.18
+          ],
+          "label": "135↓"
         }
       }
     }
@@ -820,29 +907,83 @@
       }
     },
     {
-      "id": "1a_cv_203",
+      "id": "1a_202_stairs_up",
       "floor": "1F",
-      "roomId": "1a_1f_203",
-      "kind": "box",
+      "roomId": "1a_1f_202",
+      "kind": "hallway_1a_stairs_up",
       "layer": "fixtures",
       "pos": [
-        5.68,
-        6.02
-      ],
-      "yOffset": 1.2,
-      "size": [
-        0.46,
-        0.82,
-        0.36
-      ],
-      "material": "white_cabinet",
-      "plan": {
-        "show": "always",
-        "icon": "rect",
-        "label": "CV",
-        "fill": "#f8fafc",
-        "stroke": "#334155"
-      }
+        5.12,
+        3.12
+      ]
+    },
+    {
+      "id": "1a_202_stairwell_down",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "hallway_1a_stairwell_down",
+      "layer": "fixtures",
+      "pos": [
+        4.71,
+        2.1
+      ]
+    },
+    {
+      "id": "1a_202_north_storage",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "hallway_1a_north_storage",
+      "layer": "furniture",
+      "pos": [
+        4.3,
+        0.24
+      ]
+    },
+    {
+      "id": "1a_202_wall_shelves",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "hallway_1a_wall_shelves",
+      "layer": "furniture",
+      "pos": [
+        3.62,
+        3.22
+      ]
+    },
+    {
+      "id": "1a_202_vacuum_dock",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "cordless_vacuum_dock",
+      "layer": "fixtures",
+      "pos": [
+        4.95,
+        3.88
+      ]
+    },
+    {
+      "id": "1a_202_ceiling",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "hallway_1a_ceiling",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.02,
+      "pos": [
+        4.78,
+        2.09
+      ]
+    },
+    {
+      "id": "1a_203_storage",
+      "floor": "1F",
+      "roomId": "1a_1f_203",
+      "kind": "tech_room_storage",
+      "layer": "furniture",
+      "pos": [
+        5.52,
+        5.2
+      ]
     },
     {
       "id": "1a_fridge_vestibule",
@@ -1862,6 +2003,111 @@
         5.65,
         3.92,
         6.96
+      ]
+    },
+    {
+      "id": "1a_1f_hall_to_tech",
+      "floor": "1F",
+      "label": "1a 2.02 Hallway → Tech Room (Photo 1)",
+      "pos": [
+        4.68,
+        4.22,
+        2.6
+      ],
+      "lookAt": [
+        4.71,
+        3.94,
+        4.8
+      ]
+    },
+    {
+      "id": "1a_1f_hall_to_stairs_up",
+      "floor": "1F",
+      "label": "1a 2.02 Hallway → Stairs Up (Photo 2)",
+      "pos": [
+        3.92,
+        4.24,
+        1.92
+      ],
+      "lookAt": [
+        5.55,
+        4.12,
+        3.05
+      ]
+    },
+    {
+      "id": "1a_1f_hall_dyson_tech",
+      "floor": "1F",
+      "label": "1a 2.02 Bottom Winder Turn → Stairs Up",
+      "pos": [
+        4.48,
+        4.18,
+        3.58
+      ],
+      "lookAt": [
+        5.58,
+        3.62,
+        3.35
+      ]
+    },
+    {
+      "id": "1a_1f_tech_to_hall",
+      "floor": "1F",
+      "label": "1a 2.03 Tech Room → Hallway (Photo 4)",
+      "pos": [
+        4.71,
+        4.22,
+        4.52
+      ],
+      "lookAt": [
+        4.71,
+        3.76,
+        1.0
+      ]
+    },
+    {
+      "id": "1a_1f_stairs_up",
+      "floor": "1F",
+      "label": "1a 2.02 Stairs Up → 2F Door (Photo 5)",
+      "pos": [
+        5.56,
+        4.52,
+        3.38
+      ],
+      "lookAt": [
+        5.56,
+        4.76,
+        1.18
+      ]
+    },
+    {
+      "id": "1a_1f_stairs_down_top",
+      "floor": "1F",
+      "label": "1a 2.02 Stairs Down → 135 (Top View)",
+      "pos": [
+        4.66,
+        4.32,
+        3.22
+      ],
+      "lookAt": [
+        4.72,
+        1.65,
+        0.92
+      ]
+    },
+    {
+      "id": "1a_1f_dining_to_hall",
+      "floor": "1F",
+      "label": "1a 2.04 Dining → Hallway (Photo 6)",
+      "pos": [
+        2.52,
+        4.22,
+        1.94
+      ],
+      "lookAt": [
+        5.2,
+        4.04,
+        1.94
       ]
     },
     {

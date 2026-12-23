@@ -451,11 +451,11 @@ export function buildWallMesh(wall, floorData, context) {
           whiteHalf.position.set(cx, leafY, -0.012);
           navyHalf.position.set(cx, leafY, 0.012);
           group.add(whiteHalf, navyHalf);
-        } else if (style === 'solid_white_open_west') {
-          // Solid white interior door swung open ~96° toward local +Z (West into 1a 2.04 Living Room)
+        } else if (style === 'solid_white_open_west' || style === 'solid_white_open_south') {
+          // Solid white interior door swung open ~96° toward local +Z (into sideB room: West into 2.04, South into 2.03)
           const pivot = new THREE.Group();
           pivot.position.set(dims.offset + 0.02, 0, halfT);
-          pivot.rotation.y = -Math.PI * 0.54;
+          pivot.rotation.y = style === 'solid_white_open_south' ? -Math.PI * 0.49 : -Math.PI * 0.54;
           const lw = ow - 0.04;
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw, leafH, 0.04), trimMat);
           leaf.position.set(lw / 2, leafY, 0);
