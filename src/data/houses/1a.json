@@ -63,22 +63,45 @@
         {
           "id": "1a_1f_204",
           "name": "2.04 verblijfsruimte",
-          "bounds": {
-            "x1": 0.18,
-            "z1": 0.09,
-            "x2": 3.55,
-            "z2": 11.32
-          },
-          "labelPos": [
-            1.86,
-            5.8
+          "polygon": [
+            [
+              0.18,
+              0.09
+            ],
+            [
+              3.55,
+              0.09
+            ],
+            [
+              3.55,
+              6.4
+            ],
+            [
+              4.08,
+              6.4
+            ],
+            [
+              4.08,
+              11.32
+            ],
+            [
+              0.18,
+              11.32
+            ]
           ],
-          "floorMaterial": "warm_oak_laminate",
+          "labelPos": [
+            1.75,
+            7.05
+          ],
+          "floorMaterial": "dark_wood_laminate",
           "ceilingMaterial": "white_plaster",
           "planFill": "#dde5cc",
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.4,
+            "distance": 11.5,
+            "disc": false
           },
           "blueprintNote": "42.9 m² · 30dm³/s"
         },
@@ -86,21 +109,23 @@
           "id": "1a_1f_205",
           "name": "2.05 keuken / verblijfsr.",
           "bounds": {
-            "x1": 3.55,
+            "x1": 4.08,
             "z1": 6.4,
             "x2": 6.02,
             "z2": 11.32
           },
           "labelPos": [
-            4.78,
-            8.9
+            5,
+            9.5
           ],
-          "floorMaterial": "dark_kitchen_tile",
+          "floorMaterial": "dark_wood_laminate",
           "ceilingMaterial": "white_plaster",
           "planFill": "#d0d9bc",
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.2,
+            "distance": 7.5
           },
           "blueprintNote": "kooktoestel · 21dm³/s"
         }
@@ -301,7 +326,8 @@
           "width": 1.1,
           "sill": 0.78,
           "height": 1.52,
-          "style": "double_casement_white"
+          "style": "double_casement_white",
+          "blinds": "black_venetian"
         },
         {
           "id": "1a_win_1f_s2",
@@ -310,25 +336,17 @@
           "width": 1.1,
           "sill": 0.78,
           "height": 1.52,
-          "style": "double_casement_white"
+          "style": "double_casement_white",
+          "blinds": "black_venetian"
         },
         {
           "id": "1a_win_1f_s3",
           "type": "window",
-          "offset": 3.7,
-          "width": 0.96,
-          "sill": 0.78,
+          "offset": 4.24,
+          "width": 1.52,
+          "sill": 0.88,
           "height": 1.52,
-          "style": "double_casement_white"
-        },
-        {
-          "id": "1a_win_1f_s4",
-          "type": "window",
-          "offset": 4.88,
-          "width": 0.96,
-          "sill": 0.78,
-          "height": 1.52,
-          "style": "double_casement_white"
+          "style": "kitchen_stained_glass"
         }
       ]
     },
@@ -382,11 +400,11 @@
     {
       "id": "1a_w_1f_div_long",
       "floor": "1F",
-      "name": "2.04 East Partition",
+      "name": "2.04 Dining East Partition",
       "x1": 3.55,
       "z1": 0.18,
       "x2": 3.55,
-      "z2": 11.32,
+      "z2": 6.4,
       "thickness": 0.12,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -394,19 +412,56 @@
         {
           "id": "1a_door_202_204",
           "type": "door",
-          "offset": 2.3,
-          "width": 0.9,
+          "offset": 1.32,
+          "width": 0.88,
           "sill": 0,
           "height": 2.1,
           "style": "solid_white"
-        },
+        }
+      ]
+    },
+    {
+      "id": "1a_w_1f_living_east",
+      "floor": "1F",
+      "name": "2.04 Living East / Kitchen West Wall",
+      "x1": 4.08,
+      "z1": 6.4,
+      "x2": 4.08,
+      "z2": 11.32,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
         {
-          "id": "1a_pass_204_205",
-          "type": "passage",
-          "offset": 7.4,
-          "width": 1.6,
+          "id": "1a_door_204_vestibule",
+          "type": "door",
+          "offset": 0.08,
+          "width": 0.86,
           "sill": 0,
-          "height": 2.2
+          "height": 2.1,
+          "style": "solid_white_open_west"
+        }
+      ]
+    },
+    {
+      "id": "1a_w_1f_kitchen_north",
+      "floor": "1F",
+      "name": "2.05 Vestibule / Kitchen North Wall",
+      "x1": 4.14,
+      "z1": 7.55,
+      "x2": 6.02,
+      "z2": 7.55,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "1a_pass_vestibule_kitchen",
+          "type": "passage",
+          "offset": 0.24,
+          "width": 0.88,
+          "sill": 0,
+          "height": 2.1
         }
       ]
     },
@@ -790,27 +845,718 @@
       }
     },
     {
-      "id": "1a_kitchen_205",
+      "id": "1a_fridge_vestibule",
       "floor": "1F",
       "roomId": "1a_1f_205",
-      "kind": "box",
+      "kind": "american_fridge",
       "layer": "furniture",
       "pos": [
-        5.65,
-        8.9
+        5.64,
+        6.96
       ],
-      "yOffset": 0.45,
       "size": [
-        0.64,
-        0.9,
-        3.2
+        0.72,
+        1.82,
+        0.92
       ],
-      "material": "white_cabinet",
+      "material": "stainless_steel",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "label": "FR",
+        "fill": "#e2e8f0",
+        "stroke": "#475569"
+      }
+    },
+    {
+      "id": "1a_kitchen_east_205",
+      "floor": "1F",
+      "roomId": "1a_1f_205",
+      "kind": "kitchen_east_run",
+      "layer": "furniture",
+      "pos": [
+        5.71,
+        9.45
+      ],
+      "size": [
+        0.62,
+        2.22,
+        3.68
+      ],
+      "material": "ceramic_white",
       "plan": {
         "show": "furniture",
         "icon": "rect",
         "fill": "#f8fafc",
         "stroke": "#475569"
+      }
+    },
+    {
+      "id": "1a_kitchen_west_205",
+      "floor": "1F",
+      "roomId": "1a_1f_205",
+      "kind": "kitchen_west_galley",
+      "layer": "furniture",
+      "pos": [
+        4.34,
+        8.98
+      ],
+      "size": [
+        0.4,
+        0.88,
+        2.6
+      ],
+      "material": "drawer_espresso",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#f1f5f9",
+        "stroke": "#475569"
+      }
+    },
+    {
+      "id": "1a_kitchen_radiator_s",
+      "floor": "1F",
+      "roomId": "1a_1f_205",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.08,
+        11.24
+      ],
+      "yOffset": 0.08,
+      "size": [
+        1.32,
+        0.64,
+        0.12
+      ],
+      "material": "white_trim"
+    },
+    {
+      "id": "1a_kitchen_clock",
+      "floor": "1F",
+      "roomId": "1a_1f_205",
+      "kind": "wall_clock",
+      "layer": "fixtures",
+      "pos": [
+        5.58,
+        7.63
+      ],
+      "yOffset": 1.96,
+      "rotY": 0,
+      "params": {
+        "radius": 0.16
+      }
+    },
+    {
+      "id": "1a_living_radbox_south",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.1,
+        11.18
+      ],
+      "yOffset": 0,
+      "size": [
+        3.82,
+        0.74,
+        0.26
+      ],
+      "material": "white_trim"
+    },
+    {
+      "id": "1a_living_radbox_west",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.31,
+        2.25
+      ],
+      "yOffset": 0,
+      "size": [
+        0.24,
+        0.72,
+        3.82
+      ],
+      "material": "white_trim"
+    },
+    {
+      "id": "1a_living_west_pipes",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "pipe_group",
+      "layer": "fixtures",
+      "pos": [
+        0.24,
+        0.58
+      ],
+      "heightMode": "full_height",
+      "material": "white_trim",
+      "params": {
+        "thickness": 0.032,
+        "positionsZ": [
+          0.54,
+          0.62
+        ]
+      }
+    },
+    {
+      "id": "1a_living_beam_north",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        1.84,
+        3.95
+      ],
+      "yOffset": -0.18,
+      "size": [
+        3.3,
+        0.18,
+        0.24
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_living_beam_south",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        2.1,
+        6.4
+      ],
+      "yOffset": -0.18,
+      "size": [
+        3.84,
+        0.18,
+        0.24
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_living_fandelier",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "ceiling_fandelier",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        2.1,
+        9.15
+      ],
+      "yOffset": 0,
+      "params": {
+        "radius": 0.28
+      }
+    },
+    {
+      "id": "1a_dining_pendant",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "linear_pendant",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        1.92,
+        2.62
+      ],
+      "yOffset": 0,
+      "params": {
+        "length": 1.08,
+        "drop": 0.96
+      }
+    },
+    {
+      "id": "1a_living_spot_n1",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        0.98,
+        4.45
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_spot_n2",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        2.78,
+        4.45
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_spot_m1",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        0.98,
+        5.82
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_spot_m2",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        2.78,
+        5.82
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_spot_s1",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        0.98,
+        10.25
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_spot_s2",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_disc",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        3.25,
+        10.25
+      ],
+      "yOffset": -0.014,
+      "material": "led_warm",
+      "params": {
+        "radius": 0.055,
+        "thickness": 0.024
+      }
+    },
+    {
+      "id": "1a_living_fireplace",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "fireplace_mantel",
+      "layer": "fixtures",
+      "pos": [
+        0.38,
+        8.68
+      ],
+      "size": [
+        0.4,
+        2.75,
+        1.56
+      ],
+      "material": "white_plaster",
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "FP",
+        "fill": "#e2e8f0",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1a_living_tv",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "tv_glass_stand",
+      "layer": "furniture",
+      "pos": [
+        0.42,
+        10.3
+      ],
+      "size": [
+        0.44,
+        1.38,
+        1.38
+      ],
+      "params": {
+        "tvWidth": 1.32
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "label": "TV",
+        "fill": "#cbd5e1",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1a_living_sofa",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "sectional_sofa",
+      "layer": "furniture",
+      "pos": [
+        4,
+        9.05
+      ],
+      "size": [
+        0.96,
+        0.78,
+        3.05
+      ],
+      "material": "sofa_black",
+      "params": {
+        "mainLen": 3.05,
+        "mainD": 0.96,
+        "chaiseLen": 1.92,
+        "chaiseW": 0.96,
+        "chaiseSide": "north"
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rounded_rect",
+        "pos": [
+          3.52,
+          9.05
+        ],
+        "size": [
+          0.96,
+          3.05
+        ],
+        "label": "Sofa",
+        "fill": "#334155",
+        "stroke": "#0f172a"
+      }
+    },
+    {
+      "id": "1a_living_coffee_table",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "glass_coffee_table",
+      "layer": "furniture",
+      "pos": [
+        2.15,
+        9.18
+      ],
+      "size": [
+        1.32,
+        0.42,
+        0.86
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.44,
+        "fill": "#1e293b",
+        "stroke": "#0f172a"
+      }
+    },
+    {
+      "id": "1a_living_armchair",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "swivel_armchair",
+      "layer": "furniture",
+      "pos": [
+        2.16,
+        10.38
+      ],
+      "rotY": 3.55,
+      "material": "leather_olive",
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.34,
+        "fill": "#78716c",
+        "stroke": "#292524"
+      }
+    },
+    {
+      "id": "1a_living_floor_lamp",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "arched_floor_lamp",
+      "layer": "furniture",
+      "pos": [
+        3.72,
+        10.82
+      ],
+      "rotY": 2.55
+    },
+    {
+      "id": "1a_living_pouf",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "cylinder",
+      "layer": "furniture",
+      "pos": [
+        1.48,
+        10.52
+      ],
+      "material": "sofa_black",
+      "params": {
+        "radiusTop": 0.23,
+        "radiusBottom": 0.25,
+        "height": 0.42
+      }
+    },
+    {
+      "id": "1a_dining_table",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "dining_table_set",
+      "layer": "furniture",
+      "pos": [
+        1.92,
+        2.62
+      ],
+      "size": [
+        1,
+        0.78,
+        2.15
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "rounded_rect",
+        "label": "Dining",
+        "fill": "#fef3c7",
+        "stroke": "#92400e"
+      }
+    },
+    {
+      "id": "1a_dining_wine_rack",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wine_rack_grid",
+      "layer": "furniture",
+      "pos": [
+        1.08,
+        0.36
+      ],
+      "size": [
+        1.64,
+        1.62,
+        0.36
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "label": "Bar",
+        "fill": "#f8fafc",
+        "stroke": "#475569"
+      }
+    },
+    {
+      "id": "1a_living_clock_south",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "wall_clock",
+      "layer": "fixtures",
+      "pos": [
+        1.94,
+        11.29
+      ],
+      "yOffset": 1.84,
+      "rotY": 3.1416,
+      "params": {
+        "radius": 0.17
+      }
+    },
+    {
+      "id": "1a_living_art_tunnel",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        4,
+        9.18
+      ],
+      "yOffset": 1.58,
+      "rotY": 1.5708,
+      "size": [
+        1.52,
+        1,
+        0.04
+      ],
+      "materials": {
+        "art": "art_tunnel_bw",
+        "frame": "chrome"
+      }
+    },
+    {
+      "id": "1a_living_art_tv_pan",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        0.21,
+        10.3
+      ],
+      "yOffset": 1.72,
+      "rotY": -1.5708,
+      "size": [
+        1.15,
+        0.28,
+        0.04
+      ],
+      "materials": {
+        "art": "art_panorama_city_bw",
+        "frame": "dark_metal"
+      }
+    },
+    {
+      "id": "1a_living_art_cathedral",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        0.6,
+        8.68
+      ],
+      "yOffset": 1.74,
+      "rotY": -1.5708,
+      "size": [
+        1.05,
+        0.68,
+        0.04
+      ],
+      "materials": {
+        "art": "art_cathedral_sunset",
+        "frame": "dark_metal"
+      }
+    },
+    {
+      "id": "1a_living_gold_mirror",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        0.21,
+        5.52
+      ],
+      "yOffset": 1.5,
+      "rotY": -1.5708,
+      "size": [
+        1.32,
+        0.84,
+        0.04
+      ],
+      "materials": {
+        "art": "chrome",
+        "frame": "gold_frame"
+      }
+    },
+    {
+      "id": "1a_dining_art_collage",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        3.47,
+        5.05
+      ],
+      "yOffset": 1.52,
+      "rotY": 1.5708,
+      "size": [
+        1.18,
+        0.62,
+        0.04
+      ],
+      "materials": {
+        "art": "art_photo_collage",
+        "frame": "white_trim"
+      }
+    },
+    {
+      "id": "1a_dining_art_map",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "framed_art",
+      "layer": "furniture",
+      "pos": [
+        3.47,
+        3.35
+      ],
+      "yOffset": 1.5,
+      "rotY": 1.5708,
+      "size": [
+        0.72,
+        0.92,
+        0.04
+      ],
+      "materials": {
+        "art": "art_vintage_map",
+        "frame": "dark_timber_plank"
+      }
+    },
+    {
+      "id": "1a_dining_plant",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "potted_plant",
+      "layer": "furniture",
+      "pos": [
+        3.22,
+        5.98
+      ],
+      "material": "ceramic_white",
+      "params": {
+        "scale": 1.15
       }
     },
     {
@@ -839,13 +1585,13 @@
         2.52,
         0.09
       ],
-      "yOffset": -0.14,
+      "yOffset": -0.138,
       "size": [
         0.98,
         0.14,
         0.56
       ],
-      "material": "warm_oak_laminate",
+      "material": "dark_wood_laminate",
       "params": {
         "castShadow": false
       }
@@ -1061,31 +1807,91 @@
     {
       "id": "1a_1f_living",
       "floor": "1F",
-      "label": "1a 2.04 Living Room",
+      "label": "1a 2.04 Living (From Dining)",
       "pos": [
-        1.8,
-        4.29,
-        9.5
+        1.95,
+        4.22,
+        4.6
       ],
       "lookAt": [
-        1.8,
-        4.14,
-        2
+        2,
+        4.05,
+        10.9
+      ]
+    },
+    {
+      "id": "1a_1f_living_south",
+      "floor": "1F",
+      "label": "1a 2.04 Living (Windows & TV)",
+      "pos": [
+        2.7,
+        4.24,
+        7.5
+      ],
+      "lookAt": [
+        1.95,
+        4,
+        11.2
+      ]
+    },
+    {
+      "id": "1a_1f_living_north",
+      "floor": "1F",
+      "label": "1a 2.04 Living → Dining",
+      "pos": [
+        1.35,
+        4.24,
+        8.6
+      ],
+      "lookAt": [
+        2.05,
+        4.05,
+        0.8
+      ]
+    },
+    {
+      "id": "1a_1f_living_sofa",
+      "floor": "1F",
+      "label": "1a 2.04 Sofa & Fridge Door",
+      "pos": [
+        2.35,
+        4.22,
+        7.18
+      ],
+      "lookAt": [
+        5.65,
+        3.92,
+        6.96
       ]
     },
     {
       "id": "1a_1f_kitchen",
       "floor": "1F",
-      "label": "1a 2.05 Kitchen",
+      "label": "1a 2.05 Kitchen (→ Window)",
       "pos": [
-        4.3,
-        4.29,
-        10.2
+        4.92,
+        4.24,
+        7.55
       ],
       "lookAt": [
-        5.2,
-        4.04,
-        7.6
+        5.05,
+        4,
+        11.3
+      ]
+    },
+    {
+      "id": "1a_1f_kitchen_north",
+      "floor": "1F",
+      "label": "1a 2.05 Kitchen (→ Door)",
+      "pos": [
+        4.96,
+        4.24,
+        10.85
+      ],
+      "lookAt": [
+        4.92,
+        3.95,
+        6.9
       ]
     },
     {

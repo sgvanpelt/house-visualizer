@@ -493,3 +493,563 @@ export function buildBottleCluster(parent, x, y, z, width = 1.0, count = 8) {
   parent.add(g);
   return g;
 }
+
+/**
+ * L-shaped sectional sofa (main back along -X or +X wall, chaise extending forward).
+ * Local coords: back along +X (against East wall when rotY=0), seat faces -X (West).
+ * chaiseSide: 'north' (-Z) | 'south' (+Z).
+ */
+export function buildSectionalSofa(parent, x, y, z, rotY = 0, opts = {}) {
+  const g = new THREE.Group();
+  const mainLen = opts.mainLen ?? 3.05;
+  const mainD = opts.mainD ?? 0.96;
+  const chaiseLen = opts.chaiseLen ?? 1.98;
+  const chaiseW = opts.chaiseW ?? 0.98;
+  const chaiseSide = opts.chaiseSide === 'south' ? 1 : -1;
+  const sofaMat = opts.material || 'sofa_black';
+  const pillowMat = opts.pillowMat || 'cushion_cream';
+
+  // Main sofa body along X = [0..-mainD], Z = [-mainLen/2..mainLen/2]
+  addRounded(g, mainD, 0.34, mainLen, -mainD / 2, 0.21, 0, sofaMat, 0.035);
+  // Continuous low backrest along X ≈ -0.11
+  addRounded(g, 0.22, 0.72, mainLen, -0.11, 0.42, 0, sofaMat, 0.045);
+  // Wide arm on far end (opposite chaise)
+  addRounded(g, mainD, 0.56, 0.2, -mainD / 2, 0.32, -chaiseSide * (mainLen / 2 - 0.1), sofaMat, 0.035);
+
+  // Plush seat cushions (3 along main run)
+  const seatCount = 3;
+  const segLen = (mainLen - 0.24) / seatCount;
+  for (let i = 0; i < seatCount; i++) {
+    const cz = -mainLen / 2 + 0.2 + segLen * (i + 0.5) - (chaiseSide === -1 ? 0.14 : 0);
+    const czAdj = chaiseSide === -1
+      ? -mainLen / 2 + segLen * (i + 0.5)
+      : -mainLen / 2 + 0.22 + segLen * (i + 0.5);
+    void cz;
+    addRounded(g, mainD - 0.24, 0.14, segLen - 0.03, -mainD / 2 - 0.08, 0.4, czAdj, sofaMat, 0.045);
+    const backC = addRounded(g, 0.18, 0.38, segLen - 0.06, -0.26, 0.62, czAdj, sofaMat, 0.05);
+    backC.rotation.z = 0.14;
+  }
+
+  // Chaise lounge extending forward (-X) on chaiseSide end
+  const chaiseZ = chaiseSide * (mainLen / 2 - chaiseW / 2);
+  addRounded(g, chaiseLen, 0.34, chaiseW, -chaiseLen / 2, 0.21, chaiseZ, sofaMat, 0.04);
+  addRounded(g, chaiseLen - 0.22, 0.14, chaiseW - 0.04, -chaiseLen / 2 - 0.08, 0.4, chaiseZ, sofaMat, 0.045);
+  // Corner backrest extending partway along outer edge of chaise
+  addRounded(g, chaiseLen * 0.52, 0.72, 0.18, -chaiseLen * 0.26, 0.42, chaiseSide * (mainLen / 2 - 0.09), sofaMat, 0.045);
+
+  // Subtle cream & grey throw pillows matching Photo 2
+  const p1 = addRounded(g, 0.14, 0.36, 0.38, -0.44, 0.59, chaiseSide * (mainLen / 2 - 0.45), pillowMat, 0.05);
+  p1.rotation.z = 0.3;
+  p1.rotation.y = 0.22;
+  const p2 = addRounded(g, 0.14, 0.34, 0.36, -0.4, 0.59, chaiseSide * (mainLen / 2 - 0.92), 'grey_fabric', 0.05);
+  p2.rotation.z = 0.28;
+
+  // Low dark legs/feet shadow base
+  addContactShadow(g, -mainD * 0.62, 0, 0, chaiseLen * 1.05, mainLen * 1.12, 0.85);
+
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Curved olive/brown leather swivel lounge armchair on black 4-star base.
+ */
+export function buildSwivelArmchair(parent, x, y, z, rotY = 0, matKey = 'leather_olive') {
+  const g = new THREE.Group();
+  const metal = getMaterial('dark_metal');
+  // 4-star pedestal base
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.28, 12), metal);
+  stem.position.y = 0.16;
+  g.add(stem);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.04), metal);
+    leg.position.set(Math.cos(a) * 0.16, 0.035, Math.sin(a) * 0.16);
+    leg.rotation.y = -a;
+    g.add(leg);
+  }
+  // Curved shell seat + tall reclined backrest
+  addRounded(g, 0.68, 0.12, 0.62, 0, 0.33, 0.04, matKey, 0.045);
+  const back = addRounded(g, 0.66, 0.68, 0.13, 0, 0.66, -0.24, matKey, 0.05);
+  back.rotation.x = -0.24;
+  // Side bolsters
+  addRounded(g, 0.09, 0.22, 0.44, -0.31, 0.46, -0.02, matKey, 0.035);
+  addRounded(g, 0.09, 0.22, 0.44, 0.31, 0.46, -0.02, matKey, 0.035);
+  addContactShadow(g, 0, 0, 0, 0.92, 0.92, 0.78);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Organic double-oval smoked black glass coffee table on slender black metal legs.
+ */
+export function buildGlassCoffeeTable(parent, x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  const metal = getMaterial('dark_metal');
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x16181d,
+    roughness: 0.08,
+    metalness: 0.35,
+    reflectivity: 0.95
+  });
+  glassMat.userData = { disposable: true };
+
+  // Lower smaller oval
+  const top1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.022, 28), glassMat);
+  top1.scale.set(1.25, 1, 0.78);
+  top1.position.set(-0.22, 0.34, 0.14);
+  // Higher larger oval
+  const top2 = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.022, 28), glassMat);
+  top2.scale.set(1.3, 1, 0.8);
+  top2.position.set(0.18, 0.41, -0.06);
+  g.add(top1, top2);
+
+  [
+    [-0.5, -0.02, 0.34],
+    [0.02, 0.36, 0.34],
+    [-0.12, -0.28, 0.41],
+    [0.58, -0.18, 0.41],
+    [0.34, 0.24, 0.41]
+  ].forEach(([lx, lz, lh]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.01, lh, 8), metal);
+    leg.position.set(lx, lh / 2, lz);
+    g.add(leg);
+  });
+  addContactShadow(g, 0, 0, 0, 1.55, 1.05, 0.65);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Arched black floor lamp with wide cylindrical taupe drum shade.
+ */
+export function buildArchedFloorLamp(parent, x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  const metal = getMaterial('dark_metal');
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.035, 18), metal);
+  base.position.y = 0.018;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.03, 0),
+    new THREE.Vector3(0, 1.35, 0),
+    new THREE.Vector3(0.08, 1.88, 0),
+    new THREE.Vector3(0.38, 2.02, 0),
+    new THREE.Vector3(0.62, 1.9, 0),
+    new THREE.Vector3(0.66, 1.7, 0)
+  ]);
+  const arc = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.012, 8, false), metal);
+  const shade = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.26, 0.26, 0.28, 24, 1, true),
+    getMaterial('lamp_shade_taupe')
+  );
+  shade.position.set(0.66, 1.58, 0);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), getMaterial('led_warm'));
+  bulb.position.set(0.66, 1.58, 0);
+  g.add(base, arc, shade, bulb);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Clear glass-and-chrome TV media console + flat-screen TV (facing +X local).
+ */
+export function buildTvGlassStand(parent, x, y, z, rotY = 0, tvW = 1.36) {
+  const g = new THREE.Group();
+  const chrome = getMaterial('chrome');
+  const glassMat = getMaterial('glass');
+  const sw = tvW + 0.06;
+  // 3 clear glass shelves
+  [0.12, 0.34, 0.56].forEach(sy => {
+    addBox(g, 0.42, 0.018, sw, 0, sy, 0, glassMat, false);
+  });
+  // 4 chrome corner tubes
+  [
+    [-0.17, -sw / 2 + 0.06],
+    [0.17, -sw / 2 + 0.06],
+    [-0.17, sw / 2 - 0.06],
+    [0.17, sw / 2 - 0.06]
+  ].forEach(([px, pz]) => {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.56, 10), chrome);
+    col.position.set(px, 0.28, pz);
+    g.add(col);
+  });
+  // Subtle books row on lower shelf
+  addBox(g, 0.24, 0.18, 0.65, 0.02, 0.22, -0.1, 'sofa_charcoal', false);
+  // Thin flat-screen TV standing on top shelf
+  addBox(g, 0.04, 0.78, tvW, -0.02, 1.0, 0, 'dark_metal', true);
+  addBox(g, 0.014, 0.73, tvW - 0.05, 0.004, 1.0, 0, 'tv_screen_dark', false);
+  addBox(g, 0.22, 0.05, 0.24, -0.02, 0.59, 0, 'dark_metal', false);
+  addContactShadow(g, 0, 0, 0, 0.58, sw + 0.16, 0.7);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Full-height plastered chimney breast with dark cast-iron stove insert, hearth slab, and chunky oak mantel.
+ * Front face points +X local.
+ */
+export function buildFireplaceMantel(parent, x, y, z, w = 0.4, d = 1.6, ceilH = 2.75, rotY = 0) {
+  const g = new THREE.Group();
+  // Full-height plastered pier (back at -w/2, front at +w/2)
+  addBox(g, w, ceilH - 0.004, d, 0, ceilH / 2, 0, 'white_plaster', true);
+  // Raised black hearth base slab
+  addBox(g, w + 0.34, 0.06, d * 0.78, 0.16, 0.03, 0, 'dark_metal', true);
+  // Dark cast-iron fireplace surround & glass firebox door
+  addBox(g, 0.08, 0.76, d * 0.56, w / 2 + 0.02, 0.48, 0, 'dark_metal', false);
+  addBox(g, 0.04, 0.52, d * 0.4, w / 2 + 0.05, 0.5, 0, 'tv_screen_dark', false);
+  // Chunky weathered rustic oak mantel beam
+  addRounded(g, 0.24, 0.11, d * 0.82, w / 2 + 0.1, 1.14, 0, 'rustic_wood_plank', 0.015);
+  // Small glowing candle cylinders on mantel
+  [-0.36, -0.1, 0.28].forEach(cz => {
+    const c = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.038, 0.038, 0.1, 10),
+      getMaterial('sofa_charcoal')
+    );
+    c.position.set(w / 2 + 0.1, 1.24, cz);
+    g.add(c);
+  });
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Oak rectangular dining table + 6 upholstered grey chairs with black angled legs.
+ * Table length runs along Z local.
+ */
+export function buildDiningTableSet(parent, x, y, z, w = 1.0, d = 2.15, rotY = 0) {
+  const g = new THREE.Group();
+  const oak = getMaterial('oak_wood');
+  const legMat = getMaterial('dark_metal');
+  const fabric = getMaterial('grey_fabric');
+  // Thick oak tabletop + 4 sturdy square corner legs
+  addRounded(g, w, 0.06, d, 0, 0.74, 0, oak, 0.012);
+  [
+    [-w / 2 + 0.08, -d / 2 + 0.08],
+    [w / 2 - 0.08, -d / 2 + 0.08],
+    [-w / 2 + 0.08, d / 2 - 0.08],
+    [w / 2 - 0.08, d / 2 - 0.08]
+  ].forEach(([lx, lz]) => {
+    addBox(g, 0.085, 0.72, 0.085, lx, 0.36, lz, oak, true);
+  });
+
+  // 6 grey upholstered chairs (3 per side)
+  [-1, 1].forEach(side => {
+    [-0.64, 0, 0.64].forEach(cz => {
+      const ch = new THREE.Group();
+      addRounded(ch, 0.44, 0.08, 0.44, 0, 0.45, 0, fabric, 0.025);
+      const back = addRounded(ch, 0.08, 0.4, 0.44, side * 0.19, 0.68, 0, fabric, 0.025);
+      back.rotation.z = -side * 0.12;
+      // 4 angled black spider legs
+      [
+        [-0.14, -0.14],
+        [0.14, -0.14],
+        [-0.14, 0.14],
+        [0.14, 0.14]
+      ].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.009, 0.46, 6), legMat);
+        leg.position.set(lx, 0.22, lz);
+        leg.rotation.z = lx > 0 ? 0.12 : -0.12;
+        leg.rotation.x = lz > 0 ? -0.12 : 0.12;
+        ch.add(leg);
+      });
+      ch.position.set(side * (w / 2 + 0.22), 0, cz);
+      g.add(ch);
+    });
+  });
+
+  addContactShadow(g, 0, 0, 0, w + 0.95, d + 0.35, 0.75);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * White open grid wine-rack / bar shelving unit with warm backlit lower cubbies & bottles on top.
+ * Front faces +Z local.
+ */
+export function buildWineRackGrid(parent, x, y, z, w = 1.65, h = 1.62, d = 0.36, rotY = 0) {
+  const g = new THREE.Group();
+  const trim = getMaterial('white_trim');
+  const cols = 4;
+  const rows = 4;
+  const t = 0.032;
+  // Back panel + outer box dividers
+  addBox(g, w, h, 0.02, 0, h / 2, -d / 2 + 0.01, 'white_plaster', false);
+  for (let c = 0; c <= cols; c++) {
+    const cx = -w / 2 + (c / cols) * w;
+    addBox(g, t, h, d, cx, h / 2, 0, trim, true);
+  }
+  for (let r = 0; r <= rows; r++) {
+    const ry = (r / rows) * h + (r === 0 ? 0.02 : 0);
+    addBox(g, w, t, d, 0, Math.min(ry, h), 0, trim, true);
+  }
+  // Warm glow strip in bottom-middle cubbies matching Photo 3
+  addBox(g, w * 0.85, 0.04, 0.04, 0, h * 0.42, -d / 2 + 0.06, 'led_warm', false);
+  // Liquor bottles clustered on top shelf
+  buildBottleCluster(g, 0, h + 0.016, 0, w - 0.14, 12);
+  // Horizontal wine bottles inside upper-middle cubbies
+  const darkGlass = getMaterial('dark_metal');
+  for (let c = 0; c < cols; c++) {
+    const cx = -w / 2 + ((c + 0.5) / cols) * w;
+    const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 8), darkGlass);
+    b1.rotation.x = Math.PI / 2;
+    b1.position.set(cx - 0.06, h * 0.62, 0);
+    const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 8), darkGlass);
+    b2.rotation.x = Math.PI / 2;
+    b2.position.set(cx + 0.06, h * 0.86, 0);
+    g.add(b1, b2);
+  }
+  addContactShadow(g, 0, 0, 0.04, w + 0.16, d + 0.22, 0.78);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Wide stainless-steel side-by-side double-door American fridge with ice/water dispenser.
+ * Front faces -X local (West).
+ */
+export function buildAmericanFridge(parent, x, y, z, w = 0.72, h = 1.82, d = 0.92, rotY = 0) {
+  const g = new THREE.Group();
+  const ss = getMaterial('stainless_steel');
+  const chrome = getMaterial('chrome');
+  const dark = getMaterial('dark_metal');
+  addRounded(g, w, h, d, 0, h / 2, 0, ss, 0.025);
+  // Vertical center door seam facing -X
+  addBox(g, 0.02, h - 0.06, 0.02, -w / 2 - 0.005, h / 2, 0, dark, false);
+  // Vertical bar handles
+  [-0.08, 0.08].forEach(hz => {
+    const hnd = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.78, 10), chrome);
+    hnd.position.set(-w / 2 - 0.045, 1.05, hz);
+    g.add(hnd);
+  });
+  // Recessed ice/water dispenser + subtle green digital display on South (left-facing-camera) door
+  addBox(g, 0.03, 0.34, 0.2, -w / 2 - 0.002, 1.18, d * 0.24, dark, false);
+  const led = new THREE.Mesh(
+    new THREE.BoxGeometry(0.01, 0.05, 0.1),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+  );
+  led.material.userData = { disposable: true };
+  led.position.set(-w / 2 - 0.02, 1.29, d * 0.24);
+  g.add(led);
+  addContactShadow(g, 0, 0, 0, w + 0.22, d + 0.16, 0.85);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Complete East-wall galley kitchen run for 1a (2.05) running along Z local.
+ * Front faces -X local (West, into galley aisle).
+ * Runs from z = -len/2 (North doorway side, tall microwave tower) to z = +len/2 (South window side, sink).
+ */
+export function buildKitchenEastRun(parent, x, y, z, len = 3.68, depth = 0.62) {
+  const g = new THREE.Group();
+  const whiteCab = getMaterial('ceramic_white');
+  const darkTop = getMaterial('kitchen_dark_counter');
+  const darkBack = getMaterial('kitchen_dark_backsplash');
+  const ss = getMaterial('stainless_steel');
+  const chrome = getMaterial('chrome');
+  const dark = getMaterial('dark_metal');
+
+  const zStart = -len / 2;
+  // 1. Tall white cabinet tower with built-in microwave (North 0.64 m)
+  const towerD = 0.64;
+  const towerZ = zStart + towerD / 2;
+  addRounded(g, depth, 2.22, towerD, 0, 1.11, towerZ, whiteCab, 0.012);
+  addBox(g, 0.03, 0.36, 0.5, -depth / 2 - 0.008, 1.38, towerZ, dark, false);
+  addBox(g, 0.02, 0.28, 0.34, -depth / 2 - 0.016, 1.38, towerZ - 0.04, ss, false);
+
+  // 2. Wide stainless steel 5-burner gas range & oven + backsplash + hood (0.90 m)
+  const rangeD = 0.9;
+  const rangeZ = zStart + towerD + rangeD / 2;
+  addRounded(g, depth + 0.02, 0.9, rangeD, -0.01, 0.45, rangeZ, ss, 0.012);
+  addBox(g, 0.02, 0.52, rangeD - 0.14, -depth / 2 - 0.022, 0.44, rangeZ, dark, false);
+  const ovenHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, rangeD - 0.16, 8), chrome);
+  ovenHandle.rotation.x = Math.PI / 2;
+  ovenHandle.position.set(-depth / 2 - 0.055, 0.72, rangeZ);
+  g.add(ovenHandle);
+  // Dark burner grates
+  addBox(g, depth - 0.1, 0.03, rangeD - 0.08, 0, 0.915, rangeZ, dark, false);
+  // Stainless backsplash & range hood
+  addBox(g, 0.02, 0.68, rangeD, depth / 2 - 0.02, 1.26, rangeZ, ss, false);
+  addBox(g, 0.54, 0.1, rangeD, 0.04, 1.62, rangeZ, ss, true);
+  addBox(g, 0.28, 0.64, 0.32, 0.16, 1.98, rangeZ, ss, true);
+  addBox(g, 0.14, 0.014, rangeD - 0.22, -0.1, 1.568, rangeZ, 'led_warm', false);
+
+  // 3. Lower white cabinets + dishwasher + dark countertop (remaining South run)
+  const runStart = zStart + towerD + rangeD;
+  const runD = len - towerD - rangeD;
+  const runZ = runStart + runD / 2;
+  addRounded(g, depth, 0.88, runD, 0, 0.44, runZ, whiteCab, 0.01);
+  // Dishwasher dark control strip near range
+  addBox(g, 0.02, 0.09, 0.58, -depth / 2 - 0.008, 0.82, runStart + 0.32, ss, false);
+  // Dark stone countertop
+  addBox(g, depth + 0.03, 0.04, runD + 0.02, -0.015, 0.9, runZ, darkTop, true);
+  // Recessed sink & chrome gooseneck faucet
+  const sinkZ = runStart + runD * 0.55;
+  addBox(g, 0.42, 0.016, 0.5, -0.02, 0.922, sinkZ, dark, false);
+  buildFaucet(g, 0.16, 0.92, sinkZ, Math.PI, 0.24);
+  // Dark grey backsplash
+  addBox(g, 0.02, 0.62, runD, depth / 2 - 0.02, 1.22, runZ, darkBack, false);
+  // White upper cabinets with dark bottom trim rail
+  addRounded(g, 0.36, 0.72, runD, depth / 2 - 0.18, 1.9, runZ, whiteCab, 0.01);
+  addBox(g, 0.38, 0.025, runD, depth / 2 - 0.18, 1.53, runZ, dark, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Secondary West-wall galley counter for 1a (2.05) facing +X (East).
+ * Includes dark trash bin, white-framed Kallax-style drawer cabinet with dark espresso drawers,
+ * black countertop, black air fryer, floating white wall shelf, and coiled black pendant lamp.
+ */
+export function buildKitchenWestGalley(parent, x, y, z, len = 2.6, depth = 0.4) {
+  const g = new THREE.Group();
+  const whiteCab = getMaterial('ceramic_white');
+  const darkDraw = getMaterial('drawer_espresso');
+  const darkTop = getMaterial('kitchen_dark_counter');
+  const dark = getMaterial('dark_metal');
+  const chrome = getMaterial('chrome');
+
+  const zStart = -len / 2;
+  // Dark trash bin at North doorway end
+  addRounded(g, 0.32, 0.62, 0.34, 0, 0.31, zStart + 0.18, dark, 0.025);
+  // White-framed cabinet with dark espresso drawers (1.62 m)
+  const cabLen = 1.62;
+  const cabZ = zStart + 0.42 + cabLen / 2;
+  addBox(g, depth, 0.86, cabLen, 0, 0.43, cabZ, whiteCab, true);
+  // 2 rows × 4 columns of dark drawer fronts
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 4; c++) {
+      const dz = cabZ - cabLen / 2 + (c + 0.5) * (cabLen / 4);
+      const dy = 0.24 + r * 0.39;
+      addBox(g, 0.022, 0.34, cabLen / 4 - 0.04, depth / 2 + 0.004, dy, dz, darkDraw, false);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), chrome);
+      knob.position.set(depth / 2 + 0.025, dy, dz);
+      g.add(knob);
+    }
+  }
+  addBox(g, depth + 0.04, 0.036, cabLen + 0.02, 0.02, 0.88, cabZ, darkTop, true);
+  // Black rounded air fryer on countertop
+  const fryer = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.31, 16), dark);
+  fryer.position.set(0.02, 1.05, cabZ - 0.48);
+  g.add(fryer);
+  // Floating white wall shelf above cabinet
+  addBox(g, 0.26, 0.038, cabLen, -0.07, 1.48, cabZ, whiteCab, true);
+  // Coiled black hanging pendant lamp (near doorway)
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.92, 6), dark);
+  cord.position.set(0.14, 2.24, cabZ - 0.56);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.11, 0.2, 16), dark);
+  bell.position.set(0.14, 1.72, cabZ - 0.56);
+  const pBulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), getMaterial('led_warm'));
+  pBulb.position.set(0.14, 1.62, cabZ - 0.56);
+  g.add(cord, bell, pBulb);
+
+  // Narrow white end cabinet toward South window
+  if (len > 2.2) {
+    addRounded(g, depth, 0.86, 0.46, 0, 0.43, cabZ + cabLen / 2 + 0.25, whiteCab, 0.01);
+  }
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Modern white flush circular caged ceiling fan/light ("fandelier").
+ */
+export function buildCeilingFandelier(parent, x, y, z, radius = 0.26) {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, 0.032, 12, 28),
+    getMaterial('ceramic_white')
+  );
+  ring.rotation.x = Math.PI / 2;
+  const glow = new THREE.Mesh(
+    new THREE.TorusGeometry(radius - 0.02, 0.014, 8, 28),
+    getMaterial('led_warm')
+  );
+  glow.rotation.x = Math.PI / 2;
+  glow.position.y = -0.02;
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.05, 0.04, 12),
+    getMaterial('ceramic_white')
+  );
+  g.add(ring, glow, hub);
+  for (let i = 0; i < 5; i++) {
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(radius * 1.4, 0.012, 0.048),
+      getMaterial('white_trim')
+    );
+    blade.rotation.y = (i / 5) * Math.PI;
+    g.add(blade);
+  }
+  g.position.set(x, y - 0.06, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Brushed-steel linear pendant light with 4 suspended warm glass cylinder shades.
+ */
+export function buildLinearPendant(parent, x, y, z, length = 1.05, drop = 0.92) {
+  const g = new THREE.Group();
+  const chrome = getMaterial('chrome');
+  addBox(g, 0.07, 0.03, 0.36, 0, -0.015, 0, chrome, false);
+  [-0.14, 0.14].forEach(wz => {
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, drop, 6), chrome);
+    wire.position.set(0, -drop / 2, wz);
+    g.add(wire);
+  });
+  addBox(g, 0.05, 0.035, length, 0, -drop, 0, chrome, false);
+  for (let i = 0; i < 4; i++) {
+    const sz = -length / 2 + 0.15 + (i / 3) * (length - 0.3);
+    const shade = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, 0.12, 12),
+      getMaterial('led_warm')
+    );
+    shade.position.set(0, -drop - 0.09, sz);
+    g.add(shade);
+  }
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Round white wall clock with dark rim & painted clock face.
+ */
+export function buildWallClock(parent, x, y, z, rotY = 0, radius = 0.17) {
+  const g = new THREE.Group();
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, 0.032, 24),
+    getMaterial('ceramic_white')
+  );
+  rim.rotation.x = Math.PI / 2;
+  const face = new THREE.Mesh(
+    new THREE.CircleGeometry(radius * 0.9, 24),
+    getMaterial('wall_clock_face')
+  );
+  face.position.z = 0.018;
+  g.add(rim, face);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}

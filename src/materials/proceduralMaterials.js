@@ -1326,6 +1326,303 @@ export function getMaterial(rawKey) {
       mat = new THREE.MeshStandardMaterial({ color: 0xcbd2d9, roughness: 0.92 });
       break;
 
+    case 'stainless_steel':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xc4ccd4,
+        roughness: 0.28,
+        metalness: 0.86,
+        envMapIntensity: 1.35
+      });
+      break;
+
+    case 'leather_olive':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x3b362b,
+        roughness: 0.46,
+        metalness: 0.06,
+        envMapIntensity: 0.85
+      });
+      break;
+
+    case 'drawer_espresso':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x261d17,
+        roughness: 0.56,
+        metalness: 0.04
+      });
+      break;
+
+    case 'kitchen_dark_counter': {
+      const rand = seededRand(5101);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#2d2f33';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 650; i++) {
+          const v = 32 + Math.floor(rand() * 38);
+          ctx.fillStyle = `rgb(${v},${v + 1},${v + 2})`;
+          ctx.fillRect(rand() * w, rand() * h, 3, 3);
+        }
+      }, 2, 2);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.34,
+        metalness: 0.14,
+        envMapIntensity: 1.1
+      });
+      break;
+    }
+
+    case 'kitchen_dark_backsplash':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x3a3d42,
+        roughness: 0.44,
+        metalness: 0.08
+      });
+      break;
+
+    case 'grey_fabric':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x7c766d,
+        roughness: 0.9,
+        metalness: 0.0
+      });
+      break;
+
+    case 'sofa_black':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x1b1c20,
+        roughness: 0.88,
+        metalness: 0.02
+      });
+      break;
+
+    case 'lamp_shade_taupe':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x5c5244,
+        emissive: 0x7a5024,
+        emissiveIntensity: 0.35,
+        roughness: 0.84,
+        side: THREE.DoubleSide
+      });
+      break;
+
+    case 'tv_screen_dark':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x18212b,
+        emissive: 0x20354d,
+        emissiveIntensity: 0.38,
+        roughness: 0.12,
+        metalness: 0.25,
+        envMapIntensity: 1.3
+      });
+      break;
+
+    case 'art_tunnel_bw': {
+      const tex = makeCanvasTexture(256, 170, (ctx, w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#c8ccd0');
+        bg.addColorStop(0.58, '#4e5258');
+        bg.addColorStop(0.62, '#1f2226');
+        bg.addColorStop(1, '#70757c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        // Repeating brick canal arches receding into tunnel
+        for (let i = 0; i < 6; i++) {
+          const s = 1 - i * 0.135;
+          const aw = w * 0.72 * s;
+          const ah = h * 0.52 * s;
+          const cx = w * 0.5;
+          const base = h * 0.62;
+          ctx.strokeStyle = `rgb(${55 + i * 24},${57 + i * 24},${60 + i * 24})`;
+          ctx.lineWidth = Math.max(2, 10 * s);
+          ctx.beginPath();
+          ctx.ellipse(cx, base, aw / 2, ah, 0, Math.PI, 0, false);
+          ctx.stroke();
+          // Water reflection arch
+          ctx.strokeStyle = `rgba(${180 - i * 16},${182 - i * 16},${185 - i * 16},0.45)`;
+          ctx.lineWidth = Math.max(1.5, 6 * s);
+          ctx.beginPath();
+          ctx.ellipse(cx, base, aw / 2, ah * 0.62, 0, 0, Math.PI, false);
+          ctx.stroke();
+        }
+        // Bright center tunnel exit
+        ctx.fillStyle = '#e5e7eb';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.61, 12, 14, 0, Math.PI, 0, false);
+        ctx.fill();
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+      break;
+    }
+
+    case 'art_photo_collage': {
+      const rand = seededRand(8801);
+      const colors = ['#3b82f6', '#d97706', '#10b981', '#e11d48', '#64748b', '#a855f7', '#0284c7', '#ca8a04', '#d6c5b3', '#334155'];
+      const tex = makeCanvasTexture(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, w, h);
+        const cols = 10;
+        const rows = 5;
+        const cw = w / cols;
+        const ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = colors[Math.floor(rand() * colors.length)];
+            ctx.fillRect(c * cw + 1.5, r * ch + 1.5, cw - 3, ch - 3);
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(c * cw + 3, r * ch + 3, cw - 6, ch * 0.35);
+          }
+        }
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+      break;
+    }
+
+    case 'art_vintage_map': {
+      const rand = seededRand(8802);
+      const tex = makeCanvasTexture(192, 240, (ctx, w, h) => {
+        ctx.fillStyle = '#dfd5be';
+        ctx.fillRect(0, 0, w, h);
+        // Subtle blue canal river
+        ctx.strokeStyle = '#7da2b8';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.65, 0);
+        ctx.bezierCurveTo(w * 0.45, h * 0.35, w * 0.6, h * 0.65, w * 0.35, h);
+        ctx.stroke();
+        // Grid street blocks
+        ctx.strokeStyle = '#9c8f73';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 40; i++) {
+          ctx.beginPath();
+          const x = rand() * w;
+          const y = rand() * h;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (rand() - 0.5) * 60, y + (rand() - 0.5) * 60);
+          ctx.stroke();
+        }
+        // Sepia border
+        ctx.strokeStyle = '#6f624c';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
+      break;
+    }
+
+    case 'art_cathedral_sunset': {
+      const tex = makeCanvasTexture(192, 128, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#c89e98');
+        g.addColorStop(0.55, '#8c695a');
+        g.addColorStop(1, '#261e1c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Gothic cathedral silhouette spires
+        ctx.fillStyle = '#1e1918';
+        ctx.fillRect(w * 0.14, h * 0.54, w * 0.72, h * 0.46);
+        const spires = [0.24, 0.36, 0.5, 0.66, 0.78];
+        spires.forEach((sx, idx) => {
+          const sh = idx === 2 ? h * 0.12 : h * 0.28 + (idx % 2) * 14;
+          ctx.beginPath();
+          ctx.moveTo(w * (sx - 0.045), h * 0.58);
+          ctx.lineTo(w * sx, sh);
+          ctx.lineTo(w * (sx + 0.045), h * 0.58);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+      break;
+    }
+
+    case 'art_panorama_city_bw': {
+      const tex = makeCanvasTexture(256, 72, (ctx, w, h) => {
+        ctx.fillStyle = '#d4d8dc';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#474c54';
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+        // Dutch canal houses skyline
+        ctx.fillStyle = '#1f242b';
+        for (let x = 10; x < w - 10; x += 14) {
+          const bh = 12 + ((x * 17) % 24);
+          ctx.fillRect(x, h * 0.72 - bh, 12, bh);
+        }
+        // Subtle steeple
+        ctx.beginPath();
+        ctx.moveTo(w * 0.42, h * 0.55);
+        ctx.lineTo(w * 0.44, h * 0.14);
+        ctx.lineTo(w * 0.46, h * 0.55);
+        ctx.fill();
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.48 });
+      break;
+    }
+
+    case 'wall_clock_face': {
+      const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.fillStyle = '#f8f7f2';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+        ctx.stroke();
+        // Hour ticks
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 44, cy + Math.sin(a) * 44);
+          ctx.lineTo(cx + Math.cos(a) * 52, cy + Math.sin(a) * 52);
+          ctx.lineWidth = i % 3 === 0 ? 3.5 : 1.8;
+          ctx.stroke();
+        }
+        // Hands (approx 10:15)
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 22, cy - 16); ctx.stroke();
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 34, cy + 4); ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+      break;
+    }
+
+    case 'stained_glass_bright': {
+      const palette = ['#b89b5e', '#7e9a5e', '#b56c54', '#8ba870', '#c8b06b', '#6d8a62', '#a85f52'];
+      const tex = makeCanvasTexture(256, 96, (ctx, w, h) => {
+        ctx.fillStyle = '#3c4044';
+        ctx.fillRect(0, 0, w, h);
+        const cols = 12;
+        const rows = 4;
+        const cw = w / cols;
+        const ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const color = palette[(r * 5 + c * 3) % palette.length];
+            ctx.fillStyle = color;
+            ctx.fillRect(c * cw + 2, r * ch + 2, cw - 4, ch - 4);
+            ctx.fillStyle = 'rgba(255,250,235,0.34)';
+            ctx.fillRect(c * cw + 3, r * ch + 3, cw - 6, ch * 0.36);
+          }
+        }
+      }, 1, 1);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: 0xffeccf,
+        emissiveIntensity: 0.55,
+        roughness: 0.22,
+        transparent: true,
+        opacity: 0.88
+      });
+      break;
+    }
+
     default:
       mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
   }

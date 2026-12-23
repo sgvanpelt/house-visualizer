@@ -248,7 +248,45 @@ export function buildWallMesh(wall, floorData, context) {
         pane.position.set(cx, oy + oh / 2, isDarkStore ? 0.012 : 0);
         group.add(pane);
 
-        if (style === 'dutch_stained_glass') {
+        if (style === 'kitchen_stained_glass') {
+          // Bright double-casement kitchen window visible from BOTH inside and outside:
+          // clear middle glazing, frosted lower privacy glass, glowing stained-glass transom (zero z-overlap!)
+          const transomRatio = 0.72;
+          const transomY = oy + oh * transomRatio;
+          const transH = oh * (1 - transomRatio) - 0.03;
+          const lowH = oh * transomRatio;
+          const frostH = lowH * 0.48;
+          const clearH = Math.max(0.1, lowH - frostH - 0.04);
+
+          // Remove single full-height pane overlap by resizing/moving it? No, replace cleanly by drawing proud double-sided panes!
+          pane.visible = false;
+
+          const sgPane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.06, transH, 0.022),
+            getMaterial('stained_glass_bright')
+          );
+          sgPane.position.set(cx, transomY + transH / 2 + 0.015, 0);
+
+          const clearPane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.06, clearH, 0.016),
+            getMaterial('glass')
+          );
+          clearPane.position.set(cx, oy + frostH + 0.02 + clearH / 2, 0);
+
+          const frostPane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.06, frostH, 0.02),
+            getMaterial('frosted_glass')
+          );
+          frostPane.position.set(cx, oy + frostH / 2 + 0.02, 0);
+
+          const transBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, 0.055, frameT), frameMat);
+          transBar.position.set(cx, transomY, 0);
+          const mv = new THREE.Mesh(new THREE.BoxGeometry(0.05, lowH, 0.055), frameMat);
+          mv.position.set(cx, oy + lowH / 2, 0);
+          const frostBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.032, 0.042), frameMat);
+          frostBar.position.set(cx, oy + frostH + 0.02, 0);
+          group.add(sgPane, clearPane, frostPane, transBar, mv, frostBar);
+        } else if (style === 'dutch_stained_glass') {
           // Colorful stained-glass (glas-in-lood) transom panel in upper 28% + 6-pane white muntins
           const transomRatio = 0.72;
           const transomY = oy + oh * transomRatio;
@@ -413,6 +451,18 @@ export function buildWallMesh(wall, floorData, context) {
           whiteHalf.position.set(cx, leafY, -0.012);
           navyHalf.position.set(cx, leafY, 0.012);
           group.add(whiteHalf, navyHalf);
+        } else if (style === 'solid_white_open_west') {
+          // Solid white interior door swung open ~96° toward local +Z (West into 1a 2.04 Living Room)
+          const pivot = new THREE.Group();
+          pivot.position.set(dims.offset + 0.02, 0, halfT);
+          pivot.rotation.y = -Math.PI * 0.54;
+          const lw = ow - 0.04;
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw, leafH, 0.04), trimMat);
+          leaf.position.set(lw / 2, leafY, 0);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.085), getMaterial('chrome'));
+          handle.position.set(lw - 0.1, 1.02, 0);
+          pivot.add(leaf, handle);
+          group.add(pivot);
         } else if (style === 'white_catflap_open') {
           // White interior door with lower cat flap swung open ~105° NW into 1.05 Living Room
           const pivot = new THREE.Group();

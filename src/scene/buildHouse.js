@@ -15,7 +15,21 @@ import {
   buildAccentArmchair,
   buildLayZSpa,
   buildFruitBowl,
-  buildBottleCluster
+  buildBottleCluster,
+  buildSectionalSofa,
+  buildSwivelArmchair,
+  buildGlassCoffeeTable,
+  buildArchedFloorLamp,
+  buildTvGlassStand,
+  buildFireplaceMantel,
+  buildDiningTableSet,
+  buildWineRackGrid,
+  buildAmericanFridge,
+  buildKitchenEastRun,
+  buildKitchenWestGalley,
+  buildCeilingFandelier,
+  buildLinearPendant,
+  buildWallClock
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1022,6 +1036,84 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       addRounded(target, 0.44, 0.34, 0.04, x - 0.51, baseY + 1.06, z + 0.23, deskMat, 0.01);
       addRounded(target, 0.44, 0.34, 0.04, x + 0.51, baseY + 1.06, z + 0.23, deskMat, 0.01);
       addBox(target, 0.42, 0.016, 0.14, x, baseY + 0.77, z - 0.1, kbMat, false);
+      break;
+    }
+
+    case 'sectional_sofa': {
+      buildSectionalSofa(target, x, baseY, z, fx.rotY ?? 0, {
+        mainLen: p.mainLen ?? d,
+        mainD: p.mainD ?? w,
+        chaiseLen: p.chaiseLen ?? 1.92,
+        chaiseW: p.chaiseW ?? 0.96,
+        chaiseSide: p.chaiseSide ?? 'north',
+        material: mats.sofa || matKey,
+        pillowMat: mats.pillow || 'cushion_cream'
+      });
+      break;
+    }
+
+    case 'swivel_armchair': {
+      buildSwivelArmchair(target, x, baseY, z, fx.rotY ?? 0, matKey);
+      break;
+    }
+
+    case 'glass_coffee_table': {
+      buildGlassCoffeeTable(target, x, baseY, z, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'arched_floor_lamp': {
+      buildArchedFloorLamp(target, x, baseY, z, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'tv_glass_stand': {
+      buildTvGlassStand(target, x, baseY, z, fx.rotY ?? 0, p.tvWidth ?? d);
+      break;
+    }
+
+    case 'fireplace_mantel': {
+      buildFireplaceMantel(target, x, baseY, z, w, d, floorData.ceilingHeight, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'dining_table_set': {
+      buildDiningTableSet(target, x, baseY, z, w, d, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'wine_rack_grid': {
+      buildWineRackGrid(target, x, baseY, z, w, h, d, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'american_fridge': {
+      buildAmericanFridge(target, x, baseY, z, w, h, d, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'kitchen_east_run': {
+      buildKitchenEastRun(target, x, baseY, z, d, w);
+      break;
+    }
+
+    case 'kitchen_west_galley': {
+      buildKitchenWestGalley(target, x, baseY, z, d, w);
+      break;
+    }
+
+    case 'ceiling_fandelier': {
+      buildCeilingFandelier(target, x, baseY, z, p.radius ?? 0.26);
+      break;
+    }
+
+    case 'linear_pendant': {
+      buildLinearPendant(target, x, baseY, z, p.length ?? 1.05, p.drop ?? 0.92);
+      break;
+    }
+
+    case 'wall_clock': {
+      buildWallClock(target, x, baseY, z, fx.rotY ?? 0, p.radius ?? 0.17);
       break;
     }
 
