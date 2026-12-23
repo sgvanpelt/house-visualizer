@@ -78,7 +78,7 @@ export function buildWallMesh(wall, floorData, context) {
   const isNorthSouth = Math.abs(dz) > Math.abs(dx);
   const baseH = wall.height ?? floorData.ceilingHeight;
   const h = baseH - (isNorthSouth ? 0.002 : 0);
-  const y0 = floorData.elevation;
+  const y0 = wall.unitElevation ?? floorData.elevation;
   const thickness = wall.thickness || 0.14;
   const halfT = thickness / 2;
   const angle = Math.atan2(dz, dx);
@@ -427,21 +427,40 @@ export function buildWallMesh(wall, floorData, context) {
           handle.position.set(lw - 0.1, 1.02, 0);
           pivot.add(leaf, flap, handle);
           group.add(pivot);
+        } else if (style === 'solid_white_catflap') {
+          // Solid white interior door with NO window, lower dark cat flap, and silver handle on left.
+          // Respects optional op.thresholdY so stepped connecting doors (e.g. 1b->1a) align cat flap & handle.
+          const threshY = op.thresholdY ?? 0;
+          const doorBot = leafLift + threshY;
+          const effLeafH = Math.max(0.6, oh - doorBot - 0.02);
+          const effLeafY = doorBot + effLeafH / 2;
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, effLeafH, 0.042), trimMat);
+          leaf.position.set(cx, effLeafY, 0);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.062), getMaterial('dark_metal'));
+          flap.position.set(cx, doorBot + 0.24, 0);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.085), getMaterial('chrome'));
+          handle.position.set(dims.offset + 0.14, doorBot + 1.02, 0);
+          group.add(leaf, flap, handle);
         } else if (style === 'white_catflap') {
           // Two-tone exterior bar lounge door: white frame on 1.05 Living (+Z) / Dutch green on 1.05b Bar (-Z),
-          // clear upper glass pane, lower wood panel with cat flap, and chrome handle on right/East side
+          // clear upper glass pane, lower wood panel with cat flap, and chrome handle on right/East side.
+          // Respects optional op.thresholdY (e.g. 0.34m raised bar steps) so lower panel + cat flap stay visible!
           const greenMat = getMaterial('green_door_trim');
+          const threshY = op.thresholdY ?? 0;
+          const doorBot = leafLift + threshY;
+          const effLeafH = Math.max(0.6, oh - doorBot - 0.02);
+          const effLeafY = doorBot + effLeafH / 2;
           const lowerH = 0.56;
           const lw = ow - 0.04;
-          const lowerW = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.024), trimMat);
-          lowerW.position.set(cx, leafLift + lowerH / 2, 0.013);
-          const lowerG = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.024), greenMat);
-          lowerG.position.set(cx, leafLift + lowerH / 2, -0.013);
-          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.06), getMaterial('dark_metal'));
-          flap.position.set(cx, 0.24, 0);
+          const lowerW = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.026), trimMat);
+          lowerW.position.set(cx, doorBot + lowerH / 2, 0.015);
+          const lowerG = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.026), greenMat);
+          lowerG.position.set(cx, doorBot + lowerH / 2, -0.015);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.068), getMaterial('dark_metal'));
+          flap.position.set(cx, doorBot + 0.23, 0);
 
-          const glassBot = leafLift + lowerH;
-          const glassTop = leafLift + leafH - 0.08;
+          const glassBot = doorBot + lowerH;
+          const glassTop = doorBot + effLeafH - 0.08;
           const glassH = Math.max(0.3, glassTop - glassBot);
           const glassY = glassBot + glassH / 2;
           const pane = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.14, glassH, 0.016), getMaterial('glass'));
@@ -449,14 +468,14 @@ export function buildWallMesh(wall, floorData, context) {
 
           // Left/right stiles + top rail (two-tone white +Z / green -Z)
           [
-            [dims.offset + 0.055, leafY, 0.075, leafH],
-            [dims.offset + ow - 0.055, leafY, 0.075, leafH],
-            [cx, leafLift + leafH - 0.04, lw, 0.08]
+            [dims.offset + 0.055, effLeafY, 0.075, effLeafH],
+            [dims.offset + ow - 0.055, effLeafY, 0.075, effLeafH],
+            [cx, doorBot + effLeafH - 0.04, lw, 0.08]
           ].forEach(([px, py, pw, ph]) => {
-            const sw = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.024), trimMat);
-            sw.position.set(px, py, 0.013);
-            const sg = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.024), greenMat);
-            sg.position.set(px, py, -0.013);
+            const sw = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.026), trimMat);
+            sw.position.set(px, py, 0.015);
+            const sg = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.026), greenMat);
+            sg.position.set(px, py, -0.015);
             group.add(sw, sg);
           });
           // Green outer perimeter frame on 1.05b outdoor side (-Z)
@@ -467,7 +486,7 @@ export function buildWallMesh(wall, floorData, context) {
           const gRight = new THREE.Mesh(new THREE.BoxGeometry(0.055, jambH, 0.04), greenMat);
           gRight.position.set(dims.offset + ow, oy + jambLift + jambH / 2, -halfT - 0.002);
           const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.09), getMaterial('chrome'));
-          handle.position.set(dims.offset + ow - 0.1, 1.04, 0);
+          handle.position.set(dims.offset + ow - 0.1, doorBot + 0.96, 0);
           group.add(lowerW, lowerG, flap, pane, gTop, gLeft, gRight, handle);
         } else {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);

@@ -475,7 +475,7 @@ function renderBottomBar() {
         <span class="ctrl-label">${formatHour(state.hour)}</span>
         <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
       </div>
-      <span class="hint-badge">Drag to orbit &middot; Click wall to edit</span>
+      <span class="hint-badge">Drag to orbit &middot; WASD to pan &middot; Click wall to edit</span>
     `;
     bar.querySelector('#t-furn').onclick = () => {
       state.showFurniture = !state.showFurniture;
@@ -771,14 +771,60 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================================
-// 8. RENDER LOOP & BOOTSTRAP
+// 8. ORBIT WASD PANNING, RENDER LOOP & BOOTSTRAP
 // =========================================================================
+const orbitKeys = new Set();
+const _panFwd = new THREE.Vector3();
+const _panRight = new THREE.Vector3();
+const _panMove = new THREE.Vector3();
+const _upVec = new THREE.Vector3(0, 1, 0);
+
+window.addEventListener('keydown', e => {
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  orbitKeys.add(e.code);
+});
+window.addEventListener('keyup', e => orbitKeys.delete(e.code));
+window.addEventListener('blur', () => orbitKeys.clear());
+
+function applyOrbitWASD(dt) {
+  let fwd = 0;
+  let strafe = 0;
+  let lift = 0;
+  if (orbitKeys.has('KeyW') || orbitKeys.has('ArrowUp')) fwd += 1;
+  if (orbitKeys.has('KeyS') || orbitKeys.has('ArrowDown')) fwd -= 1;
+  if (orbitKeys.has('KeyD') || orbitKeys.has('ArrowRight')) strafe += 1;
+  if (orbitKeys.has('KeyA') || orbitKeys.has('ArrowLeft')) strafe -= 1;
+  if (orbitKeys.has('KeyE')) lift += 1;
+  if (orbitKeys.has('KeyQ')) lift -= 1;
+  if (fwd === 0 && strafe === 0 && lift === 0) return;
+
+  camera.getWorldDirection(_panFwd);
+  _panFwd.y = 0;
+  if (_panFwd.lengthSq() < 1e-6) _panFwd.set(0, 0, -1);
+  _panFwd.normalize();
+  _panRight.crossVectors(_panFwd, _upVec).normalize();
+
+  // Scale pan speed nicely with orbit distance so close-up & aerial views both feel natural
+  const dist = camera.position.distanceTo(orbit.target);
+  const speed = Math.max(3.5, Math.min(18.0, dist * 0.72));
+  _panMove.set(0, 0, 0);
+  _panMove.addScaledVector(_panFwd, fwd);
+  _panMove.addScaledVector(_panRight, strafe);
+  if (_panMove.lengthSq() > 1e-6) _panMove.normalize().multiplyScalar(speed * dt);
+  _panMove.y = lift * speed * 0.65 * dt;
+
+  camera.position.add(_panMove);
+  orbit.target.add(_panMove);
+}
+
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
 
   if (state.mode === '3d' || state.mode === 'exterior') {
+    applyOrbitWASD(dt);
     orbit.update();
   } else if (state.mode === 'walk') {
     walkController.update(dt);

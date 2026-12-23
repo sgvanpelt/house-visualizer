@@ -15,7 +15,7 @@
     {
       "id": "1F",
       "label": "1st Floor",
-      "elevation": 2.9,
+      "elevation": 2.74,
       "ceilingHeight": 2.75,
       "slabThickness": 0.2,
       "rooms": [
@@ -65,7 +65,7 @@
           "name": "2.04 verblijfsruimte",
           "bounds": {
             "x1": 0.18,
-            "z1": 0.18,
+            "z1": 0.09,
             "x2": 3.55,
             "z2": 11.32
           },
@@ -109,7 +109,7 @@
     {
       "id": "2F",
       "label": "2nd Floor",
-      "elevation": 5.85,
+      "elevation": 5.69,
       "ceilingHeight": 1.52,
       "slabThickness": 0.2,
       "rooms": [
@@ -226,7 +226,7 @@
     {
       "id": "3F",
       "label": "3F Attic",
-      "elevation": 7.57,
+      "elevation": 7.41,
       "ceilingHeight": 2.1,
       "slabThickness": 0.18,
       "rooms": [
@@ -269,7 +269,17 @@
       "exterior": true,
       "sideA": "cream_ashlar_stucco",
       "sideB": "white_plaster",
-      "openings": []
+      "openings": [
+        {
+          "id": "1a_door_204_from_1b",
+          "type": "door",
+          "offset": 1.99,
+          "width": 0.88,
+          "sill": 0,
+          "height": 2.08,
+          "style": "solid_white_catflap"
+        }
+      ]
     },
     {
       "id": "1a_w_1f_south",
@@ -818,6 +828,27 @@
         "show": "always",
         "icon": "wc"
       }
+    },
+    {
+      "id": "1a_door_threshold_from_1b",
+      "floor": "1F",
+      "roomId": "1a_1f_204",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        2.52,
+        0.09
+      ],
+      "yOffset": -0.14,
+      "size": [
+        0.98,
+        0.14,
+        0.56
+      ],
+      "material": "warm_oak_laminate",
+      "params": {
+        "castShadow": false
+      }
     }
   ],
   "planOverlays": {
@@ -1033,12 +1064,12 @@
       "label": "1a 2.04 Living Room",
       "pos": [
         1.8,
-        4.45,
+        4.29,
         9.5
       ],
       "lookAt": [
         1.8,
-        4.3,
+        4.14,
         2
       ]
     },
@@ -1048,12 +1079,12 @@
       "label": "1a 2.05 Kitchen",
       "pos": [
         4.3,
-        4.45,
+        4.29,
         10.2
       ],
       "lookAt": [
         5.2,
-        4.2,
+        4.04,
         7.6
       ]
     },
@@ -1063,12 +1094,12 @@
       "label": "1a 2.06 Landing (Skylights)",
       "pos": [
         1.6,
-        6.85,
+        6.69,
         1.8
       ],
       "lookAt": [
         3.5,
-        6.65,
+        6.49,
         4.6
       ]
     },
@@ -1078,12 +1109,12 @@
       "label": "1a 2.09 Front Bedroom",
       "pos": [
         4.3,
-        6.85,
+        6.69,
         6.6
       ],
       "lookAt": [
         4.3,
-        6.65,
+        6.49,
         10.8
       ]
     },
@@ -1093,12 +1124,12 @@
       "label": "1a 3F Attic (2.10 bergruimte)",
       "pos": [
         3.1,
-        8.95,
+        8.79,
         10.6
       ],
       "lookAt": [
         3.1,
-        8.75,
+        8.59,
         1.5
       ]
     }

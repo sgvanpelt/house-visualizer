@@ -144,7 +144,7 @@
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#f5d0d0",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -166,7 +166,7 @@
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#e8c4c4",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "blueprintNote": "onderzijde trap 60min WBDBO"
         },
         {
@@ -206,7 +206,7 @@
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#f5d0d0",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -228,7 +228,7 @@
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "planFill": "#e2e8d0",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -250,7 +250,7 @@
           "floorMaterial": "entry_mat_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#e8e4dc",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -272,7 +272,7 @@
           "floorMaterial": "entry_mat_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#d8e3e8",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           }
@@ -293,7 +293,7 @@
           "floorMaterial": "terracotta_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#ead8d8",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "blueprintNote": "7dm³/s"
         },
         {
@@ -312,7 +312,7 @@
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#eed4d4",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -334,7 +334,7 @@
           "floorMaterial": "large_warm_grey_concrete_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#f5d0d0",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true
           },
@@ -473,7 +473,8 @@
       "sideA": "white_plaster",
       "sideB": "painted_cream_brick",
       "sideARoom": "135_0f_001_raised",
-      "openings": []
+      "openings": [],
+      "height": 2.42
     },
     {
       "id": "135_w_0f_west_under1a_mid",
@@ -507,7 +508,8 @@
           "height": 2.02,
           "style": "dutch_stained_glass"
         }
-      ]
+      ],
+      "height": 2.6
     },
     {
       "id": "135_w_0f_west_front",
@@ -532,7 +534,8 @@
           "height": 2.02,
           "style": "dutch_stained_glass"
         }
-      ]
+      ],
+      "height": 2.6
     },
     {
       "id": "135_w_0f_south_front",
@@ -575,7 +578,8 @@
           "height": 1.98,
           "style": "double_casement_white"
         }
-      ]
+      ],
+      "height": 2.6
     },
     {
       "id": "135_w_0f_east_full",
@@ -1262,7 +1266,7 @@
         5.82,
         15.2
       ],
-      "yOffset": 1,
+      "yOffset": 0,
       "size": [
         0.36,
         2,
@@ -1287,7 +1291,7 @@
         1.7,
         -1.42
       ],
-      "yOffset": 1,
+      "yOffset": 0,
       "size": [
         0.65,
         2,
@@ -1312,7 +1316,7 @@
         2.45,
         -1.42
       ],
-      "yOffset": 1,
+      "yOffset": 0,
       "size": [
         0.65,
         2,

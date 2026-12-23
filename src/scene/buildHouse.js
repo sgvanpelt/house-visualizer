@@ -89,10 +89,13 @@ function resolveMaterial(item, preset, fallback = 'white_plaster') {
 }
 
 function resolveAnchorY(item, floorData, roomMap) {
+  const room = roomMap?.[item.roomId];
+  const fElev = item.unitElevation ?? room?.unitElevation ?? floorData.elevation;
+  const fCeil = room?.unitCeilingHeight ?? floorData.ceilingHeight;
   const base =
     item.anchorY === 'ceiling'
-      ? floorData.elevation + floorData.ceilingHeight
-      : floorData.elevation + (roomMap?.[item.roomId]?.floorOffset || 0);
+      ? fElev + fCeil
+      : fElev + (room?.floorOffset || 0);
   return base + (item.yOffset || 0);
 }
 
@@ -174,8 +177,8 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
   const fixFrom = layers[stair.fromFloor]?.fixtures;
   if (!fixFrom) return;
 
-  const yFrom = fromFloor.elevation;
-  const yTo = toFloor.elevation;
+  const yFrom = stair.fromElevation ?? fromFloor.elevation;
+  const yTo = stair.toElevation ?? toFloor.elevation;
   const stairMatKey =
     overrides[stair.roomId]?.stairsMaterial ||
     resolveMaterial(stair, preset, 'ribbed_beige_carpet');
@@ -1629,8 +1632,9 @@ export function buildHouseScene({
     // Build room floor slabs, ceiling slabs, and practical interior lights
     for (const room of floorData.rooms) {
       const uid = room.unitId || '1b';
+      const roomElev = room.unitElevation ?? floorData.elevation;
       const roomCeilH = room.unitCeilingHeight ?? floorData.ceilingHeight;
-      const yBase = floorData.elevation + (room.floorOffset || 0);
+      const yBase = roomElev + (room.floorOffset || 0);
       const effectiveFloorMat = overrides[room.id]?.floorMaterial || room.floorMaterial;
 
       const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
@@ -1641,7 +1645,7 @@ export function buildHouseScene({
         const ceilSlab = createRoomSlab(
           room,
           0.08,
-          floorData.elevation + roomCeilH + 0.04,
+          roomElev + roomCeilH + 0.04,
           'white_plaster',
           false
         );
@@ -1658,7 +1662,7 @@ export function buildHouseScene({
           cl.distance ?? 9.2,
           cl.decay ?? 1.5
         );
-        pl.position.set(cx, floorData.elevation + roomCeilH + (cl.yOffset ?? -0.28), cz);
+        pl.position.set(cx, roomElev + roomCeilH + (cl.yOffset ?? -0.28), cz);
         tagUnit(pl, uid);
         groupSet.lights.add(pl);
         interiorLights.push(pl);
@@ -1668,7 +1672,7 @@ export function buildHouseScene({
             new THREE.CylinderGeometry(0.11, 0.11, 0.025, 16),
             getMaterial('led_warm')
           );
-          disc.position.set(cx, floorData.elevation + roomCeilH - 0.014, cz);
+          disc.position.set(cx, roomElev + roomCeilH - 0.014, cz);
           tagUnit(disc, uid);
           groupSet.ceilings.add(disc);
         }
@@ -1700,11 +1704,12 @@ export function buildHouseScene({
   for (const rc of house.exterior?.roofCaps || []) {
     const floorData = floorsById[rc.floor];
     if (!floorData) continue;
+    const rcElev = rc.unitElevation ?? floorData.elevation;
     const ceilH = rc.unitCeilingHeight ?? floorData.ceilingHeight;
     const yBase =
       rc.anchorY === 'floor'
-        ? floorData.elevation + (rc.yOffset || 0)
-        : floorData.elevation + ceilH + (rc.yOffset || 0);
+        ? rcElev + (rc.yOffset || 0)
+        : rcElev + ceilH + (rc.yOffset || 0);
     const [rw, rh, rd] = rc.size;
     const cap = addBox(roofGroup, rw, rh, rd, rc.pos[0], yBase, rc.pos[1], rc.material || 'roof_dark');
     if (rc.rotX) cap.rotation.x = rc.rotX;

@@ -244,20 +244,40 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
       for (const room of f.rooms || []) {
         const shifted = shiftRoom(room, ox, oz, entry.id);
         shifted.unitCeilingHeight = f.ceilingHeight;
+        shifted.unitElevation = f.elevation;
         targetFloor.rooms.push(shifted);
       }
     }
 
     const unitFloorH = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.ceilingHeight]));
+    const unitFloorE = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.elevation]));
     for (const w of unitData.walls || []) {
       const shifted = shiftWall(w, ox, oz, entry.id);
       if (shifted.height === undefined && unitFloorH[shifted.floor] !== undefined) {
         shifted.height = unitFloorH[shifted.floor];
       }
+      if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
+        shifted.unitElevation = unitFloorE[shifted.floor];
+      }
       walls.push(shifted);
     }
-    for (const s of unitData.stairs || []) stairs.push(shiftStair(s, ox, oz, entry.id));
-    for (const fx of unitData.fixtures || []) fixtures.push(shiftFixture(fx, ox, oz, entry.id));
+    for (const s of unitData.stairs || []) {
+      const shifted = shiftStair(s, ox, oz, entry.id);
+      if (shifted.fromElevation === undefined && unitFloorE[shifted.fromFloor] !== undefined) {
+        shifted.fromElevation = unitFloorE[shifted.fromFloor];
+      }
+      if (shifted.toElevation === undefined && unitFloorE[shifted.toFloor] !== undefined) {
+        shifted.toElevation = unitFloorE[shifted.toFloor];
+      }
+      stairs.push(shifted);
+    }
+    for (const fx of unitData.fixtures || []) {
+      const shifted = shiftFixture(fx, ox, oz, entry.id);
+      if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
+        shifted.unitElevation = unitFloorE[shifted.floor];
+      }
+      fixtures.push(shifted);
+    }
 
     for (const [fid, ov] of Object.entries(unitData.planOverlays || {})) {
       if (!planOverlays[fid]) planOverlays[fid] = { infills: [], annotations: [], dashedLines: [] };
@@ -295,6 +315,7 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
         ...deepClone(rc),
         unitId: entry.id,
         unitCeilingHeight: unitFloorH[rc.floor],
+        unitElevation: unitFloorE[rc.floor],
         pos: shiftPt(rc.pos, ox, oz)
       });
     }
