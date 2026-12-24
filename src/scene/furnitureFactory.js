@@ -2534,7 +2534,9 @@ export function buildVerk301Stairwell(parent, x, y, z) {
 
   // 2. Lower 0F stairwell enclosure walls (ly = -2.90..0.00), flush with 1F walls & zero corner overlap
   // West street wall (x = 0.09 -> lx = -0.91, w = 0.17, inset 1.5cm inside 135_w_0f_west_301 to prevent z-fighting)
-  addWorldBox(g, 0.17, 2.9, 1.99, -0.91, -1.45, 0.355, brickKey, 1.0, true);
+  // Split at lz = +0.63 (world z = -3.22): full 2.90m under 3.01, capped at 2.76m (ly = -0.14) under 1b Bar Lounge floor slab
+  addWorldBox(g, 0.17, 2.9, 1.27, -0.91, -1.45, -0.005, brickKey, 1.0, true);
+  addWorldBox(g, 0.17, 2.76, 0.72, -0.91, -1.52, 0.99, brickKey, 1.0, true);
   // North wall (z = 7.60 -> lz = -0.55, d = 0.18, lx = -0.81..+0.91): Dutch brown brick inside & out
   addWorldBox(g, 1.72, 2.9, 0.18, 0.05, -1.45, -0.55, brickKey, 1.0, true);
   // East wall under 3.02 landing (x = 1.85 -> lx = +0.85, w = 0.12, lz = -0.46..+0.55)
@@ -2550,10 +2552,11 @@ export function buildVerk301Stairwell(parent, x, y, z) {
   addWorldBox(g, 0.83, 0.75, 0.08, -0.395, -0.375, 0.51, honeyKey, 1.0, true);
 
   // Left-turn bay East wall (lx = +0.02, lz = +0.63..+1.35): outer brick, inner honey wood
-  addWorldBox(g, 0.08, 2.9, 0.72, 0.06, -1.45, 0.99, brickKey, 1.0, true);
-  addWorldBox(g, 0.08, 2.9, 0.72, -0.02, -1.45, 0.99, honeyKey, 1.0, true);
-  // Left-turn bay top soffit cap under 1b Bar Lounge (lx = -0.81..+0.10, ly = -0.05)
-  addWorldBox(g, 0.91, 0.1, 0.72, -0.355, -0.05, 0.99, brickKey, 1.0, false);
+  // Capped at ly = -0.14 (world y = 2.76) cleanly beneath 1b Bar Lounge's 0.14m floor slab (y = 2.76..2.90)
+  addWorldBox(g, 0.08, 2.76, 0.72, 0.06, -1.52, 0.99, brickKey, 1.0, true);
+  addWorldBox(g, 0.08, 2.76, 0.72, -0.02, -1.52, 0.99, honeyKey, 1.0, true);
+  // Left-turn bay top soffit cap under 1b Bar Lounge (lx = -0.81..+0.10, ly = -0.22..-0.14, cleanly under turf floor slab)
+  addWorldBox(g, 0.91, 0.08, 0.72, -0.355, -0.18, 0.99, brickKey, 1.0, false);
 
   // 0F floor slab inside straight stairwell & left-turn bay
   addBox(g, 1.82, 0.06, 1.1, -0.03, -2.93, 0, getMaterial('entry_mat_tile'), false);
