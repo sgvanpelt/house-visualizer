@@ -10,7 +10,7 @@
     "width": 6.2,
     "depth": 8.8
   },
-  "notes": "Video-calibrated Current Reality of 1c (3.01–3.08): West->East 1F->2F stairs along South wall (descending East->West from 2F), East kitchen window & built-in kitchen, 3.04 dark floor / white tile / West toilet / East shower, 3.05 honey-wood ceiling & NW-corner CV boiler, 2F shifted 3.07 partition with South blue-trimmed door, East window, loft hatch, white slatted ceilings, and South-wall AC unit. No movable furniture.",
+  "notes": "Photo-calibrated Current Reality of 1c (3.01–3.08): West->East 1F->2F stairs along South wall, East kitchen window & built-in kitchen, 3.04 dark floor / white tile / West toilet / East shower, 3.05 honey-wood ceiling & NW-corner CV boiler, 2F photo-matched 3.06 (sloped West eaves wall, pale-grey header beam & knee-brace, built-in sliding wardrobe, open/boarded stairwell balustrade + bulkhead lamp, South windows with navy curtains & radiator, AC unit, slatted main ceiling & tiled alcove ceiling) and 3.07 (blue bunny wallpaper border, East roller-blind window, vertical radiator, loft hatch & aluminum ladder). No movable furniture.",
   "floors": [
     {
       "id": "1F",
@@ -219,11 +219,11 @@
               2.2
             ],
             [
-              2.45,
+              2.55,
               2.2
             ],
             [
-              2.45,
+              2.55,
               5.2
             ],
             [
@@ -256,17 +256,18 @@
             ]
           ],
           "labelPos": [
-            1.95,
+            2.15,
             6.15
           ],
-          "floorMaterial": "warm_oak_laminate",
-          "ceilingMaterial": "white_horizontal_shiplap",
+          "floorMaterial": "warm_oak_laminate_ew",
+          "ceilingMaterial": "white_beveled_ceiling_slats",
           "planFill": "#d0dce3",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
             "enabled": true,
-            "intensity": 2.4,
-            "distance": 8.5
+            "intensity": 2.5,
+            "distance": 9.0,
+            "disc": false
           },
           "blueprintNote": "27.5 m² · 19.3dm³/s · AC"
         },
@@ -274,23 +275,24 @@
           "id": "1c_2f_307",
           "name": "3.07 verblijfsruimte",
           "bounds": {
-            "x1": 2.45,
+            "x1": 2.55,
             "z1": 2.2,
             "x2": 6.02,
             "z2": 5.2
           },
           "labelPos": [
-            4.25,
+            4.28,
             3.7
           ],
-          "floorMaterial": "warm_oak_laminate",
-          "ceilingMaterial": "white_horizontal_shiplap",
+          "floorMaterial": "warm_oak_laminate_ew",
+          "ceilingMaterial": "white_beveled_ceiling_slats",
           "planFill": "#c7d4dd",
           "hasCeilingSlab": true,
           "ceilingLight": {
             "enabled": true,
-            "intensity": 2.2,
-            "distance": 7.0
+            "intensity": 2.3,
+            "distance": 7.0,
+            "disc": false
           },
           "blueprintNote": "dakl. · loft hatch"
         }
@@ -659,23 +661,39 @@
       "openings": []
     },
     {
-      "id": "1c_w_2f_north",
+      "id": "1c_w_2f_north_alcove",
       "floor": "2F",
-      "name": "1c 2F North Wall",
+      "name": "1c 2F North Wall (3.06 NW Alcove)",
       "x1": 0.09,
+      "z1": 2.2,
+      "x2": 2.55,
+      "z2": 2.2,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "cream_wood_grain_panel",
+      "sideBRoom": "1c_2f_306",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_north_307",
+      "floor": "2F",
+      "name": "1c 2F North Wall (3.07 Room)",
+      "x1": 2.55,
       "z1": 2.2,
       "x2": 6.11,
       "z2": 2.2,
       "thickness": 0.18,
       "exterior": true,
       "sideA": "dutch_brown_brick",
-      "sideB": "white_plaster",
+      "sideB": "white_panel_bunny_border",
+      "sideBRoom": "1c_2f_307",
       "openings": []
     },
     {
       "id": "1c_w_2f_west",
       "floor": "2F",
-      "name": "1c 2F West Street Facade",
+      "name": "1c 2F West Street Facade (Under Sloped Roof)",
       "x1": 0.09,
       "z1": 2.2,
       "x2": 0.09,
@@ -684,50 +702,47 @@
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "dutch_brown_brick",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_east_307",
+      "floor": "2F",
+      "name": "1c 2F East Rear Exterior Wall (3.07)",
+      "x1": 6.11,
+      "z1": 2.2,
+      "x2": 6.11,
+      "z2": 5.2,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "cream_wood_grain_panel",
+      "sideBRoom": "1c_2f_307",
       "openings": [
         {
-          "id": "1c_win_2f_w1",
+          "id": "1c_win_2f_307_e",
           "type": "window",
-          "offset": 1.2,
-          "width": 1.1,
-          "sill": 0.35,
-          "height": 1.12,
-          "style": "double_casement_white"
-        },
-        {
-          "id": "1c_win_2f_w2",
-          "type": "window",
-          "offset": 3.1,
-          "width": 1.1,
-          "sill": 0.35,
-          "height": 1.12,
-          "style": "double_casement_white"
+          "offset": 0.88,
+          "width": 1.28,
+          "sill": 0.86,
+          "height": 0.64,
+          "style": "roller_blind_cream"
         }
       ]
     },
     {
-      "id": "1c_w_2f_east",
+      "id": "1c_w_2f_east_306",
       "floor": "2F",
-      "name": "1c 2F East Rear Exterior Wall",
+      "name": "1c 2F East Rear Exterior Wall (3.06)",
       "x1": 6.11,
-      "z1": 2.2,
+      "z1": 5.2,
       "x2": 6.11,
       "z2": 7.6,
       "thickness": 0.18,
       "exterior": true,
       "sideA": "dutch_brown_brick",
       "sideB": "white_plaster",
-      "openings": [
-        {
-          "id": "1c_win_2f_307_e",
-          "type": "window",
-          "offset": 0.95,
-          "width": 1.25,
-          "sill": 0.68,
-          "height": 0.72,
-          "style": "double_casement_white"
-        }
-      ]
+      "sideBRoom": "1c_2f_306",
+      "openings": []
     },
     {
       "id": "1c_w_2f_south",
@@ -745,47 +760,51 @@
         {
           "id": "1c_win_2f_s1",
           "type": "window",
-          "offset": 1.2,
-          "width": 1.4,
-          "sill": 0.32,
-          "height": 1.15,
-          "style": "double_casement_white"
+          "offset": 1.25,
+          "width": 1.08,
+          "sill": 0.66,
+          "height": 0.9,
+          "style": "double_casement_white_sash"
         },
         {
           "id": "1c_win_2f_s2",
           "type": "window",
-          "offset": 4.38,
+          "offset": 4.48,
           "width": 1.18,
-          "sill": 0.32,
-          "height": 1.15,
-          "style": "anthracite_screen_casement"
+          "sill": 0.64,
+          "height": 0.92,
+          "style": "double_casement_white_sash"
         }
       ]
     },
     {
       "id": "1c_w_2f_307_w",
       "floor": "2F",
-      "name": "3.07 West Wall (Bedroom Alcove Divider)",
-      "x1": 2.45,
+      "name": "3.07 West Wall (NW Alcove Divider)",
+      "x1": 2.55,
       "z1": 2.2,
-      "x2": 2.45,
+      "x2": 2.55,
       "z2": 5.2,
       "thickness": 0.12,
-      "sideA": "white_plaster",
-      "sideB": "white_plaster",
+      "sideA": "white_panel_bunny_border",
+      "sideB": "cream_wood_grain_panel",
+      "sideARoom": "1c_2f_307",
+      "sideBRoom": "1c_2f_306",
       "openings": []
     },
     {
       "id": "1c_w_2f_307_s",
       "floor": "2F",
-      "name": "3.07 South Wall (Blue-Trimmed Door)",
-      "x1": 2.45,
+      "name": "3.07 South Wall (Sky-Blue Trimmed Door)",
+      "x1": 2.55,
       "z1": 5.2,
       "x2": 6.02,
       "z2": 5.2,
       "thickness": 0.12,
-      "sideA": "white_plaster",
+      "sideA": "white_panel_bunny_border",
       "sideB": "white_plaster",
+      "sideARoom": "1c_2f_307",
+      "sideBRoom": "1c_2f_306",
       "openings": [
         {
           "id": "1c_door_306_307",
@@ -793,33 +812,23 @@
           "offset": 0.12,
           "width": 0.82,
           "sill": 0,
-          "height": 1.54,
+          "height": 1.56,
           "style": "arched_blue_trim"
         }
       ]
     },
     {
-      "id": "1c_w_2f_alcove_s",
+      "id": "1c_w_2f_sw_eaves",
       "floor": "2F",
-      "name": "3.06 NW Alcove Header Partition",
-      "x1": 0.18,
-      "z1": 5.2,
-      "x2": 2.45,
-      "z2": 5.2,
-      "thickness": 0.12,
+      "name": "3.06 SW Eaves Enclosure Wall",
+      "x1": 0.92,
+      "z1": 6.48,
+      "x2": 0.92,
+      "z2": 7.51,
+      "thickness": 0.08,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
-      "openings": [
-        {
-          "id": "1c_passage_306_alcove",
-          "type": "passage",
-          "offset": 0.55,
-          "width": 1.66,
-          "sill": 0,
-          "height": 1.54,
-          "style": "frameless_passage"
-        }
-      ]
+      "openings": []
     }
   ],
   "stairs": [
@@ -1169,12 +1178,12 @@
       "yOffset": -0.22,
       "pos": [
         3.88,
-        4.9
+        4.45
       ],
       "size": [
         0.16,
         0.22,
-        5.24
+        4.34
       ],
       "material": "white_plaster",
       "params": {
@@ -1366,14 +1375,14 @@
       "kind": "wall_ac_unit",
       "layer": "fixtures",
       "pos": [
-        3.85,
-        7.41
+        3.82,
+        7.4
       ],
-      "yOffset": 1.38,
+      "yOffset": 1.46,
       "rotY": 3.1416,
       "size": [
-        0.86,
-        0.27,
+        0.84,
+        0.26,
         0.2
       ],
       "plan": {
@@ -1386,46 +1395,54 @@
       }
     },
     {
-      "id": "1c_2f_west_rafter",
+      "id": "1c_2f_306_architecture",
       "floor": "2F",
       "roomId": "1c_2f_306",
-      "kind": "roof_rafter",
-      "layer": "ceilings",
+      "kind": "loft_1c_306_architecture",
+      "layer": "fixtures",
       "pos": [
-        0.58,
-        4.85
+        3.1,
+        4.9
       ],
-      "yOffset": 1.05,
-      "size": [
-        0.12,
-        1.6,
-        0.14
-      ],
-      "material": "white_trim",
-      "params": {
-        "rotZ": -0.52
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "pos": [
+          0.55,
+          6.295
+        ],
+        "size": [
+          0.74,
+          2.43
+        ],
+        "label": "Kast",
+        "labelSize": 8,
+        "fill": "#e2e8f0",
+        "stroke": "#334155"
       }
     },
     {
-      "id": "1c_2f_east_rafter",
+      "id": "1c_2f_306_ceiling_details",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "loft_1c_306_ceiling_details",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        3.1,
+        4.9
+      ]
+    },
+    {
+      "id": "1c_2f_307_details",
       "floor": "2F",
       "roomId": "1c_2f_307",
-      "kind": "roof_rafter",
-      "layer": "ceilings",
+      "kind": "loft_1c_307_details",
+      "layer": "fixtures",
       "pos": [
-        5.62,
-        4.45
-      ],
-      "yOffset": 1.05,
-      "size": [
-        0.12,
-        1.6,
-        0.14
-      ],
-      "material": "white_trim",
-      "params": {
-        "rotZ": 0.52
-      }
+        4.28,
+        3.7
+      ]
     },
     {
       "id": "1c_2f_307_loft_hatch",
@@ -1436,7 +1453,7 @@
       "anchorY": "ceiling",
       "yOffset": -0.02,
       "pos": [
-        4.85,
+        5.15,
         4.35
       ],
       "size": [
@@ -1604,7 +1621,32 @@
     "1F": {
       "infills": [],
       "annotations": [],
-      "dashedLines": []
+      "dashedLines": [
+        {
+          "from": [
+            0.92,
+            2.29
+          ],
+          "to": [
+            0.92,
+            5.08
+          ],
+          "stroke": "#64748b",
+          "strokeWidth": 1.2
+        },
+        {
+          "from": [
+            0.92,
+            5.08
+          ],
+          "to": [
+            2.55,
+            5.08
+          ],
+          "stroke": "#475569",
+          "strokeWidth": 1.5
+        }
+      ]
     },
     "2F": {
       "infills": [
@@ -1631,7 +1673,32 @@
           "fill": "#64748b"
         }
       ],
-      "dashedLines": []
+      "dashedLines": [
+        {
+          "from": [
+            0.92,
+            2.29
+          ],
+          "to": [
+            0.92,
+            5.08
+          ],
+          "stroke": "#64748b",
+          "strokeWidth": 1.2
+        },
+        {
+          "from": [
+            0.92,
+            5.08
+          ],
+          "to": [
+            2.55,
+            5.08
+          ],
+          "stroke": "#475569",
+          "strokeWidth": 1.5
+        }
+      ]
     }
   },
   "exterior": {
@@ -1876,33 +1943,108 @@
       ]
     },
     {
-      "id": "1c_2f_306",
+      "id": "1c_2f_306_east",
       "floor": "2F",
-      "label": "1c 3.06 Main Loft & AC",
+      "label": "1c 3.06 East & Stairs (Photo 1)",
       "pos": [
-        5.55,
-        6.95,
-        5.85
+        2.55,
+        6.88,
+        6.18
       ],
       "lookAt": [
-        3.85,
-        6.55,
+        5.98,
+        6.7,
+        6.32
+      ]
+    },
+    {
+      "id": "1c_2f_306",
+      "floor": "2F",
+      "label": "1c 3.06 West Wardrobe & AC (Photo 3)",
+      "pos": [
+        4.75,
+        6.92,
+        6.18
+      ],
+      "lookAt": [
+        0.92,
+        6.68,
+        5.95
+      ]
+    },
+    {
+      "id": "1c_2f_306_alcove",
+      "floor": "2F",
+      "label": "1c 3.06 NW Alcove & Truss (Photo 4)",
+      "pos": [
+        1.85,
+        6.74,
+        6.28
+      ],
+      "lookAt": [
+        1.55,
+        6.62,
+        2.35
+      ]
+    },
+    {
+      "id": "1c_2f_306_slope",
+      "floor": "2F",
+      "label": "1c 3.06 NW Sloped Wall (Photo 5)",
+      "pos": [
+        2.25,
+        6.85,
+        3.65
+      ],
+      "lookAt": [
+        0.35,
+        6.68,
+        3.65
+      ]
+    },
+    {
+      "id": "1c_2f_306_south",
+      "floor": "2F",
+      "label": "1c 3.06 From Alcove South (Photo 6)",
+      "pos": [
+        1.98,
+        6.78,
+        3.65
+      ],
+      "lookAt": [
+        2.15,
+        6.62,
+        7.45
+      ]
+    },
+    {
+      "id": "1c_2f_306_stairs",
+      "floor": "2F",
+      "label": "1c 3.06 Stairwell Down (Photo 7)",
+      "pos": [
+        5.52,
+        7.05,
+        7.06
+      ],
+      "lookAt": [
+        3.25,
+        5.25,
         7.06
       ]
     },
     {
       "id": "1c_2f_307",
       "floor": "2F",
-      "label": "1c 3.07 East Room & Loft Hatch",
+      "label": "1c 3.07 East Room & Loft Ladder (Photo 2)",
       "pos": [
-        2.95,
-        6.95,
-        3.75
+        3.45,
+        6.88,
+        3.72
       ],
       "lookAt": [
-        5.8,
-        6.85,
-        3.8
+        6.0,
+        6.78,
+        3.82
       ]
     }
   ]

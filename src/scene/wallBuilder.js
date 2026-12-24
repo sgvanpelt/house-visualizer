@@ -567,6 +567,41 @@ export function buildWallMesh(wall, floorData, context) {
           handleLever.position.set(dims.offset + ow - 0.095, oy + 0.98, -0.062);
 
           group.add(stL, stR, rTop, rBot, frostPane, clearPane, handlePlate, handleLever);
+        } else if (style === 'roller_blind_cream') {
+          // Horizontal rectangular white window with interior cream roller blind pulled down (1c 2F 3.07 East, Photo 2)
+          const blindMat = getMaterial('cream_roller_blind');
+          const chromeMat = getMaterial('chrome');
+          // Subtle inner window sash behind blind
+          const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.038, oh - 0.04, 0.036), trimMat);
+          mullionV.position.set(cx, oy + oh / 2, -0.015);
+          // Interior roller tube at top of window recess (+Z faces West into 3.07 on East wall)
+          const blindZ = halfT - 0.018;
+          const rollerTube = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.022, 0.022, ow - 0.02, 14),
+            trimMat
+          );
+          rollerTube.rotation.z = Math.PI / 2;
+          rollerTube.position.set(cx, oy + oh - 0.025, blindZ + 0.016);
+          // End brackets
+          [-1, 1].forEach(dir => {
+            const br = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.042, 0.038), chromeMat);
+            br.position.set(cx + dir * (ow / 2 - 0.012), oy + oh - 0.025, blindZ + 0.012);
+            group.add(br);
+          });
+          // Cream roller blind fabric leaving tiny 2.5cm daylight slivers on left/right edges
+          const blindH = Math.max(0.18, oh - 0.075);
+          const blindSheet = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.09, blindH, 0.01),
+            blindMat
+          );
+          blindSheet.position.set(cx, oy + 0.045 + blindH / 2, blindZ + 0.008);
+          // Weighted bottom hem bar
+          const hemBar = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.088, 0.022, 0.016), trimMat);
+          hemBar.position.set(cx, oy + 0.045, blindZ + 0.01);
+          // Thin white pull-chain hanging down North/left edge
+          const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, oh * 0.92, 6), trimMat);
+          chain.position.set(dims.offset + 0.032, oy + oh * 0.45, blindZ + 0.016);
+          group.add(mullionV, rollerTube, blindSheet, hemBar, chain);
         } else if (style === 'anthracite_screen_casement') {
           // White outer casement frame with dark anthracite insect-screen inner sashes (1c 2F terrace window)
           const anthMat = getMaterial('dark_metal');
@@ -1037,27 +1072,56 @@ export function buildWallMesh(wall, floorData, context) {
             group.add(stem, knob);
           });
         } else if (style === 'arched_blue_trim') {
-          // Solid white interior door with decorative blue-trimmed panel molding (1c 2F loft door)
+          // Solid white interior door with delicate sky-blue decorative curved-top panel border (1c 2F 3.06/3.07, Photos 1, 3, 7)
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);
-          const moldingMat = getMaterial('navy_accent_wall');
-          const pw = Math.max(0.24, ow - 0.24);
-          const ph = Math.max(0.5, leafH - 0.36);
-          const py = leafLift + leafH * 0.52;
-          [-0.022, 0.022].forEach(mz => {
-            const topM = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.022, 0.01), moldingMat);
-            topM.position.set(cx, py + ph / 2, mz);
-            const botM = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.022, 0.01), moldingMat);
-            botM.position.set(cx, py - ph / 2, mz);
-            const leftM = new THREE.Mesh(new THREE.BoxGeometry(0.022, ph, 0.01), moldingMat);
-            leftM.position.set(cx - pw / 2, py, mz);
-            const rightM = new THREE.Mesh(new THREE.BoxGeometry(0.022, ph, 0.01), moldingMat);
-            rightM.position.set(cx + pw / 2, py, mz);
-            group.add(topM, botM, leftM, rightM);
+          const moldingMat = getMaterial('sky_blue_trim');
+          const chromeMat = getMaterial('chrome');
+          const pw = Math.max(0.24, ow - 0.22);
+          const xL = cx - pw / 2;
+          const xR = cx + pw / 2;
+          const yBot = leafLift + 0.14;
+          const yShoulder = leafLift + leafH - 0.22;
+          const yPeak = leafLift + leafH - 0.12;
+          const barT = 0.016;
+
+          [-0.021, 0.021].forEach(mz => {
+            // Left, right, and bottom straight sky-blue molding lines
+            const botM = new THREE.Mesh(new THREE.BoxGeometry(pw, barT, 0.006), moldingMat);
+            botM.position.set(cx, yBot, mz);
+            const sideH = Math.max(0.2, yShoulder - yBot);
+            const leftM = new THREE.Mesh(new THREE.BoxGeometry(barT, sideH, 0.006), moldingMat);
+            leftM.position.set(xL, yBot + sideH / 2, mz);
+            const rightM = new THREE.Mesh(new THREE.BoxGeometry(barT, sideH, 0.006), moldingMat);
+            rightM.position.set(xR, yBot + sideH / 2, mz);
+            group.add(botM, leftM, rightM);
+
+            // Graceful curved arch top molding across the upper panel (matching Photos 1 & 3)
+            const archPts = sampleArchPoints(xL, xR, yPeak, yPeak - yShoulder, 12);
+            for (let i = 0; i < archPts.length - 1; i++) {
+              const [ax1, ay1] = archPts[i];
+              const [ax2, ay2] = archPts[i + 1];
+              const segLen = Math.hypot(ax2 - ax1, ay2 - ay1) + 0.006;
+              const seg = new THREE.Mesh(new THREE.BoxGeometry(segLen, barT, 0.006), moldingMat);
+              seg.position.set((ax1 + ax2) / 2, (ay1 + ay2) / 2, mz);
+              seg.rotation.z = Math.atan2(ay2 - ay1, ax2 - ax1);
+              group.add(seg);
+            }
           });
-          const knob = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.024, 0.085), getMaterial('gold_frame'));
-          knob.position.set(dims.offset + 0.13, Math.min(1.02, oh * 0.52), 0);
-          group.add(leaf, knob);
+          // White lever handle on left/West edge + 3 slim metal barrel hinges on right/East edge
+          const handleY = Math.min(0.86, oh * 0.54);
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.14, 0.052), trimMat);
+          plate.position.set(dims.offset + 0.095, handleY, 0);
+          const lever = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.095), trimMat);
+          lever.position.set(dims.offset + 0.135, handleY + 0.02, 0);
+          [0.24, 0.78, 1.32].forEach(hy => {
+            if (hy < oh - 0.1) {
+              const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.075, 8), chromeMat);
+              hinge.position.set(dims.offset + ow - 0.024, hy, 0.024);
+              group.add(hinge);
+            }
+          });
+          group.add(leaf, plate, lever);
         } else {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);

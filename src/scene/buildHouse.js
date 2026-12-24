@@ -53,7 +53,10 @@ import {
   buildVerk302Details,
   buildVerk301Stairwell,
   buildLiving1cWallDetails,
-  buildLiving1cCeilingDetails
+  buildLiving1cCeilingDetails,
+  buildLoft1c306Architecture,
+  buildLoft1c306CeilingDetails,
+  buildLoft1c307Details
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1254,6 +1257,21 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 
     case 'living_1c_ceiling_details': {
       buildLiving1cCeilingDetails(target, x, baseY, z);
+      break;
+    }
+
+    case 'loft_1c_306_architecture': {
+      buildLoft1c306Architecture(target, x, baseY, z);
+      break;
+    }
+
+    case 'loft_1c_306_ceiling_details': {
+      buildLoft1c306CeilingDetails(target, x, baseY, z);
+      break;
+    }
+
+    case 'loft_1c_307_details': {
+      buildLoft1c307Details(target, x, baseY, z);
       break;
     }
 

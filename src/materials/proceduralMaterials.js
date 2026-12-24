@@ -16,6 +16,9 @@ export const MATERIAL_OPTIONS = [
   ['weathered_vertical_slats', 'Weathered Timber Slats'],
   ['exterior_white_trim', 'Exterior White Trim'],
   ['white_horizontal_shiplap', 'White Horizontal Shiplap'],
+  ['white_beveled_ceiling_slats', 'White Beveled Ceiling Slats'],
+  ['cream_wood_grain_panel', 'Cream Wood-Grain Wall Panel'],
+  ['white_panel_bunny_border', 'White Wall + Blue Bunny Border'],
   ['honey_wood_plank_ceiling', 'Honey Wood Plank Ceiling'],
   ['cream_square_tile', 'Cream Square Tile'],
   ['weathered_wood_decking', 'Weathered Wood Decking'],
@@ -2279,6 +2282,286 @@ export function getMaterial(rawKey) {
       });
       break;
     }
+
+    case 'white_beveled_ceiling_slats': {
+      // Crisp white beveled PVC/timber ceiling slats running along U (West->East on ceiling slabs)
+      const slats = 12;
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        const sh = h / slats;
+        for (let i = 0; i < slats; i++) {
+          const y0 = i * sh;
+          const grad = ctx.createLinearGradient(0, y0, 0, y0 + sh);
+          grad.addColorStop(0.0, '#9fa3a8');
+          grad.addColorStop(0.08, '#d7dadf');
+          grad.addColorStop(0.2, '#f5f5f3');
+          grad.addColorStop(0.82, '#ecece9');
+          grad.addColorStop(0.93, '#c8cbd0');
+          grad.addColorStop(1.0, '#8d9298');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, y0, w, sh);
+        }
+      }, 1.0, 1.35);
+      const { bumpMap, roughnessMap } = makeBumpRoughnessPair(
+        256, 256,
+        (ctx, w, h) => {
+          const sh = h / slats;
+          for (let i = 0; i < slats; i++) {
+            const y0 = i * sh;
+            const g = ctx.createLinearGradient(0, y0, 0, y0 + sh);
+            g.addColorStop(0.0, '#181818');
+            g.addColorStop(0.14, '#e4e4e4');
+            g.addColorStop(0.86, '#e4e4e4');
+            g.addColorStop(1.0, '#181818');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, y0, w, sh);
+          }
+        },
+        (ctx, w, h) => {
+          const sh = h / slats;
+          ctx.fillStyle = '#626262';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < slats; i++) {
+            ctx.fillStyle = '#cccccc';
+            ctx.fillRect(0, i * sh, w, 2.5);
+          }
+        },
+        1.0, 1.35
+      );
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap,
+        bumpScale: 0.028,
+        roughnessMap,
+        roughness: 0.92,
+        metalness: 0.04,
+        envMapIntensity: 0.85
+      });
+      break;
+    }
+
+    case 'alcove_ceiling_tiles': {
+      // Smooth matte off-white flat rectangular ceiling panels (1c 2F NW alcove, Photos 4 & 5)
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#f2efe6';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#d4d0c5';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.moveTo(w / 2, 0);
+        ctx.lineTo(w / 2, h);
+        ctx.stroke();
+      }, 1.2, 1.2);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.86,
+        metalness: 0.01,
+        envMapIntensity: 0.65
+      });
+      break;
+    }
+
+    case 'warm_oak_laminate_ew': {
+      // Honey-oak wood laminate planks running West->East (along U) for 1c 2F
+      const rand = seededRand(3109);
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#be8c57';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i % 2 ? '#c89660' : '#b4824d';
+          ctx.fillRect(0, i * 32, w, 31);
+          for (let g = 0; g < 14; g++) {
+            ctx.fillStyle = 'rgba(72,42,16,0.08)';
+            ctx.fillRect(0, i * 32 + Math.floor(rand() * 28), w, 2);
+          }
+          ctx.fillStyle = 'rgba(72,42,16,0.28)';
+          ctx.fillRect((i * 67) % w, i * 32, 2, 31);
+        }
+      }, 3.6, 3.6);
+      const { bumpMap, roughnessMap } = makeBumpRoughnessPair(
+        256, 256,
+        (ctx, w, h) => {
+          ctx.fillStyle = '#b8b8b8';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 8; i++) {
+            ctx.fillStyle = '#383838';
+            ctx.fillRect(0, i * 32, w, 2);
+            ctx.fillRect((i * 67) % w, i * 32, 2, 31);
+          }
+        },
+        (ctx, w, h) => {
+          ctx.fillStyle = '#707070';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 8; i++) {
+            const rv = 98 + Math.floor(rand() * 30);
+            ctx.fillStyle = `rgb(${rv},${rv},${rv})`;
+            ctx.fillRect(0, i * 32 + 2, w, 29);
+          }
+        },
+        3.6, 3.6
+      );
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap,
+        bumpScale: 0.012,
+        roughnessMap,
+        roughness: 1.0,
+        metalness: 0.04,
+        envMapIntensity: 0.95
+      });
+      break;
+    }
+
+    case 'cream_wood_grain_panel': {
+      // Pale warm cream laminated wood-grain wall panels with crisp vertical panel seams (Photos 2, 3, 4, 5)
+      const rand = seededRand(3021);
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#eae5d8';
+        ctx.fillRect(0, 0, w, h);
+        // Subtle vertical pale birch/ash wood-grain waves
+        for (let i = 0; i < 90; i++) {
+          const x = rand() * w;
+          const bw = 3 + rand() * 9;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(182,172,150,0.14)' : 'rgba(255,252,244,0.18)';
+          ctx.fillRect(x, 0, bw, h);
+        }
+        // Subtle cathedral wood grain curves
+        ctx.strokeStyle = 'rgba(176,166,144,0.18)';
+        ctx.lineWidth = 1.6;
+        for (let p = 0; p < 2; p++) {
+          const cx = (p + 0.5) * (w / 2);
+          for (let k = 0; k < 5; k++) {
+            ctx.beginPath();
+            ctx.ellipse(cx + (k - 2) * 14, h * (0.3 + k * 0.12), 26 + k * 11, 140 + k * 25, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        // Crisp vertical panel joint seams
+        ctx.fillStyle = '#c4beb0';
+        ctx.fillRect(0, 0, 3, h);
+        ctx.fillRect(w / 2, 0, 2.5, h);
+      }, 0.8, 0.58);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.68,
+        metalness: 0.02,
+        envMapIntensity: 0.72
+      });
+      break;
+    }
+
+    case 'white_panel_bunny_border': {
+      // Off-white wall panels with horizontal slate-blue nursery/bunny frieze border at y ~ 0.79..1.00m (Photo 2 & 4)
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#eeebe2';
+        ctx.fillRect(0, 0, w, h);
+        // Subtle vertical panel seam lines
+        ctx.fillStyle = '#d3cfc4';
+        ctx.fillRect(0, 0, 2.5, h);
+        ctx.fillRect(w / 2, 0, 2, h);
+
+        // Horizontal blue frieze band mapped to v = 0.46..0.58 (canvas y = 0.42..0.54 of height)
+        const by = Math.floor(h * 0.42);
+        const bh = Math.floor(h * 0.12);
+        ctx.fillStyle = '#3c618a';
+        ctx.fillRect(0, by, w, bh);
+        // Thin cream-gold top & bottom decorative trim borders
+        ctx.fillStyle = '#d7cbb4';
+        ctx.fillRect(0, by + 2, w, 3);
+        ctx.fillRect(0, by + bh - 5, w, 3);
+        // Tiny twinkling cream stars/dots & storybook bunny silhouettes across the blue frieze
+        for (let i = 0; i < 8; i++) {
+          const bx = i * (w / 8) + 28;
+          const cy = by + bh * 0.58;
+          // Bunny body + head + ears + warm dress accent
+          ctx.fillStyle = i % 2 === 0 ? '#d8b482' : '#c99c6d';
+          ctx.beginPath();
+          ctx.ellipse(bx, cy + 5, 8, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#d4bc9c';
+          ctx.beginPath();
+          ctx.arc(bx, cy - 8, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(bx - 3.5, cy - 20, 2.4, 9);
+          ctx.fillRect(bx + 1.2, cy - 20, 2.4, 9);
+          // Small cream star/flower accents between figures (separate paths so no triangle fill)
+          ctx.fillStyle = '#ebe3cf';
+          [
+            [bx - 22, by + 16, 2],
+            [bx + 20, by + 14, 1.8],
+            [bx - 18, by + bh - 14, 1.6]
+          ].forEach(([sx, sy, sr]) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }, 0.72, 1 / 1.72);
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.78,
+        metalness: 0.01,
+        envMapIntensity: 0.65
+      });
+      break;
+    }
+
+    case 'pale_grey_beam':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xd0d6dd,
+        roughness: 0.44,
+        metalness: 0.03,
+        envMapIntensity: 0.8
+      });
+      break;
+
+    case 'navy_curtain_fabric': {
+      // Deep dark navy woven curtain fabric with soft vertical pleats & subtle check texture (Photos 1, 3, 6)
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#122038';
+        ctx.fillRect(0, 0, w, h);
+        // Subtle woven horizontal/vertical tone-on-tone check squares
+        ctx.fillStyle = 'rgba(42, 66, 108, 0.24)';
+        for (let y = 0; y < h; y += 64) {
+          ctx.fillRect(0, y, w, 28);
+        }
+        // Soft vertical drapery fold shading
+        for (let x = 0; x < w; x += 32) {
+          const g = ctx.createLinearGradient(x, 0, x + 32, 0);
+          g.addColorStop(0.0, 'rgba(0,0,0,0.36)');
+          g.addColorStop(0.45, 'rgba(65,92,138,0.18)');
+          g.addColorStop(1.0, 'rgba(0,0,0,0.34)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x, 0, 32, h);
+        }
+      }, 1.5, 1.5);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.88,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+      break;
+    }
+
+    case 'cream_roller_blind':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xede8dc,
+        roughness: 0.84,
+        metalness: 0.01,
+        envMapIntensity: 0.55
+      });
+      break;
+
+    case 'sky_blue_trim':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x6296c8,
+        roughness: 0.42,
+        metalness: 0.03
+      });
+      break;
 
     default:
       mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });

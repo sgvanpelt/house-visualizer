@@ -1716,18 +1716,17 @@ export function buildWallACUnit(parent, x, y, z, rotY = 0) {
   const trim = getMaterial('white_trim');
   const dark = getMaterial('dark_metal');
 
-  // Main curved indoor split AC housing
-  addRounded(g, 0.86, 0.27, 0.2, 0, 0, 0, casing, 0.032);
+  // Main curved indoor split AC housing (Photo 3 & Photo 6: cream-white Daikin unit)
+  addRounded(g, 0.84, 0.26, 0.2, 0, 0, 0, casing, 0.032);
   // Horizontal dark air-discharge louver recess along bottom front
-  addBox(g, 0.76, 0.042, 0.022, 0, -0.088, 0.095, dark, false);
+  addBox(g, 0.74, 0.04, 0.022, 0, -0.086, 0.095, dark, false);
   // Adjustable white louver vane
-  addBox(g, 0.74, 0.016, 0.028, 0, -0.098, 0.105, trim, false);
+  addBox(g, 0.72, 0.016, 0.028, 0, -0.096, 0.105, trim, false);
   // Subtle top intake grille slot & status indicator
-  addBox(g, 0.74, 0.012, 0.07, 0, 0.135, -0.01, dark, false);
-  addBox(g, 0.045, 0.018, 0.01, 0.26, -0.02, 0.101, dark, false);
-  // Wall-mounted AC remote control cradle directly underneath unit (01:50–01:51)
-  addRounded(g, 0.068, 0.155, 0.028, 0.04, -0.44, -0.08, trim, 0.008, false, 2);
-  addBox(g, 0.044, 0.042, 0.008, 0.04, -0.4, -0.064, dark, false);
+  addBox(g, 0.72, 0.012, 0.07, 0, 0.132, -0.01, dark, false);
+  addBox(g, 0.045, 0.016, 0.01, 0.26, -0.02, 0.101, dark, false);
+  // Small wall-mounted white AC power outlet box directly underneath right/West end (Photo 6)
+  addBox(g, 0.065, 0.075, 0.024, 0.22, -0.19, -0.085, trim, false);
 
   g.position.set(x, y, z);
   g.rotation.y = rotY;
@@ -1773,36 +1772,67 @@ export function buildStair1cTrim(parent, x, y, z, totalRise = 2.95) {
 }
 
 /**
- * 1c 2F L-shaped white paneled wooden stairwell balustrade + square white newel posts
- * guarding the North and West edges of the South-wall stairwell cutout (East side stays open
- * onto the 2F arrival landing x = 5.20..6.02).
+ * 1c 2F L-shaped pale-grey painted timber stairwell balustrade matching Photos 1, 3, 6 & 7:
+ * - North edge (lz = -0.44): OPEN horizontal-rail railing (East newel post, middle post, West corner post,
+ *   flat top handrail, single mid-rail, low floor curb, plus inner sloped stairwell handrail).
+ * - West return (lx = -0.975): SOLID vertical tongue-and-groove boarded kneewall with horizontal bracing cleats
+ *   on the stairwell side, lower stairwell lining wall, and caged round bulkhead lamp (kooilamp) below floor level.
  * Local origin at 2F floor level centered over the stairwell at (x = 4.225, z = 7.06).
  */
 export function buildStair1cBalustrade2F(parent, x, y, z) {
   const g = new THREE.Group();
-  const trim = getMaterial('white_trim');
+  const greyWood = getMaterial('pale_grey_beam');
+  const lampGlow = getMaterial('led_warm');
+  const darkLine = getMaterial('dark_metal');
   const balH = 0.86;
-  const midY = balH / 2;
 
-  // Square white newel posts at NE arrival corner & NW corner of stairwell cutout
-  addBox(g, 0.095, balH + 0.06, 0.095, 0.975, (balH + 0.06) / 2, -0.44, trim, true);
-  addBox(g, 0.095, balH + 0.06, 0.095, -0.975, (balH + 0.06) / 2, -0.44, trim, true);
+  // 1. North OPEN horizontal-rail balustrade (lx = -0.975..+0.975, lz = -0.44)
+  // Three square posts: East arrival newel, center post, West corner post
+  addBox(g, 0.095, balH + 0.05, 0.095, 0.975, (balH + 0.05) / 2, -0.44, greyWood, true);
+  addBox(g, 0.072, balH, 0.072, 0.02, balH / 2, -0.44, greyWood, true);
+  addBox(g, 0.09, balH + 0.03, 0.09, -0.975, (balH + 0.03) / 2, -0.44, greyWood, true);
+  // Wide flat top handrail + single open mid-rail + low floor curb around stairwell edge
+  addBox(g, 2.02, 0.052, 0.095, 0, balH, -0.44, greyWood, true);
+  addBox(g, 1.94, 0.055, 0.048, 0, 0.44, -0.44, greyWood, true);
+  addBox(g, 2.02, 0.055, 0.08, 0, 0.028, -0.44, greyWood, false);
 
-  // North balustrade leg (lx = -0.975..+0.975, lz = -0.44)
-  addBox(g, 1.98, 0.055, 0.08, 0, balH, -0.44, trim, true);
-  addBox(g, 1.98, 0.045, 0.06, 0, 0.04, -0.44, trim, false);
-  addBox(g, 1.92, balH - 0.08, 0.036, 0, midY, -0.44, trim, true);
-  for (let bx = -0.7; bx <= 0.72; bx += 0.28) {
-    addBox(g, 0.036, balH - 0.08, 0.056, bx, midY, -0.44, trim, false);
+  // Inner descending diagonal handrail along North side of stairwell (Photo 1 & Photo 7)
+  const innerRail = addBox(g, 1.48, 0.042, 0.045, 0.2, -0.18, -0.37, greyWood, false);
+  innerRail.rotation.z = 0.72;
+
+  // 2. West SOLID vertical tongue-and-groove boarded return kneewall (lx = -0.975, lz = -0.44..+0.45)
+  const grooveMat = getMaterial('zinc_metal');
+  addBox(g, 0.095, 0.052, 0.94, -0.975, balH, 0.005, greyWood, true);
+  addBox(g, 0.042, balH - 0.04, 0.89, -0.975, balH / 2, 0.005, greyWood, true);
+  // Subtle vertical tongue-and-groove shadow lines on both faces (Photo 3 & Photo 7)
+  for (let bz = -0.36; bz <= 0.38; bz += 0.115) {
+    addBox(g, 0.046, balH - 0.08, 0.006, -0.975, balH / 2, bz, grooveMat, false);
   }
+  // Horizontal framing cleats on the East (stairwell) face of the West return (Photo 7)
+  addBox(g, 0.045, 0.055, 0.88, -0.942, 0.44, 0.005, greyWood, false);
+  addBox(g, 0.045, 0.06, 0.88, -0.942, 0.06, 0.005, greyWood, false);
+  addBox(g, 0.045, 0.055, 0.88, -0.942, balH - 0.06, 0.005, greyWood, false);
+  // Horizontal framing cleat on the West (3.06 room) face as well (Photo 3)
+  addBox(g, 0.028, 0.048, 0.88, -1.005, 0.44, 0.005, greyWood, false);
+  addBox(g, 0.028, 0.052, 0.88, -1.005, 0.04, 0.005, greyWood, false);
 
-  // West balustrade return leg (lx = -0.975, lz = -0.44..+0.45) meeting the South exterior wall
-  addBox(g, 0.08, 0.055, 0.92, -0.975, balH, 0.005, trim, true);
-  addBox(g, 0.06, 0.045, 0.92, -0.975, 0.04, 0.005, trim, false);
-  addBox(g, 0.036, balH - 0.08, 0.88, -0.975, midY, 0.005, trim, true);
-  for (let bz = -0.18; bz <= 0.22; bz += 0.26) {
-    addBox(g, 0.056, balH - 0.08, 0.036, -0.975, midY, bz, trim, false);
-  }
+  // 3. Lower stairwell West headwall drop + round caged bulkhead lamp (kooilamp, Photo 7)
+  addBox(g, 0.06, 0.68, 0.92, -0.975, -0.34, 0.005, greyWood, false);
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.095, 0.04, 18), greyWood);
+  lampBase.rotation.z = Math.PI / 2;
+  lampBase.position.set(-0.935, -0.22, 0.02);
+  const lampGlass = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), lampGlow);
+  lampGlass.scale.set(0.62, 1, 1);
+  lampGlass.position.set(-0.915, -0.22, 0.02);
+  // Subtle protective cross-cage over bulkhead dome
+  const cageV = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.165, 0.012), darkLine);
+  cageV.position.set(-0.905, -0.22, 0.02);
+  const cageH = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.012, 0.165), darkLine);
+  cageH.position.set(-0.905, -0.22, 0.02);
+  g.add(lampBase, lampGlass, cageV, cageH);
+
+  // Clean stairwell opening trim fascia along South wall inside well (Photo 7 left)
+  addBox(g, 1.98, 0.14, 0.035, 0, -0.07, 0.44, greyWood, false);
 
   g.position.set(x, y, z);
   parent.add(g);
@@ -2638,6 +2668,329 @@ export function buildLiving1cCeilingDetails(parent, x, y, z) {
   dome.scale.set(1, 0.48, 1);
   dome.position.set(lampX, -0.018, lampZ);
   g.add(baseRing, rimTorus, dome);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 2F 3.06 built-in architectural details (NO movable furniture), calibrated from Photos 1, 3, 4, 5, 6 & 7:
+ * - Built-in West sliding-door wardrobe (z = 5.08..6.48) with sloped eaves roof back, aluminum tracks,
+ *   cream wood-grain sliding door with dark-blue vertical edges (South half) & open clothes-rail closet (North half)
+ * - NW alcove sloped West roof lining (x = 0.20 at floor -> 0.92 at ceiling, z = 2.29..5.08) + outlets
+ * - Pale-grey structural timber header beam, vertical corner post, sloped rafter & 45° diagonal knee-brace
+ * - Two small black wall-mounted reading spotlights inside NW alcove
+ * - South wall curtain pelmet boxes & dark navy gathered curtains flanking both South windows (S1 & S2),
+ *   horizontal white panel radiator under Window S1, vertical wall trim strips, light switches & outlets
+ * - East wall (3.06) center vertical trim strip, baseboard & double wall switch/socket
+ * Anchor: (x = 3.10, y = 5.85 floor, z = 4.90) in 1c local coordinates.
+ */
+export function buildLoft1c306Architecture(parent, x, y, z) {
+  const g = new THREE.Group();
+  const ox = 3.1;
+  const oz = 4.9;
+  const lx = wx => wx - ox;
+  const lz = wz => wz - oz;
+
+  const creamPanel = getMaterial('cream_wood_grain_panel');
+  const greyBeam = getMaterial('pale_grey_beam');
+  const whiteTrim = getMaterial('white_trim');
+  const plaster = getMaterial('white_plaster');
+  const navyTrim = getMaterial('navy_accent_wall');
+  const navyCurtain = getMaterial('navy_curtain_fabric');
+  const chrome = getMaterial('chrome');
+  const darkMetal = getMaterial('dark_metal');
+  const ceilH = 1.72;
+
+  // --- 1. Sloped West roof lining spanning NW alcove & behind built-in wardrobe (z = 2.29..6.48) ---
+  // Slopes inward from x = 0.20 at y = 0 to x = 0.92 at y = 1.72
+  const slopeRun = 0.72;
+  const slopeLen = Math.hypot(slopeRun, ceilH);
+  const slopeTiltZ = -Math.atan2(slopeRun, ceilH); // tilts top toward +X (East)
+  const slopeMidX = (0.2 + 0.92) / 2;
+  const slopeMidY = ceilH / 2;
+
+  // NW alcove visible sloped wall (z = 2.29..5.08)
+  const alcD = 5.08 - 2.29;
+  const alcSlope = addBox(g, 0.04, slopeLen + 0.02, alcD, lx(slopeMidX), slopeMidY, lz((2.29 + 5.08) / 2), creamPanel, true);
+  alcSlope.rotation.z = slopeTiltZ;
+  // White baseboard + two surface-mounted power outlets along bottom of NW sloped wall (Photo 5)
+  addBox(g, 0.025, 0.075, alcD, lx(0.225), 0.038, lz((2.29 + 5.08) / 2), whiteTrim, false);
+  [2.68, 4.58].forEach(wz => {
+    addBox(g, 0.032, 0.068, 0.068, lx(0.275), 0.14, lz(wz), whiteTrim, false);
+  });
+
+  // Wardrobe interior sloped back roof wall running continuously along the entire Kast (z = 5.08..7.51)
+  const fullKastD = 7.51 - 5.08;
+  const wardD = 6.48 - 5.08;
+  const wardSlope = addBox(
+    g,
+    0.04,
+    slopeLen + 0.02,
+    fullKastD,
+    lx(slopeMidX),
+    slopeMidY,
+    lz((5.08 + 7.51) / 2),
+    plaster,
+    false
+  );
+  wardSlope.rotation.z = slopeTiltZ;
+
+  // --- 2. Built-in continuous Kast (x = 0.18..0.92, z = 5.08..7.51) with sliding doors on North opening (z = 5.08..6.48) ---
+  // North interior cheek wall separating Kast from NW alcove (no divider wall at z = 6.48 — entire SW space is one Kast)
+  addBox(g, 0.76, ceilH, 0.045, lx(0.55), ceilH / 2, lz(5.08), plaster, true);
+  // Top timber track valance & bottom aluminum dual sliding track along x = 0.92 (z = 5.08..6.48)
+  addBox(g, 0.075, 0.068, wardD + 0.04, lx(0.92), ceilH - 0.034, lz(5.78), creamPanel, true);
+  addBox(g, 0.055, 0.014, wardD + 0.02, lx(0.92), 0.007, lz(5.78), chrome, false);
+  // South/left sliding door leaf (z = 5.79..6.47) in cream wood-grain with dark-blue vertical edge trim (Photo 3 & 6)
+  const doorW = 0.68;
+  const doorH = ceilH - 0.068;
+  addBox(g, 0.028, doorH, doorW, lx(0.925), 0.014 + doorH / 2, lz(6.13), creamPanel, true);
+  addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(5.79), navyTrim, false);
+  addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(6.47), navyTrim, false);
+  addBox(g, 0.034, 0.018, doorW, lx(0.925), 0.018, lz(6.13), navyTrim, false);
+  // Open Kast interior: chrome clothes rail running the full continuous Kast length & lower electrical box
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, fullKastD - 0.08, 12), chrome);
+  rail.rotation.x = Math.PI / 2;
+  rail.position.set(lx(0.68), 1.44, lz((5.08 + 7.51) / 2));
+  g.add(rail);
+  addBox(g, 0.055, 0.085, 0.065, lx(0.84), 0.22, lz(5.14), whiteTrim, false);
+
+  // --- 3. NW Alcove Structural Pale-Grey Timber Truss & Header Beam (z = 5.08, Photos 4, 5 & 6) ---
+  // Horizontal overhead header beam spanning x = 0.90..2.55 (y = 1.48..1.72)
+  addBox(g, 1.68, 0.24, 0.14, lx(1.73), 1.6, lz(5.08), greyBeam, true);
+  // Vertical square structural corner post at SW corner of 3.07 (x = 2.55, z = 5.08)
+  addBox(g, 0.13, ceilH, 0.15, lx(2.55), ceilH / 2, lz(5.08), greyBeam, true);
+  // Vertical slim stile on wardrobe corner (x = 0.92, z = 5.08)
+  addBox(g, 0.075, ceilH, 0.09, lx(0.92), ceilH / 2, lz(5.08), greyBeam, true);
+  // Sloped principal roof rafter (spantbeen) running down the West slope at z = 5.08
+  const rafter = addBox(g, 0.1, slopeLen - 0.02, 0.1, lx(slopeMidX + 0.03), slopeMidY, lz(5.08), greyBeam, true);
+  rafter.rotation.z = slopeTiltZ;
+  // Thick 45° diagonal knee-brace strut mortised cleanly from sloped rafter into header beam (z = 5.08)
+  const bx1 = 0.54;
+  const by1 = 0.82;
+  const bx2 = 1.36;
+  const by2 = 1.56;
+  const braceLen = Math.hypot(bx2 - bx1, by2 - by1);
+  const brace = addBox(g, braceLen, 0.13, 0.1, lx((bx1 + bx2) / 2), (by1 + by2) / 2, lz(5.08), greyBeam, true);
+  brace.rotation.z = Math.atan2(by2 - by1, bx2 - bx1);
+
+  // Two small black wall-mounted reading spotlights inside NW alcove (Photo 5)
+  [
+    [0.54, 0.76, 4.94, 0.35],
+    [0.54, 0.76, 2.34, -0.35]
+  ].forEach(([sx, sy, sz, rotY]) => {
+    const sg = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.022, 14), darkMetal);
+    base.rotation.x = Math.PI / 2;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.034, 0.075, 14), darkMetal);
+    head.rotation.z = -0.45;
+    head.position.set(0.035, -0.01, sz > 3.5 ? -0.042 : 0.042);
+    sg.add(base, head);
+    sg.position.set(lx(sx), sy, lz(sz));
+    sg.rotation.y = rotY;
+    g.add(sg);
+  });
+
+  // --- 4. South Wall Curtains, Pelmets, Radiator & Trim Details (z = 7.51, Photos 1, 3 & 6) ---
+  const addWindowCurtainSet = (xStart, xEnd, bottomY) => {
+    const pelW = xEnd - xStart;
+    const pelCx = (xStart + xEnd) / 2;
+    // Crisp white pelmet fascia box under ceiling (y = 1.56..1.72)
+    addBox(g, pelW, 0.145, 0.022, lx(pelCx), 1.645, lz(7.37), whiteTrim, false);
+    addBox(g, pelW, 0.02, 0.15, lx(pelCx), 1.71, lz(7.44), whiteTrim, false);
+    // Gathered dark navy curtains flanking left & right sides (3 pleated vertical folds each side)
+    const curtH = 1.59 - bottomY;
+    const curtCy = bottomY + curtH / 2;
+    [xStart + 0.14, xEnd - 0.14].forEach(cx => {
+      [-0.085, 0, 0.085].forEach((dx, idx) => {
+        const fold = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.044, 0.048, curtH, 10),
+          navyCurtain
+        );
+        fold.scale.set(1.0, 1.0, 0.72);
+        fold.position.set(lx(cx + dx), curtCy, lz(7.42 + (idx % 2 === 0 ? -0.012 : 0.01)));
+        fold.castShadow = true;
+        g.add(fold);
+      });
+    });
+  };
+  // Window S1 (x = 1.34..2.42) & Window S2 (x = 4.57..5.75)
+  addWindowCurtainSet(1.0, 2.74, 0.58);
+  addWindowCurtainSet(4.28, 6.0, 0.44);
+
+  // Horizontal white ribbed panel radiator under Window S1 (x = 1.30..2.46, y = 0.12..0.60, Photo 6)
+  const radW = 1.16;
+  const radH = 0.48;
+  const radX = 1.88;
+  const radGroove = getMaterial('zinc_metal');
+  addBox(g, radW, radH, 0.068, lx(radX), 0.12 + radH / 2, lz(7.44), whiteTrim, true);
+  addBox(g, radW + 0.01, 0.024, 0.074, lx(radX), 0.12 + radH, lz(7.44), radGroove, false);
+  // Crisp vertical rib shadow flutes across radiator face
+  for (let rx = radX - radW / 2 + 0.05; rx <= radX + radW / 2 - 0.04; rx += 0.055) {
+    addBox(g, 0.008, radH - 0.04, 0.072, lx(rx), 0.12 + radH / 2, lz(7.44), radGroove, false);
+  }
+  // Small white heat-cost allocator meter on left/East front of radiator (Photo 6)
+  addBox(g, 0.075, 0.15, 0.024, lx(2.12), 0.36, lz(7.395), plaster, false);
+
+  // Vertical white wall joiner strip at x = 3.25 + switches/outlets on South wall (Photo 6)
+  addBox(g, 0.026, ceilH, 0.014, lx(3.25), ceilH / 2, lz(7.502), whiteTrim, false);
+  addBox(g, 0.068, 0.068, 0.02, lx(3.12), 0.94, lz(7.5), whiteTrim, false);
+  addBox(g, 0.065, 0.065, 0.022, lx(2.96), 0.24, lz(7.5), whiteTrim, false);
+
+  // --- 5. East Wall (3.06) Vertical Center Strip, Baseboard & Double Switch/Socket (Photo 1) ---
+  addBox(g, 0.014, ceilH, 0.024, lx(6.012), ceilH / 2, lz(6.32), whiteTrim, false);
+  addBox(g, 0.018, 0.072, 2.31, lx(6.01), 0.036, lz(6.355), whiteTrim, false);
+  addBox(g, 0.022, 0.075, 0.14, lx(6.008), 0.84, lz(6.74), whiteTrim, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 2F 3.06 ceiling-layer assemblies (hidden cleanly when Ceilings toggle is OFF):
+ * - Main South zone white beveled slatted ceiling (slats running West->East, Photos 1 & 3)
+ * - NW alcove smooth flat off-white ceiling tiles (Photos 4 & 5)
+ * - Thin white PVC ceiling conduit running North-South across main ceiling (Photos 1 & 3)
+ * - Flush bronze-rimmed frosted glass dome ceiling lamp (Photo 3), smoke-detector base (Photo 1),
+ *   and NW alcove semi-flush frosted glass dome light (Photo 4)
+ * Anchor: (x = 3.10, y = 5.85 + 1.72 ceiling, z = 4.90) in 1c local coordinates.
+ */
+export function buildLoft1c306CeilingDetails(parent, x, y, z) {
+  const g = new THREE.Group();
+  const ox = 3.1;
+  const oz = 4.9;
+  const lx = wx => wx - ox;
+  const lz = wz => wz - oz;
+
+  const slats = getMaterial('white_beveled_ceiling_slats');
+  const alcoveTiles = getMaterial('alcove_ceiling_tiles');
+  const whiteTrim = getMaterial('white_trim');
+  const darkMetal = getMaterial('dark_metal');
+  const lampGlow = getMaterial('led_warm');
+
+  // 1. Main South zone slatted ceiling slab (x = 0.90..6.02, z = 5.08..7.52)
+  addBox(g, 5.12, 0.08, 2.44, lx(3.46), 0.04, lz(6.3), slats, false);
+
+  // 2. NW alcove flat tiled ceiling slab (x = 0.88..2.56, z = 2.24..5.08)
+  addBox(g, 1.68, 0.08, 2.84, lx(1.72), 0.04, lz(3.66), alcoveTiles, false);
+
+  // 3. Slim white PVC ceiling cable conduit running North-South across 3.06 main ceiling (Photos 1 & 3)
+  addBox(g, 0.032, 0.022, 2.38, lx(3.88), -0.011, lz(6.3), whiteTrim, false);
+
+  // 4. Main 3.06 flush-mount ceiling dome light with dark bronze/charcoal bezel (Photo 3 top-center)
+  const mainRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.028, 24), darkMetal);
+  mainRim.position.set(lx(3.42), -0.014, lz(6.05));
+  const mainDome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.148, 22, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+    lampGlow
+  );
+  mainDome.scale.set(1, 0.52, 1);
+  mainDome.position.set(lx(3.42), -0.02, lz(6.05));
+  g.add(mainRim, mainDome);
+
+  // 5. White round smoke-detector mounting base near East end of 3.06 ceiling (Photo 1 top-center)
+  const smBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.016, 16), whiteTrim);
+  smBase.position.set(lx(5.42), -0.008, lz(6.32));
+  g.add(smBase);
+
+  // 6. NW alcove semi-flush frosted glass dome ceiling light (Photo 4 top-center)
+  const alcDome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.115, 18, 10, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+    lampGlow
+  );
+  alcDome.scale.set(1, 0.55, 1);
+  alcDome.position.set(lx(1.7), -0.01, lz(2.86));
+  g.add(alcDome);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 2F 3.07 North-East room built-in details (NO movable furniture), calibrated from Photo 2 & Photo 4:
+ * - East wall white plastic H-joiner trim strips framing the cream wood-grain panels around the window
+ * - Vertical white ribbed panel radiator under South half of East window + twin vertical heating pipes
+ * - White upper SE corner ceiling bulkhead box
+ * - Built-in folding aluminum loft-hatch ladder (vlizotrap) descending from SE ceiling loft hatch
+ * Anchor: (x = 4.28, y = 5.85 floor, z = 3.70) in 1c local coordinates.
+ */
+export function buildLoft1c307Details(parent, x, y, z) {
+  const g = new THREE.Group();
+  const ox = 4.28;
+  const oz = 3.7;
+  const lx = wx => wx - ox;
+  const lz = wz => wz - oz;
+
+  const whiteTrim = getMaterial('white_trim');
+  const chrome = getMaterial('chrome');
+  const zinc = getMaterial('zinc_metal');
+  const redTab = new THREE.MeshStandardMaterial({ color: 0xb92b27, roughness: 0.45 });
+  redTab.userData = { disposable: true };
+  const ceilH = 1.72;
+
+  // 1. East wall vertical & horizontal white plastic panel joiner strips (x = 6.01, Photo 2)
+  [2.56, 3.06, 3.72, 4.38, 4.82].forEach(wz => {
+    const isWindowZone = wz > 3.1 && wz < 4.35;
+    if (isWindowZone) {
+      addBox(g, 0.012, 0.85, 0.018, lx(6.012), 0.425, lz(wz), whiteTrim, false);
+      addBox(g, 0.012, 0.21, 0.018, lx(6.012), 1.615, lz(wz), whiteTrim, false);
+    } else {
+      addBox(g, 0.012, ceilH, 0.018, lx(6.012), ceilH / 2, lz(wz), whiteTrim, false);
+    }
+  });
+  // Horizontal mid-wall joiner strip aligned with window sill (y = 0.86)
+  addBox(g, 0.012, 0.018, 0.5, lx(6.012), 0.86, lz(2.81), whiteTrim, false);
+  addBox(g, 0.012, 0.018, 0.48, lx(6.012), 0.86, lz(4.62), whiteTrim, false);
+
+  // 2. Vertical white ribbed panel radiator under South/right half of East window (Photo 2)
+  const radW = 0.56;
+  const radH = 0.78;
+  const radZ = 4.22;
+  addBox(g, 0.072, radH, radW, lx(5.96), 0.05 + radH / 2, lz(radZ), whiteTrim, true);
+  addBox(g, 0.078, 0.022, radW + 0.01, lx(5.96), 0.05 + radH, lz(radZ), zinc, false);
+  for (let rz = radZ - radW / 2 + 0.04; rz <= radZ + radW / 2 - 0.03; rz += 0.048) {
+    addBox(g, 0.076, radH - 0.04, 0.008, lx(5.96), 0.05 + radH / 2, lz(rz), zinc, false);
+  }
+  // Twin vertical central-heating pipes & valve running up South side of radiator (z = 4.58, Photo 2)
+  const pPipe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.74, 10), whiteTrim);
+  pPipe1.position.set(lx(5.965), 0.37, lz(4.58));
+  const pPipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.84, 10), chrome);
+  pPipe2.position.set(lx(5.965), 0.42, lz(4.54));
+  const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.055, 10), whiteTrim);
+  valve.rotation.x = Math.PI / 2;
+  valve.position.set(lx(5.95), 0.82, lz(4.52));
+  g.add(pPipe1, pPipe2, valve);
+
+  // 3. White upper-SE corner ceiling bulkhead box (Photo 2 top-right)
+  addBox(g, 0.46, 0.24, 0.32, lx(5.79), ceilH - 0.12, lz(4.98), whiteTrim, false);
+
+  // 4. Built-in folding aluminum loft-hatch ladder (vlizotrap) descending from SE ceiling loft hatch (Photo 2 & Photo 4)
+  const ladder = new THREE.Group();
+  const lLen = 1.92;
+  const lW = 0.38;
+  // Two aluminum box-section side stiles
+  addBox(ladder, 0.028, lLen, 0.068, -lW / 2, 0, 0, zinc, true);
+  addBox(ladder, 0.028, lLen, 0.068, lW / 2, 0, 0, zinc, true);
+  // 7 ribbed aluminum rungs clearly facing West-North-West toward 3.07 room & Photo 2 camera
+  for (let i = 0; i < 7; i++) {
+    const ry = -lLen / 2 + 0.18 + i * 0.26;
+    addBox(ladder, lW - 0.02, 0.032, 0.038, 0, ry, 0, chrome, true);
+  }
+  // Signature red plastic folding-hinge clips along mid-stiles (Photo 2 right!)
+  [-lW / 2, lW / 2].forEach(rx => {
+    addBox(ladder, 0.036, 0.11, 0.082, rx, -0.22, 0.006, redTab, false);
+    addBox(ladder, 0.036, 0.045, 0.082, rx, 0.34, 0.006, redTab, false);
+  });
+  // Angled cleanly down-West-South from loft hatch (5.15, 1.72, 4.35) with rungs visible from West (Photo 2)
+  ladder.position.set(lx(5.05), 0.85, lz(4.62));
+  ladder.rotation.order = 'YXZ';
+  ladder.rotation.y = -1.18;
+  ladder.rotation.x = 0.38;
+  g.add(ladder);
 
   g.position.set(x, y, z);
   parent.add(g);
