@@ -538,6 +538,50 @@ export function buildWallMesh(wall, floorData, context) {
           const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.09), getMaterial('chrome'));
           handle.position.set(dims.offset + ow - 0.1, doorBot + 0.96, 0);
           group.add(lowerW, lowerG, flap, pane, gTop, gLeft, gRight, handle);
+        } else if (style === 'frosted_glass_door') {
+          // White exterior terrace door with large frosted upper glass pane & grooved white lower panel
+          const lowerH = leafH * 0.36;
+          const lower = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, lowerH, 0.042), trimMat);
+          lower.position.set(cx, leafLift + lowerH / 2, 0);
+          const upperH = leafH * 0.6;
+          const upper = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.14, upperH, 0.018),
+            getMaterial('frosted_glass')
+          );
+          upper.position.set(cx, leafLift + lowerH + upperH / 2, 0);
+          const stL = new THREE.Mesh(new THREE.BoxGeometry(0.055, upperH + 0.04, 0.042), trimMat);
+          stL.position.set(dims.offset + 0.045, leafLift + lowerH + upperH / 2, 0);
+          const stR = new THREE.Mesh(new THREE.BoxGeometry(0.055, upperH + 0.04, 0.042), trimMat);
+          stR.position.set(dims.offset + ow - 0.045, leafLift + lowerH + upperH / 2, 0);
+          const rTop = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, 0.06, 0.042), trimMat);
+          rTop.position.set(cx, leafLift + leafH - 0.03, 0);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.085), getMaterial('chrome'));
+          handle.position.set(dims.offset + 0.12, 1.02, 0);
+          group.add(lower, upper, stL, stR, rTop, handle);
+        } else if (style === 'arched_white' || style === 'arched_blue_trim') {
+          // Solid white interior door with decorative arched upper panel molding (plain white or soft blue trim)
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
+          leaf.position.set(cx, leafY, 0);
+          const trimCol = style === 'arched_blue_trim' ? getMaterial('navy_accent_wall') : getMaterial('gold_frame');
+          const moldingMat = style === 'arched_blue_trim' ? trimCol : trimMat;
+          const pw = Math.max(0.24, ow - 0.24);
+          const ph = Math.max(0.5, leafH - 0.36);
+          const py = leafLift + leafH * 0.52;
+          // Recessed decorative panel outline on both faces
+          [-0.022, 0.022].forEach(mz => {
+            const topM = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.022, 0.01), moldingMat);
+            topM.position.set(cx, py + ph / 2, mz);
+            const botM = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.022, 0.01), moldingMat);
+            botM.position.set(cx, py - ph / 2, mz);
+            const leftM = new THREE.Mesh(new THREE.BoxGeometry(0.022, ph, 0.01), moldingMat);
+            leftM.position.set(cx - pw / 2, py, mz);
+            const rightM = new THREE.Mesh(new THREE.BoxGeometry(0.022, ph, 0.01), moldingMat);
+            rightM.position.set(cx + pw / 2, py, mz);
+            group.add(topM, botM, leftM, rightM);
+          });
+          const knob = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.024, 0.085), getMaterial('gold_frame'));
+          knob.position.set(dims.offset + 0.13, Math.min(1.02, oh * 0.52), 0);
+          group.add(leaf, knob);
         } else {
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);

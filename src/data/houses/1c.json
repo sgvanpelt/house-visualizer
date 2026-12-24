@@ -3,14 +3,14 @@
   "id": "1c",
   "label": "1c",
   "role": "North House (connected via 3.08 terrace)",
-  "status": "schematic",
+  "status": "modeled",
   "name": "1c House (3.01–3.08)",
   "units": "meters",
   "footprint": {
     "width": 6.2,
     "depth": 8.8
   },
-  "notes": "Built from EERSTE & TWEEDE VERDIEPING schematics (rooms 3.01–3.08). Ground floor beneath 1c is owned by 135 (0.04 & rear alley).",
+  "notes": "Video-calibrated Current Reality of 1c (3.01–3.08): West->East 1F->2F stairs along South wall (descending East->West from 2F), East kitchen window & built-in kitchen, 3.04 dark floor / white tile / West toilet / East shower, 3.05 honey-wood ceiling & NW-corner CV boiler, 2F shifted 3.07 partition with South blue-trimmed door, East window, loft hatch, white slatted ceilings, and South-wall AC unit. No movable furniture.",
   "floors": [
     {
       "id": "1F",
@@ -32,12 +32,14 @@
             2.09,
             1.55
           ],
-          "floorMaterial": "large_warm_grey_concrete_tile",
+          "floorMaterial": "dark_charcoal_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#c7d2da",
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.4,
+            "distance": 6.5
           },
           "blueprintNote": "14dm³/s"
         },
@@ -50,11 +52,11 @@
               2.2
             ],
             [
-              6.18,
+              6.11,
               2.2
             ],
             [
-              6.18,
+              6.11,
               4.9
             ],
             [
@@ -71,15 +73,17 @@
             ]
           ],
           "labelPos": [
-            2.5,
-            4.6
+            2.25,
+            4.85
           ],
           "floorMaterial": "warm_oak_laminate",
           "ceilingMaterial": "white_plaster",
           "planFill": "#d0dce3",
-          "hasCeilingSlab": true,
+          "hasCeilingSlab": false,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.8,
+            "distance": 10.5
           },
           "blueprintNote": "29.7 m² · 26.7dm³/s · kooktoestel"
         },
@@ -89,18 +93,23 @@
           "bounds": {
             "x1": 4.15,
             "z1": 4.9,
-            "x2": 6.18,
+            "x2": 6.11,
             "z2": 7.6
           },
           "labelPos": [
-            5.08,
-            6.25
+            5.22,
+            5.75
           ],
-          "floorMaterial": "large_warm_grey_concrete_tile",
-          "ceilingMaterial": "white_plaster",
+          "floorMaterial": "cream_square_tile",
+          "ceilingMaterial": "honey_wood_plank_ceiling",
           "planFill": "#c2cfd8",
-          "hasCeilingSlab": true,
-          "blueprintNote": "CV · stair to 2F"
+          "hasCeilingSlab": false,
+          "ceilingLight": {
+            "enabled": true,
+            "intensity": 2.0,
+            "distance": 6.0
+          },
+          "blueprintNote": "CV (NW) · stair to 2F (S)"
         },
         {
           "id": "1c_1f_301",
@@ -140,7 +149,12 @@
           "floorMaterial": "hallway_vinyl_beige",
           "ceilingMaterial": "white_plaster",
           "planFill": "#d2dde4",
-          "hasCeilingSlab": true
+          "hasCeilingSlab": true,
+          "ceilingLight": {
+            "enabled": true,
+            "intensity": 1.8,
+            "distance": 5.0
+          }
         },
         {
           "id": "1c_1f_308",
@@ -199,11 +213,11 @@
               2.2
             ],
             [
-              3.55,
+              2.45,
               2.2
             ],
             [
-              3.55,
+              2.45,
               5.2
             ],
             [
@@ -212,6 +226,22 @@
             ],
             [
               6.02,
+              7.6
+            ],
+            [
+              5.2,
+              7.6
+            ],
+            [
+              5.2,
+              6.62
+            ],
+            [
+              3.25,
+              6.62
+            ],
+            [
+              3.25,
               7.6
             ],
             [
@@ -220,39 +250,43 @@
             ]
           ],
           "labelPos": [
-            2,
-            5
+            1.95,
+            6.15
           ],
           "floorMaterial": "warm_oak_laminate",
-          "ceilingMaterial": "white_plaster",
+          "ceilingMaterial": "white_horizontal_shiplap",
           "planFill": "#d0dce3",
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.4,
+            "distance": 8.5
           },
-          "blueprintNote": "27.5 m² · 19.3dm³/s"
+          "blueprintNote": "27.5 m² · 19.3dm³/s · AC"
         },
         {
           "id": "1c_2f_307",
           "name": "3.07 verblijfsruimte",
           "bounds": {
-            "x1": 3.55,
+            "x1": 2.45,
             "z1": 2.2,
             "x2": 6.02,
             "z2": 5.2
           },
           "labelPos": [
-            4.78,
+            4.25,
             3.7
           ],
           "floorMaterial": "warm_oak_laminate",
-          "ceilingMaterial": "white_plaster",
+          "ceilingMaterial": "white_horizontal_shiplap",
           "planFill": "#c7d4dd",
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 2.2,
+            "distance": 7.0
           },
-          "blueprintNote": "7.6 m² · 5.3dm³/s"
+          "blueprintNote": "dakl. · loft hatch"
         }
       ]
     }
@@ -269,7 +303,8 @@
       "thickness": 0.18,
       "exterior": true,
       "sideA": "dutch_brown_brick",
-      "sideB": "white_plaster",
+      "sideB": "white_kitchen_tile",
+      "sideBRoom": "1c_1f_304",
       "openings": []
     },
     {
@@ -284,12 +319,13 @@
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "dutch_brown_brick",
+      "sideARoom": "1c_1f_304",
       "openings": []
     },
     {
       "id": "1c_w_1f_304_e",
       "floor": "1F",
-      "name": "1c 3.04 East Wall",
+      "name": "1c 3.04 East Wall (Shower)",
       "x1": 4,
       "z1": 0.9,
       "x2": 4,
@@ -297,14 +333,41 @@
       "thickness": 0.16,
       "exterior": true,
       "sideA": "dutch_brown_brick",
-      "sideB": "white_plaster",
+      "sideB": "white_kitchen_tile",
+      "sideBRoom": "1c_1f_304",
       "openings": []
+    },
+    {
+      "id": "1c_w_1f_304_s",
+      "floor": "1F",
+      "name": "1c 3.04 / 3.03 Partition Wall",
+      "x1": 0.09,
+      "z1": 2.2,
+      "x2": 4,
+      "z2": 2.2,
+      "thickness": 0.18,
+      "exterior": false,
+      "sideA": "white_kitchen_tile",
+      "sideB": "white_plaster",
+      "sideARoom": "1c_1f_304",
+      "sideBRoom": "1c_1f_303",
+      "openings": [
+        {
+          "id": "1c_door_303_304",
+          "type": "door",
+          "offset": 1.92,
+          "width": 0.84,
+          "sill": 0,
+          "height": 2.08,
+          "style": "arched_white"
+        }
+      ]
     },
     {
       "id": "1c_w_1f_north",
       "floor": "1F",
-      "name": "1c 1F Main North Wall",
-      "x1": 0.09,
+      "name": "1c 1F Kitchen North Exterior Wall",
+      "x1": 4,
       "z1": 2.2,
       "x2": 6.11,
       "z2": 2.2,
@@ -312,17 +375,8 @@
       "exterior": true,
       "sideA": "dutch_brown_brick",
       "sideB": "white_plaster",
-      "openings": [
-        {
-          "id": "1c_door_303_304",
-          "type": "door",
-          "offset": 1.5,
-          "width": 0.82,
-          "sill": 0,
-          "height": 2.1,
-          "style": "solid_white"
-        }
-      ]
+      "sideBRoom": "1c_1f_303",
+      "openings": []
     },
     {
       "id": "1c_w_1f_west",
@@ -336,6 +390,7 @@
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "dutch_brown_brick",
+      "sideARoom": "1c_1f_303",
       "openings": [
         {
           "id": "1c_win_1f_w1",
@@ -351,8 +406,8 @@
           "type": "window",
           "offset": 4.15,
           "width": 0.96,
-          "sill": 0.72,
-          "height": 1.54,
+          "sill": 0.14,
+          "height": 2.12,
           "style": "dark_casement"
         }
       ]
@@ -360,7 +415,7 @@
     {
       "id": "1c_w_1f_east",
       "floor": "1F",
-      "name": "1c 1F East Party Wall",
+      "name": "1c 1F East Rear Exterior Wall",
       "x1": 6.11,
       "z1": 2.2,
       "x2": 6.11,
@@ -369,12 +424,22 @@
       "exterior": true,
       "sideA": "dutch_brown_brick",
       "sideB": "white_plaster",
-      "openings": []
+      "openings": [
+        {
+          "id": "1c_win_1f_kitchen_e",
+          "type": "window",
+          "offset": 0.75,
+          "width": 1.2,
+          "sill": 1.05,
+          "height": 1.05,
+          "style": "double_casement_white"
+        }
+      ]
     },
     {
       "id": "1c_w_1f_south_main",
       "floor": "1F",
-      "name": "1c 1F South Wall (to 3.08 Terrace)",
+      "name": "1c 1F South Wall (to 3.02 / 3.08 Terrace)",
       "x1": 0.09,
       "z1": 7.6,
       "x2": 6.11,
@@ -391,7 +456,7 @@
           "width": 0.88,
           "sill": 0,
           "height": 2.1,
-          "style": "solid_white"
+          "style": "arched_white"
         }
       ]
     },
@@ -429,7 +494,7 @@
           "width": 0.86,
           "sill": 0,
           "height": 2.1,
-          "style": "solid_white"
+          "style": "frosted_glass_door"
         }
       ]
     },
@@ -473,7 +538,7 @@
     {
       "id": "1c_w_1f_305_n",
       "floor": "1F",
-      "name": "3.05 Tech North Wall",
+      "name": "3.05 Tech North Wall (Kitchen South)",
       "x1": 4.15,
       "z1": 4.9,
       "x2": 6.02,
@@ -490,7 +555,7 @@
       "x1": 4.15,
       "z1": 4.9,
       "x2": 4.15,
-      "z2": 7.6,
+      "z2": 6.62,
       "thickness": 0.12,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
@@ -498,10 +563,10 @@
         {
           "id": "1c_door_303_305",
           "type": "door",
-          "offset": 0.4,
-          "width": 0.85,
+          "offset": 0.72,
+          "width": 0.82,
           "sill": 0,
-          "height": 2.1,
+          "height": 2.08,
           "style": "solid_white"
         }
       ]
@@ -571,7 +636,7 @@
     {
       "id": "1c_w_2f_east",
       "floor": "2F",
-      "name": "1c 2F East Party Wall",
+      "name": "1c 2F East Rear Exterior Wall",
       "x1": 6.11,
       "z1": 2.2,
       "x2": 6.11,
@@ -580,7 +645,17 @@
       "exterior": true,
       "sideA": "dutch_brown_brick",
       "sideB": "white_plaster",
-      "openings": []
+      "openings": [
+        {
+          "id": "1c_win_2f_307_e",
+          "type": "window",
+          "offset": 0.95,
+          "width": 1.25,
+          "sill": 0.68,
+          "height": 0.72,
+          "style": "double_casement_white"
+        }
+      ]
     },
     {
       "id": "1c_w_2f_south",
@@ -609,10 +684,23 @@
     {
       "id": "1c_w_2f_307_w",
       "floor": "2F",
-      "name": "3.07 West Wall",
-      "x1": 3.55,
+      "name": "3.07 West Wall (Bedroom Alcove Divider)",
+      "x1": 2.45,
       "z1": 2.2,
-      "x2": 3.55,
+      "x2": 2.45,
+      "z2": 5.2,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_307_s",
+      "floor": "2F",
+      "name": "3.07 South Wall (Blue-Trimmed Door)",
+      "x1": 2.45,
+      "z1": 5.2,
+      "x2": 6.02,
       "z2": 5.2,
       "thickness": 0.12,
       "sideA": "white_plaster",
@@ -621,26 +709,36 @@
         {
           "id": "1c_door_306_307",
           "type": "door",
-          "offset": 1.8,
+          "offset": 0.12,
           "width": 0.82,
           "sill": 0,
-          "height": 1.52,
-          "style": "solid_white"
+          "height": 1.54,
+          "style": "arched_blue_trim"
         }
       ]
     },
     {
-      "id": "1c_w_2f_307_s",
+      "id": "1c_w_2f_alcove_s",
       "floor": "2F",
-      "name": "3.07 South Wall",
-      "x1": 3.55,
+      "name": "3.06 NW Alcove Header Partition",
+      "x1": 0.18,
       "z1": 5.2,
-      "x2": 6.02,
+      "x2": 2.45,
       "z2": 5.2,
       "thickness": 0.12,
       "sideA": "white_plaster",
       "sideB": "white_plaster",
-      "openings": []
+      "openings": [
+        {
+          "id": "1c_passage_306_alcove",
+          "type": "passage",
+          "offset": 0.55,
+          "width": 1.66,
+          "sill": 0,
+          "height": 1.54,
+          "style": "frameless_passage"
+        }
+      ]
     }
   ],
   "stairs": [
@@ -651,52 +749,63 @@
       "toFloor": "2F",
       "direction": "x",
       "steps": 13,
-      "stepWidth": 0.84,
+      "stepWidth": 0.86,
+      "treadDepth": 0.165,
       "start": {
-        "x": 5.85,
-        "z": 6.8
+        "x": 3.33,
+        "z": 7.06
       },
       "end": {
-        "x": 4.35,
-        "z": 6.8
+        "x": 5.12,
+        "z": 7.06
       },
-      "material": "carpet_beige_ribbed",
+      "material": "ribbed_beige_carpet",
+      "upperPreview": {
+        "floor": "2F",
+        "startX": 4.9708,
+        "stepDx": -0.1492,
+        "count": 12,
+        "treadDepth": 0.165,
+        "width": 0.86,
+        "z": 7.06,
+        "material": "ribbed_beige_carpet"
+      },
       "plan": {
         "bounds": {
-          "x1": 4.35,
-          "z1": 6.38,
-          "x2": 5.85,
-          "z2": 7.22
+          "x1": 3.25,
+          "z1": 6.63,
+          "x2": 5.2,
+          "z2": 7.49
         },
         "up": {
           "floor": "1F",
           "arrowFrom": [
-            5.75,
-            6.8
+            3.35,
+            7.06
           ],
           "arrowTo": [
-            4.45,
-            6.8
+            5.1,
+            7.06
           ],
           "labelPos": [
-            5.1,
-            6.8
+            4.22,
+            7.06
           ],
           "label": "2F↑"
         },
         "down": {
           "floor": "2F",
           "arrowFrom": [
-            4.45,
-            6.8
+            5.1,
+            7.06
           ],
           "arrowTo": [
-            5.75,
-            6.8
+            3.35,
+            7.06
           ],
           "labelPos": [
-            5.1,
-            6.8
+            4.22,
+            7.06
           ],
           "label": "1F↓"
         }
@@ -747,55 +856,6 @@
       }
     },
     {
-      "id": "1c_cv_305",
-      "floor": "1F",
-      "roomId": "1c_1f_305",
-      "kind": "box",
-      "layer": "fixtures",
-      "pos": [
-        5.68,
-        5.3
-      ],
-      "yOffset": 1.2,
-      "size": [
-        0.46,
-        0.82,
-        0.36
-      ],
-      "material": "white_cabinet",
-      "plan": {
-        "show": "always",
-        "icon": "rect",
-        "label": "CV",
-        "fill": "#f8fafc",
-        "stroke": "#334155"
-      }
-    },
-    {
-      "id": "1c_kitchen_303",
-      "floor": "1F",
-      "roomId": "1c_1f_303",
-      "kind": "box",
-      "layer": "furniture",
-      "pos": [
-        4.8,
-        2.58
-      ],
-      "yOffset": 0.45,
-      "size": [
-        2.1,
-        0.9,
-        0.62
-      ],
-      "material": "white_cabinet",
-      "plan": {
-        "show": "furniture",
-        "icon": "rect",
-        "fill": "#f8fafc",
-        "stroke": "#475569"
-      }
-    },
-    {
       "id": "1c_slab_fascia_east",
       "floor": "1F",
       "roomId": "1c_1f_308",
@@ -815,6 +875,457 @@
       "params": {
         "castShadow": false
       }
+    },
+    {
+      "id": "1c_ceil_303_west",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": 0,
+      "pos": [
+        2.12,
+        4.41
+      ],
+      "size": [
+        4.06,
+        0.08,
+        4.42
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_ceil_303_sw",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": 0,
+      "pos": [
+        1.67,
+        7.11
+      ],
+      "size": [
+        3.16,
+        0.08,
+        0.98
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_ceil_303_kitchen",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": 0,
+      "pos": [
+        5.13,
+        3.55
+      ],
+      "size": [
+        1.96,
+        0.08,
+        2.7
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_ceil_305_main",
+      "floor": "1F",
+      "roomId": "1c_1f_305",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": 0,
+      "pos": [
+        5.13,
+        5.76
+      ],
+      "size": [
+        1.96,
+        0.08,
+        1.72
+      ],
+      "material": "honey_wood_plank_ceiling",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_ceil_305_se_under_landing",
+      "floor": "1F",
+      "roomId": "1c_1f_305",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": 0,
+      "pos": [
+        5.655,
+        7.11
+      ],
+      "size": [
+        0.91,
+        0.08,
+        0.98
+      ],
+      "material": "honey_wood_plank_ceiling",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_303_ceiling_beams_west",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "beam_array",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.055,
+      "pos": [
+        2.02,
+        4.4
+      ],
+      "size": [
+        3.68,
+        0.11,
+        0.12
+      ],
+      "material": "dark_timber_plank",
+      "params": {
+        "startZ": 2.55,
+        "endZ": 6.55,
+        "stepZ": 0.66
+      }
+    },
+    {
+      "id": "1c_303_ceiling_beams_kitchen",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "beam_array",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.055,
+      "pos": [
+        4.95,
+        3.55
+      ],
+      "size": [
+        2.14,
+        0.11,
+        0.12
+      ],
+      "material": "dark_timber_plank",
+      "params": {
+        "startZ": 2.55,
+        "endZ": 4.65,
+        "stepZ": 0.68
+      }
+    },
+    {
+      "id": "1c_303_structural_header_ns",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.22,
+      "pos": [
+        3.88,
+        4.9
+      ],
+      "size": [
+        0.16,
+        0.22,
+        5.24
+      ],
+      "material": "white_plaster",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_303_north_niche_trim",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        1.05,
+        2.3
+      ],
+      "yOffset": 0.9,
+      "size": [
+        0.88,
+        1.24,
+        0.04
+      ],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_kitchen_303_east",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "kitchen_1c_east_run",
+      "layer": "fixtures",
+      "pos": [
+        5.72,
+        3.565
+      ],
+      "yOffset": 0,
+      "size": [
+        0.62,
+        2.12,
+        2.54
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "kitchen_sink_hob",
+        "pos": [
+          5.72,
+          3.86
+        ],
+        "size": [
+          0.6,
+          1.92
+        ],
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1c_kitchen_303_fridge_plan",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.72,
+        2.6
+      ],
+      "yOffset": 0.01,
+      "size": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "material": "white_cabinet",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "pos": [
+          5.72,
+          2.6
+        ],
+        "size": [
+          0.6,
+          0.6
+        ],
+        "label": "K",
+        "fill": "#f1f5f9",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1c_toilet_304",
+      "floor": "1F",
+      "roomId": "1c_1f_304",
+      "kind": "toilet_wc",
+      "layer": "fixtures",
+      "pos": [
+        0.52,
+        1.55
+      ],
+      "rotY": -1.5708,
+      "plan": {
+        "show": "always",
+        "icon": "wc"
+      }
+    },
+    {
+      "id": "1c_shower_304",
+      "floor": "1F",
+      "roomId": "1c_1f_304",
+      "kind": "shower_1c_enclosure",
+      "layer": "fixtures",
+      "pos": [
+        3.5,
+        1.55
+      ],
+      "size": [
+        0.84,
+        2.03,
+        1.12
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "Douche",
+        "labelSize": 7.5,
+        "fill": "#e0f2fe",
+        "stroke": "#475569"
+      }
+    },
+    {
+      "id": "1c_cv_305",
+      "floor": "1F",
+      "roomId": "1c_1f_305",
+      "kind": "cv_1c_boiler",
+      "layer": "fixtures",
+      "pos": [
+        4.52,
+        5.14
+      ],
+      "size": [
+        0.46,
+        0.78,
+        0.34
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "CV",
+        "fill": "#f8fafc",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1c_stair_trim_1f",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "stair_1c_trim",
+      "layer": "fixtures",
+      "pos": [
+        4.225,
+        7.06
+      ],
+      "params": {
+        "totalRise": 2.95
+      }
+    },
+    {
+      "id": "1c_stair_balustrade_2f",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "stair_1c_balustrade_2f",
+      "layer": "fixtures",
+      "pos": [
+        4.225,
+        7.06
+      ]
+    },
+    {
+      "id": "1c_ac_2f_306",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "wall_ac_unit",
+      "layer": "fixtures",
+      "pos": [
+        3.85,
+        7.41
+      ],
+      "yOffset": 1.38,
+      "rotY": 3.1416,
+      "size": [
+        0.86,
+        0.27,
+        0.2
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "AC",
+        "labelSize": 8,
+        "fill": "#e0f2fe",
+        "stroke": "#0369a1"
+      }
+    },
+    {
+      "id": "1c_2f_west_rafter",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "roof_rafter",
+      "layer": "ceilings",
+      "pos": [
+        0.58,
+        4.85
+      ],
+      "yOffset": 1.05,
+      "size": [
+        0.12,
+        1.6,
+        0.14
+      ],
+      "material": "white_trim",
+      "params": {
+        "rotZ": -0.52
+      }
+    },
+    {
+      "id": "1c_2f_east_rafter",
+      "floor": "2F",
+      "roomId": "1c_2f_307",
+      "kind": "roof_rafter",
+      "layer": "ceilings",
+      "pos": [
+        5.62,
+        4.45
+      ],
+      "yOffset": 1.05,
+      "size": [
+        0.12,
+        1.6,
+        0.14
+      ],
+      "material": "white_trim",
+      "params": {
+        "rotZ": 0.52
+      }
+    },
+    {
+      "id": "1c_2f_307_loft_hatch",
+      "floor": "2F",
+      "roomId": "1c_2f_307",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.02,
+      "pos": [
+        4.85,
+        4.35
+      ],
+      "size": [
+        0.72,
+        0.04,
+        0.82
+      ],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "icon": "dashed_hatch",
+        "label": "dakl."
+      }
     }
   ],
   "planOverlays": {
@@ -824,7 +1335,19 @@
       "dashedLines": []
     },
     "2F": {
-      "infills": [],
+      "infills": [
+        {
+          "bounds": {
+            "x1": 3.25,
+            "z1": 6.62,
+            "x2": 5.2,
+            "z2": 7.51
+          },
+          "fill": "#f1f5f9",
+          "stroke": "#64748b",
+          "strokeWidth": 1.2
+        }
+      ],
       "annotations": [
         {
           "pos": [
@@ -933,16 +1456,61 @@
     {
       "id": "1c_1f_living",
       "floor": "1F",
-      "label": "1c 3.03 Living / Kitchen",
+      "label": "1c 3.03 Living / Entry",
       "pos": [
-        1.4,
+        2.5,
         4.45,
-        6.4
+        7.1
       ],
       "lookAt": [
+        2.5,
+        4.3,
+        2.3
+      ]
+    },
+    {
+      "id": "1c_1f_kitchen",
+      "floor": "1F",
+      "label": "1c 3.03 Kitchen & Stairs",
+      "pos": [
+        2.0,
+        4.45,
+        5.1
+      ],
+      "lookAt": [
+        5.4,
         4.2,
+        4.8
+      ]
+    },
+    {
+      "id": "1c_1f_bath",
+      "floor": "1F",
+      "label": "1c 3.04 Bathroom (Shower & WC)",
+      "pos": [
+        2.15,
+        4.45,
+        1.55
+      ],
+      "lookAt": [
+        3.6,
         4.2,
-        3
+        1.55
+      ]
+    },
+    {
+      "id": "1c_1f_tech",
+      "floor": "1F",
+      "label": "1c 3.05 Tech / CV Room",
+      "pos": [
+        4.95,
+        4.45,
+        6.15
+      ],
+      "lookAt": [
+        4.52,
+        4.4,
+        5.14
       ]
     },
     {
@@ -963,16 +1531,31 @@
     {
       "id": "1c_2f_306",
       "floor": "2F",
-      "label": "1c 3.06 Main Loft Room",
+      "label": "1c 3.06 Main Loft & AC",
       "pos": [
-        1.4,
+        5.55,
         6.95,
-        6.5
+        5.85
       ],
       "lookAt": [
-        3.8,
-        6.75,
-        3.4
+        3.85,
+        6.55,
+        7.06
+      ]
+    },
+    {
+      "id": "1c_2f_307",
+      "floor": "2F",
+      "label": "1c 3.07 East Room & Loft Hatch",
+      "pos": [
+        2.95,
+        6.95,
+        3.75
+      ],
+      "lookAt": [
+        5.8,
+        6.85,
+        3.8
       ]
     }
   ]

@@ -36,7 +36,13 @@ import {
   buildHallway1aWallShelves,
   buildCordlessVacuumDock,
   buildTechRoomStorage,
-  buildHallway1aCeiling
+  buildHallway1aCeiling,
+  buildKitchen1cEastRun,
+  buildShower1cEnclosure,
+  buildCv1cBoiler,
+  buildWallACUnit,
+  buildStair1cTrim,
+  buildStair1cBalustrade2F
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1160,6 +1166,43 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       break;
     }
 
+    case 'kitchen_1c_east_run': {
+      buildKitchen1cEastRun(target, x, baseY, z);
+      break;
+    }
+
+    case 'shower_1c_enclosure': {
+      buildShower1cEnclosure(target, x, baseY, z);
+      break;
+    }
+
+    case 'cv_1c_boiler': {
+      buildCv1cBoiler(target, x, baseY, z);
+      break;
+    }
+
+    case 'wall_ac_unit': {
+      buildWallACUnit(target, x, baseY, z, fx.rotY ?? 0);
+      break;
+    }
+
+    case 'stair_1c_trim': {
+      buildStair1cTrim(target, x, baseY, z, p.totalRise ?? 2.95);
+      break;
+    }
+
+    case 'stair_1c_balustrade_2f': {
+      buildStair1cBalustrade2F(target, x, baseY, z);
+      break;
+    }
+
+    case 'roof_rafter': {
+      const mesh = addBox(target, w, h, d, x, baseY, z, matKey, false);
+      if (p.rotZ) mesh.rotation.z = p.rotZ;
+      if (p.rotX) mesh.rotation.x = p.rotX;
+      break;
+    }
+
     default:
       break;
   }
@@ -1781,7 +1824,7 @@ export function buildHouseScene({
           room,
           0.08,
           roomElev + roomCeilH + 0.04,
-          'white_plaster',
+          room.ceilingMaterial || 'white_plaster',
           false
         );
         tagUnit(ceilSlab, uid);

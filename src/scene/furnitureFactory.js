@@ -1515,3 +1515,272 @@ export function buildHallway1aCeiling(parent, x, y, z) {
   parent.add(g);
   return g;
 }
+
+/**
+ * 1c 1F 3.03 East-wall built-in kitchen (matching 1c walkthrough video 00:26–00:32):
+ * - Tall white built-in fridge/pantry cabinet in NE corner
+ * - Continuous white base cabinets & light stone countertop under the East window
+ * - Inset stainless steel sink & chrome gooseneck faucet centered under the window
+ * - 4-burner dark hob, wall-mounted range hood (afzuigkap), and white upper wall cabinet on SE end
+ * Local origin at center of East kitchen run (x = 5.70, z = 3.55); front faces West (-X).
+ */
+export function buildKitchen1cEastRun(parent, x, y, z) {
+  const g = new THREE.Group();
+  const cab = getMaterial('white_cabinet');
+  const trim = getMaterial('white_trim');
+  const counter = getMaterial('large_warm_grey_concrete_tile');
+  const metal = getMaterial('dark_metal');
+  const chrome = getMaterial('chrome');
+
+  // 1. Tall white built-in fridge/pantry housing in NE corner (lz = -1.26..-0.66)
+  addRounded(g, 0.6, 2.12, 0.6, 0, 1.06, -0.96, cab, 0.012);
+  addBox(g, 0.012, 0.016, 0.56, -0.304, 0.88, -0.96, metal, false); // fridge/freezer split seam
+  addBox(g, 0.025, 0.16, 0.022, -0.312, 1.18, -0.74, chrome, false);
+  addBox(g, 0.025, 0.14, 0.022, -0.312, 0.68, -0.74, chrome, false);
+
+  // 2. Main East base cabinet run under window + hob (lz = -0.66..+1.26, len = 1.92m)
+  addRounded(g, 0.6, 0.86, 1.92, 0, 0.43, 0.3, cab, 0.01);
+  // Subtle recessed dark toe-kick plinth along base
+  addBox(g, 0.04, 0.1, 2.52, -0.27, 0.05, 0, metal, false);
+  // Continuous light grey countertop (y = 0.86..0.90)
+  addRounded(g, 0.63, 0.042, 1.94, -0.015, 0.881, 0.3, counter, 0.008);
+
+  // Cabinet door vertical seam lines & chrome bar pulls
+  [-0.08, 0.52, 0.92].forEach(sz => {
+    addBox(g, 0.008, 0.72, 0.01, -0.302, 0.49, sz, metal, false);
+  });
+  [-0.36, 0.22, 0.72, 1.08].forEach(hz => {
+    addBox(g, 0.022, 0.018, 0.12, -0.312, 0.76, hz, chrome, false);
+  });
+
+  // 3. Inset stainless sink + chrome gooseneck faucet centered under East window (lz = -0.05)
+  addBox(g, 0.44, 0.014, 0.54, -0.02, 0.906, -0.05, chrome, false);
+  addBox(g, 0.38, 0.016, 0.46, -0.02, 0.909, -0.05, metal, false);
+  buildFaucet(g, 0.22, 0.902, -0.05, Math.PI, 0.24);
+
+  // 4. 4-burner black cooktop on SE end of counter (lz = +0.95)
+  addRounded(g, 0.5, 0.016, 0.58, -0.02, 0.908, 0.95, metal, 0.004, false, 2);
+  [
+    [-0.12, 0.82],
+    [0.09, 0.82],
+    [-0.12, 1.08],
+    [0.09, 1.08]
+  ].forEach(([bx, bz]) => {
+    const burner = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.01, 8, 16), chrome);
+    burner.rotation.x = Math.PI / 2;
+    burner.position.set(bx, 0.92, bz);
+    g.add(burner);
+  });
+
+  // 5. Wall-mounted range hood (afzuigkap) above cooktop + chimney flue to ceiling (lz = +0.95)
+  addRounded(g, 0.46, 0.14, 0.62, 0.06, 1.68, 0.95, chrome, 0.01);
+  addBox(g, 0.24, 0.92, 0.26, 0.16, 2.22, 0.95, chrome, true);
+  // Subtle under-hood light strip
+  addBox(g, 0.06, 0.012, 0.46, 0.12, 1.605, 0.95, 'led_warm', false);
+
+  // 6. White upper wall cabinet flanking the range hood on the South kitchen wall return (lz = +1.10)
+  addRounded(g, 0.58, 0.72, 0.34, -0.56, 1.92, 1.1, trim, 0.01);
+  addBox(g, 0.012, 0.68, 0.012, -0.56, 1.92, 0.925, metal, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 1F 3.04 East-end enclosed shower cubicle (matching video 00:48–00:49):
+ * - White acrylic shower tray
+ * - White-framed glass shower screen & entry door along West face with vertical white handle
+ * - Chrome thermostatic mixer, vertical riser bar, showerhead, drain, and high NE vent grille
+ * Local origin at floor center of shower tray (x = 3.50, z = 1.55); entry faces West (-X).
+ */
+export function buildShower1cEnclosure(parent, x, y, z) {
+  const g = new THREE.Group();
+  const ceramic = getMaterial('ceramic_white');
+  const trim = getMaterial('white_trim');
+  const glass = getMaterial('glass');
+  const chrome = getMaterial('chrome');
+
+  const w = 0.84;
+  const d = 1.12;
+  const trayH = 0.09;
+  const wallH = 1.94;
+
+  // White acrylic shower tray + chrome floor drain
+  addRounded(g, w, trayH, d, 0, trayH / 2, 0, ceramic, 0.018);
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.01, 16), chrome);
+  drain.position.set(0.12, trayH + 0.004, 0);
+  g.add(drain);
+
+  // West white-framed glass shower enclosure & entry door (lx = -w/2)
+  const fx = -w / 2 + 0.02;
+  // Perimeter white frame rails (top, bottom, North jamb, South jamb, center mullion)
+  addBox(g, 0.036, 0.042, d, fx, trayH + wallH, 0, trim, true);
+  addBox(g, 0.036, 0.036, d, fx, trayH + 0.018, 0, trim, false);
+  addBox(g, 0.038, wallH, 0.042, fx, trayH + wallH / 2, -d / 2 + 0.021, trim, true);
+  addBox(g, 0.038, wallH, 0.042, fx, trayH + wallH / 2, d / 2 - 0.021, trim, true);
+  addBox(g, 0.032, wallH, 0.032, fx, trayH + wallH / 2, -0.06, trim, false);
+  // Fixed South glass panel + hinged/sliding North door glass panel
+  addBox(g, 0.012, wallH - 0.06, d * 0.46, fx, trayH + wallH / 2, 0.25, glass, false);
+  addBox(g, 0.012, wallH - 0.06, d * 0.44, fx, trayH + wallH / 2, -0.31, glass, false);
+  // White vertical shower door handle (seen at 00:48)
+  addRounded(g, 0.045, 0.24, 0.022, fx - 0.028, 1.06, -0.14, trim, 0.008, false, 2);
+
+  // Chrome thermostatic mixer, vertical riser rail & showerhead on South-East wall (00:49)
+  addBox(g, 0.24, 0.055, 0.07, 0.08, 1.12, d / 2 - 0.04, chrome, false);
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.86, 10), chrome);
+  rail.position.set(0.08, 1.66, d / 2 - 0.045);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.035, 16), chrome);
+  head.rotation.x = 0.55;
+  head.position.set(0.08, 2.02, d / 2 - 0.14);
+  g.add(rail, head);
+
+  // High white exhaust vent grille in NE shower corner (00:48–00:49)
+  addBox(g, 0.18, 0.14, 0.025, 0.26, 2.38, -d / 2 + 0.02, trim, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 1F 3.05 wall-mounted CV boiler with vertical plumbing risers and twin horizontal
+ * white & grey exhaust flue pipes running beneath the honey-wood ceiling (video 01:17–01:18).
+ * Local origin at floor beneath boiler center on North wall (x = 5.45, z = 5.14); faces South (+Z).
+ */
+export function buildCv1cBoiler(parent, x, y, z) {
+  const g = new THREE.Group();
+  const bodyMat = getMaterial('ceramic_white');
+  const trim = getMaterial('white_trim');
+  const chrome = getMaterial('chrome');
+  const metal = getMaterial('dark_metal');
+
+  // Main white CV boiler cabinet mounted high on North wall (y = 1.25..2.03)
+  addRounded(g, 0.46, 0.78, 0.34, 0, 1.64, 0, bodyMat, 0.02);
+  // Subtle front control display & status strip
+  addBox(g, 0.16, 0.07, 0.014, 0, 1.4, 0.172, metal, false);
+  // Vertical chrome supply/return pipes beneath boiler
+  [-0.12, -0.04, 0.04, 0.12].forEach(px => {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.25, 8), chrome);
+    pipe.position.set(px, 0.625, -0.04);
+    g.add(pipe);
+  });
+  // Top vertical concentric flue riser into horizontal twin flues running East along North wall
+  const vFlue = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.56, 12), trim);
+  vFlue.position.set(0, 2.28, -0.02);
+  const hWhiteFlue = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 1.25, 12), trim);
+  hWhiteFlue.rotation.z = Math.PI / 2;
+  hWhiteFlue.position.set(0.58, 2.52, -0.02);
+  const hGreyFlue = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.15, 12), chrome);
+  hGreyFlue.rotation.z = Math.PI / 2;
+  hGreyFlue.position.set(0.54, 2.4, 0.02);
+  g.add(vFlue, hWhiteFlue, hGreyFlue);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Sleek wall-mounted white split-system air conditioning indoor unit + wall remote holder
+ * (matching 1c 2F 3.06 South wall above stairwell, video 01:50–01:51).
+ * Local front faces +Z (rotate rotY = Math.PI to mount on South wall facing North).
+ */
+export function buildWallACUnit(parent, x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  const casing = getMaterial('ceramic_white');
+  const trim = getMaterial('white_trim');
+  const dark = getMaterial('dark_metal');
+
+  // Main curved indoor split AC housing
+  addRounded(g, 0.86, 0.27, 0.2, 0, 0, 0, casing, 0.032);
+  // Horizontal dark air-discharge louver recess along bottom front
+  addBox(g, 0.76, 0.042, 0.022, 0, -0.088, 0.095, dark, false);
+  // Adjustable white louver vane
+  addBox(g, 0.74, 0.016, 0.028, 0, -0.098, 0.105, trim, false);
+  // Subtle top intake grille slot & status indicator
+  addBox(g, 0.74, 0.012, 0.07, 0, 0.135, -0.01, dark, false);
+  addBox(g, 0.045, 0.018, 0.01, 0.26, -0.02, 0.101, dark, false);
+  // Wall-mounted AC remote control cradle directly underneath unit (01:50–01:51)
+  addRounded(g, 0.068, 0.155, 0.028, 0.04, -0.44, -0.08, trim, 0.008, false, 2);
+  addBox(g, 0.044, 0.042, 0.008, 0.04, -0.4, -0.064, dark, false);
+
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 1F->2F straight staircase 1F architectural trim climbing West->East along the South wall:
+ * - Sloped white North & South outer stringers + North handrail + West foot newel post
+ * - Sloped white stair soffit underside visible inside 3.05 tech. ruimte
+ * Local origin at 1F floor level centered under the flight at (x = 4.225, z = 7.06).
+ */
+export function buildStair1cTrim(parent, x, y, z, totalRise = 2.95) {
+  const g = new THREE.Group();
+  const trim = getMaterial('white_trim');
+  const plaster = getMaterial('white_plaster');
+
+  // Stair flight spans local x = -0.975 (bottom West, world x=3.25) -> +0.975 (top East, world x=5.20)
+  const run = 1.95;
+  const diagLen = Math.hypot(run, totalRise);
+  // Positive rotation around Z raises the +X (East) end toward 2F
+  const slopeAngle = Math.atan2(totalRise, run);
+
+  // 1. Sloped white North stringer (lz = -0.44, facing 3.03 / 3.05) & South wall stringer (lz = +0.43)
+  const northStringer = addBox(g, diagLen + 0.08, 0.22, 0.05, 0, totalRise / 2 - 0.02, -0.44, trim, true);
+  northStringer.rotation.z = slopeAngle;
+  const southStringer = addBox(g, diagLen + 0.08, 0.22, 0.04, 0, totalRise / 2 - 0.02, 0.43, trim, true);
+  southStringer.rotation.z = slopeAngle;
+
+  // 2. Sloped white North handrail + bottom West newel post at foot of stairs
+  const rail = addBox(g, diagLen * 0.72, 0.055, 0.06, -0.18, 0.92 + totalRise * 0.34, -0.44, trim, true);
+  rail.rotation.z = slopeAngle;
+  addBox(g, 0.075, 0.96, 0.075, -0.975, 0.48, -0.44, trim, true);
+
+  // 3. Sloped white underside stair soffit visible inside 3.05 tech. ruimte
+  const soffit = addBox(g, diagLen, 0.06, 0.88, 0, totalRise / 2 - 0.16, 0, plaster, false);
+  soffit.rotation.z = slopeAngle;
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 2F L-shaped white paneled wooden stairwell balustrade + square white newel posts
+ * guarding the North and West edges of the South-wall stairwell cutout (East side stays open
+ * onto the 2F arrival landing x = 5.20..6.02).
+ * Local origin at 2F floor level centered over the stairwell at (x = 4.225, z = 7.06).
+ */
+export function buildStair1cBalustrade2F(parent, x, y, z) {
+  const g = new THREE.Group();
+  const trim = getMaterial('white_trim');
+  const balH = 0.86;
+  const midY = balH / 2;
+
+  // Square white newel posts at NE arrival corner & NW corner of stairwell cutout
+  addBox(g, 0.095, balH + 0.06, 0.095, 0.975, (balH + 0.06) / 2, -0.44, trim, true);
+  addBox(g, 0.095, balH + 0.06, 0.095, -0.975, (balH + 0.06) / 2, -0.44, trim, true);
+
+  // North balustrade leg (lx = -0.975..+0.975, lz = -0.44)
+  addBox(g, 1.98, 0.055, 0.08, 0, balH, -0.44, trim, true);
+  addBox(g, 1.98, 0.045, 0.06, 0, 0.04, -0.44, trim, false);
+  addBox(g, 1.92, balH - 0.08, 0.036, 0, midY, -0.44, trim, true);
+  for (let bx = -0.7; bx <= 0.72; bx += 0.28) {
+    addBox(g, 0.036, balH - 0.08, 0.056, bx, midY, -0.44, trim, false);
+  }
+
+  // West balustrade return leg (lx = -0.975, lz = -0.44..+0.45) meeting the South exterior wall
+  addBox(g, 0.08, 0.055, 0.92, -0.975, balH, 0.005, trim, true);
+  addBox(g, 0.06, 0.045, 0.92, -0.975, 0.04, 0.005, trim, false);
+  addBox(g, 0.036, balH - 0.08, 0.88, -0.975, midY, 0.005, trim, true);
+  for (let bz = -0.18; bz <= 0.22; bz += 0.26) {
+    addBox(g, 0.056, balH - 0.08, 0.036, -0.975, midY, bz, trim, false);
+  }
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}

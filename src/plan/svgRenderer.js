@@ -260,10 +260,15 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
       case 'plant':
         out += plantIcon(px, pz, plan.radius || 0.22);
         break;
-      case 'wc':
+      case 'wc': {
+        const deg = f.rotY ? Math.round((-f.rotY * 180) / Math.PI) : 0;
+        const rotAttr = deg ? ` transform="rotate(${deg} ${tx(px)} ${ty(pz)})"` : '';
+        out += `<g${rotAttr}>`;
         out += `<rect x="${tx(px - 0.19)}" y="${ty(pz + 0.14)}" width="${0.38 * scale}" height="${0.16 * scale}" rx="2" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
         out += `<ellipse cx="${tx(px)}" cy="${ty(pz - 0.06)}" rx="${0.18 * scale}" ry="${0.22 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
+        out += '</g>';
         break;
+      }
       case 'bathtub':
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="5" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
         out += `<rect x="${tx(x0 + 0.08)}" y="${ty(z0 + 0.07)}" width="${Math.max(0.1, pw - 0.16) * scale}" height="${Math.max(0.1, pd - 0.14) * scale}" rx="12" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
