@@ -17,7 +17,10 @@ export const MATERIAL_OPTIONS = [
   ['exterior_white_trim', 'Exterior White Trim'],
   ['white_horizontal_shiplap', 'White Horizontal Shiplap'],
   ['honey_wood_plank_ceiling', 'Honey Wood Plank Ceiling'],
-  ['cream_square_tile', 'Cream Square Tile']
+  ['cream_square_tile', 'Cream Square Tile'],
+  ['weathered_wood_decking', 'Weathered Wood Decking'],
+  ['mossy_clay_pantile', 'Mossy Clay Pantiles'],
+  ['green_corrugated_roof', 'Green Corrugated Roof']
 ];
 
 // Normalize legacy / alternate keys into canonical schema material names
@@ -1833,6 +1836,389 @@ export function getMaterial(rawKey) {
         envMapIntensity: 0.78
       });
       break;
+
+    case 'weathered_wood_decking': {
+      // Ribbed weathered timber decking planks running West->East (along U/X)
+      const rand = seededRand(3011);
+      const planks = 8;
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        const ph = h / planks;
+        for (let p = 0; p < planks; p++) {
+          const y0 = p * ph;
+          const v = Math.floor(rand() * 18) - 9;
+          ctx.fillStyle = `rgb(${92 + v},${84 + v},${68 + v})`;
+          ctx.fillRect(0, y0, w, ph);
+          // Fine ribbed longitudinal grooves across each decking board
+          for (let ry = 4; ry < ph - 4; ry += 7) {
+            ctx.fillStyle = ry % 14 === 4 ? 'rgba(32,28,22,0.38)' : 'rgba(138,128,108,0.16)';
+            ctx.fillRect(0, y0 + ry, w, 2.5);
+          }
+          // Subtle wood grain streaks
+          for (let g = 0; g < 16; g++) {
+            ctx.fillStyle = rand() > 0.5 ? 'rgba(42,38,28,0.16)' : 'rgba(128,122,96,0.12)';
+            ctx.fillRect(rand() * w, y0 + rand() * ph, 40 + rand() * 120, 2);
+          }
+          // Light damp moss speckles near grooves
+          if (rand() > 0.35) {
+            for (let m = 0; m < 10; m++) {
+              ctx.fillStyle = 'rgba(72,94,48,0.22)';
+              ctx.fillRect(rand() * w, y0 + rand() * ph, 8 + rand() * 24, 3 + rand() * 5);
+            }
+          }
+          // Dark plank gap seam
+          ctx.fillStyle = '#1f1c16';
+          ctx.fillRect(0, y0, w, 3.5);
+          ctx.fillRect(0, y0 + ph - 1.5, w, 1.5);
+        }
+      }, 2.4, 2.6);
+      const { bumpMap, roughnessMap } = makeBumpRoughnessPair(
+        256, 256,
+        (ctx, w, h) => {
+          const ph = h / planks;
+          ctx.fillStyle = '#c8c8c8';
+          ctx.fillRect(0, 0, w, h);
+          for (let p = 0; p < planks; p++) {
+            const y0 = p * ph;
+            for (let ry = 2; ry < ph - 2; ry += 4) {
+              ctx.fillStyle = ry % 8 === 2 ? '#787878' : '#e0e0e0';
+              ctx.fillRect(0, y0 + ry, w, 1.6);
+            }
+            ctx.fillStyle = '#141414';
+            ctx.fillRect(0, y0, w, 2.5);
+          }
+        },
+        (ctx, w, h) => {
+          ctx.fillStyle = '#b4b4b4';
+          ctx.fillRect(0, 0, w, h);
+          const ph = h / planks;
+          for (let p = 0; p < planks; p++) {
+            ctx.fillStyle = '#e8e8e8';
+            ctx.fillRect(0, p * ph, w, 2.5);
+          }
+        },
+        2.4, 2.6
+      );
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap,
+        bumpScale: 0.032,
+        roughnessMap,
+        roughness: 0.94,
+        metalness: 0.02,
+        envMapIntensity: 0.45
+      });
+      break;
+    }
+
+    case 'mossy_clay_pantile': {
+      // Classic Dutch S-curved orange-red clay pantiles with green moss patches in troughs
+      const rand = seededRand(3012);
+      const cols = 6;
+      const rows = 5;
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#8b3e22';
+        ctx.fillRect(0, 0, w, h);
+        const cw = w / cols;
+        const rh = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x0 = c * cw;
+            const y0 = r * rh;
+            const j = Math.floor(rand() * 24) - 12;
+            const grad = ctx.createLinearGradient(x0, y0, x0 + cw, y0);
+            grad.addColorStop(0.0, `rgb(${98 + j},${44 + Math.floor(j * 0.5)},${24 + Math.floor(j * 0.3)})`);
+            grad.addColorStop(0.32, `rgb(${182 + j},${84 + Math.floor(j * 0.5)},${44 + Math.floor(j * 0.3)})`);
+            grad.addColorStop(0.58, `rgb(${198 + j},${94 + Math.floor(j * 0.5)},${50 + Math.floor(j * 0.3)})`);
+            grad.addColorStop(0.84, `rgb(${124 + j},${56 + Math.floor(j * 0.5)},${28 + Math.floor(j * 0.3)})`);
+            grad.addColorStop(1.0, `rgb(${78 + j},${36 + Math.floor(j * 0.5)},${20 + Math.floor(j * 0.3)})`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x0, y0, cw + 1, rh + 1);
+            // Dark overlap shadow at bottom edge of each course
+            const sg = ctx.createLinearGradient(0, y0 + rh - 18, 0, y0 + rh);
+            sg.addColorStop(0, 'rgba(20,12,8,0.0)');
+            sg.addColorStop(1, 'rgba(20,12,8,0.68)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(x0, y0 + rh - 18, cw, 18);
+            // Natural dark moss/lichen patches along valleys & lower overlaps
+            if (rand() > 0.3) {
+              ctx.fillStyle = rand() > 0.45 ? 'rgba(66,92,34,0.52)' : 'rgba(42,56,28,0.48)';
+              const mx = x0 + (rand() > 0.5 ? cw * 0.08 : cw * 0.68);
+              const my = y0 + rh * (0.45 + rand() * 0.35);
+              ctx.beginPath();
+              ctx.ellipse(mx, my, cw * (0.16 + rand() * 0.14), rh * (0.18 + rand() * 0.18), 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }, 1.0, 1.0);
+      const bump = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        const cw = w / cols;
+        const rh = h / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x0 = c * cw;
+            const g = ctx.createLinearGradient(x0, 0, x0 + cw, 0);
+            g.addColorStop(0, '#323232');
+            g.addColorStop(0.45, '#e8e8e8');
+            g.addColorStop(0.85, '#686868');
+            g.addColorStop(1, '#282828');
+            ctx.fillStyle = g;
+            ctx.fillRect(x0, r * rh, cw, rh);
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(x0, (r + 1) * rh - 5, cw, 5);
+          }
+        }
+      }, 1.0, 1.0, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.08,
+        roughness: 0.86,
+        metalness: 0.03,
+        envMapIntensity: 0.45
+      });
+      break;
+    }
+
+    case 'green_corrugated_roof': {
+      // Dark forest-green wavy bitumen/onduline roof awning sheet with moss accents
+      const rand = seededRand(3013);
+      const waves = 14;
+      const tex = makeCanvasTexture(512, 256, (ctx, w, h) => {
+        const sw = w / waves;
+        for (let i = 0; i < waves; i++) {
+          const x0 = i * sw;
+          const g = ctx.createLinearGradient(x0, 0, x0 + sw, 0);
+          g.addColorStop(0, '#2a3520');
+          g.addColorStop(0.35, '#4d5f36');
+          g.addColorStop(0.55, '#596d3f');
+          g.addColorStop(1, '#27311e');
+          ctx.fillStyle = g;
+          ctx.fillRect(x0, 0, sw + 1, h);
+        }
+        // Subtle moss/weathering grain speckles
+        for (let s = 0; s < 700; s++) {
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(95,115,62,0.2)' : 'rgba(26,34,18,0.24)';
+          ctx.fillRect(rand() * w, rand() * h, 4 + rand() * 8, 2 + rand() * 4);
+        }
+        // Horizontal sheet rib shadows
+        for (let y = 0; y < h; y += 64) {
+          ctx.fillStyle = 'rgba(18,24,12,0.32)';
+          ctx.fillRect(0, y, w, 4);
+        }
+      }, 1.5, 1.0);
+      const bump = makeCanvasTexture(256, 128, (ctx, w, h) => {
+        const sw = w / waves;
+        for (let i = 0; i < waves; i++) {
+          const x0 = i * sw;
+          const g = ctx.createLinearGradient(x0, 0, x0 + sw, 0);
+          g.addColorStop(0, '#202020');
+          g.addColorStop(0.5, '#f0f0f0');
+          g.addColorStop(1, '#202020');
+          ctx.fillStyle = g;
+          ctx.fillRect(x0, 0, sw + 1, h);
+        }
+      }, 1.5, 1.0, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.065,
+        roughness: 0.84,
+        metalness: 0.06,
+        envMapIntensity: 0.48
+      });
+      break;
+    }
+
+    case 'painted_white_brick': {
+      // Crisp white-painted exterior brickwork matching 1c 3.02 terrace dormer gable
+      const rand = seededRand(3014);
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#d8d5cc';
+        ctx.fillRect(0, 0, w, h);
+        const rows = 14;
+        const cols = 4;
+        const rh = h / rows;
+        const cw = w / cols;
+        for (let r = 0; r < rows; r++) {
+          const ox = r % 2 === 0 ? 0 : cw / 2;
+          for (let c = -1; c <= cols; c++) {
+            const v = Math.floor(rand() * 14) - 7;
+            ctx.fillStyle = `rgb(${238 + v},${235 + v},${226 + v})`;
+            ctx.fillRect(c * cw + ox + 3, r * rh + 3, cw - 6, rh - 6);
+          }
+        }
+        // Subtle lower damp weathering
+        const lg = ctx.createLinearGradient(0, h * 0.8, 0, h);
+        lg.addColorStop(0, 'rgba(90,85,72,0)');
+        lg.addColorStop(1, 'rgba(90,85,72,0.12)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, h * 0.8, w, h * 0.2);
+      }, 1.2, 1.2);
+      const bump = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#505050';
+        ctx.fillRect(0, 0, w, h);
+        const rows = 14;
+        const cols = 4;
+        const rh = h / rows;
+        const cw = w / cols;
+        for (let r = 0; r < rows; r++) {
+          const ox = r % 2 === 0 ? 0 : cw / 2;
+          for (let c = -1; c <= cols; c++) {
+            ctx.fillStyle = '#dcdcdc';
+            ctx.fillRect(c * cw + ox + 2, r * rh + 2, cw - 4, rh - 4);
+          }
+        }
+      }, 1.2, 1.2, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.036,
+        roughness: 0.88,
+        metalness: 0.01,
+        envMapIntensity: 0.62
+      });
+      break;
+    }
+
+    case 'weathered_fence_wood': {
+      // Aged warm grey-brown vertical garden fence planks (1c 3.08 East fence)
+      const rand = seededRand(3015);
+      const planks = 10;
+      const tex = makeCanvasTexture(512, 512, (ctx, w, h) => {
+        const pw = w / planks;
+        for (let p = 0; p < planks; p++) {
+          const x0 = p * pw;
+          const v = Math.floor(rand() * 24) - 12;
+          ctx.fillStyle = `rgb(${112 + v},${98 + v},${82 + v})`;
+          ctx.fillRect(x0, 0, pw, h);
+          for (let g = 0; g < 18; g++) {
+            ctx.fillStyle = rand() > 0.5 ? 'rgba(55,44,32,0.18)' : 'rgba(155,142,126,0.14)';
+            ctx.fillRect(x0 + rand() * pw, rand() * h, 2.5, 45 + rand() * 140);
+          }
+          // Subtle green weathering near base
+          const bg = ctx.createLinearGradient(0, h * 0.72, 0, h);
+          bg.addColorStop(0, 'rgba(64,82,42,0)');
+          bg.addColorStop(1, 'rgba(64,82,42,0.22)');
+          ctx.fillStyle = bg;
+          ctx.fillRect(x0, h * 0.72, pw, h * 0.28);
+          ctx.fillStyle = '#2d241c';
+          ctx.fillRect(x0, 0, 2.5, h);
+        }
+      }, 2.0, 1.0);
+      const bump = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#c8c8c8';
+        ctx.fillRect(0, 0, w, h);
+        const pw = w / planks;
+        for (let p = 0; p < planks; p++) {
+          ctx.fillStyle = '#242424';
+          ctx.fillRect(p * pw, 0, 2.2, h);
+        }
+      }, 2.0, 1.0, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.032,
+        roughness: 0.92,
+        metalness: 0.01,
+        envMapIntensity: 0.42
+      });
+      break;
+    }
+
+    case 'weathered_table_wood': {
+      // Sun-bleached rustic outdoor dining table planks
+      const rand = seededRand(3016);
+      const planks = 6;
+      const tex = makeCanvasTexture(512, 256, (ctx, w, h) => {
+        const ph = h / planks;
+        for (let p = 0; p < planks; p++) {
+          const y0 = p * ph;
+          const v = Math.floor(rand() * 24) - 12;
+          ctx.fillStyle = `rgb(${152 + v},${132 + v},${106 + v})`;
+          ctx.fillRect(0, y0, w, ph);
+          for (let g = 0; g < 16; g++) {
+            ctx.fillStyle = rand() > 0.5 ? 'rgba(84,66,46,0.22)' : 'rgba(196,178,154,0.16)';
+            ctx.fillRect(rand() * w, y0 + rand() * ph, 60 + rand() * 140, 2 + rand() * 2);
+          }
+          ctx.fillStyle = '#4a3d30';
+          ctx.fillRect(0, y0, w, 2.2);
+        }
+      }, 1.0, 1.0);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.88,
+        metalness: 0.02,
+        envMapIntensity: 0.45
+      });
+      break;
+    }
+
+    case 'dark_grey_resin':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x3b4046,
+        roughness: 0.62,
+        metalness: 0.08,
+        envMapIntensity: 0.55
+      });
+      break;
+
+    case 'cat_netting': {
+      const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(72, 74, 68, 0.72)';
+        ctx.lineWidth = 3;
+        const step = 16;
+        for (let i = 0; i <= w; i += step) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, h);
+          ctx.stroke();
+        }
+        for (let j = 0; j <= h; j += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, j);
+          ctx.lineTo(w, j);
+          ctx.stroke();
+        }
+      }, 4.5, 1.2);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        roughness: 0.9
+      });
+      break;
+    }
+
+    case 'anthracite_screen': {
+      const tex = makeCanvasTexture(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = 'rgba(42, 46, 50, 0.78)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(130, 138, 148, 0.24)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < w; i += 6) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(w, i);
+          ctx.stroke();
+        }
+      }, 2.0, 2.0);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.88,
+        roughness: 0.52,
+        metalness: 0.12,
+        envMapIntensity: 0.75
+      });
+      break;
+    }
 
     default:
       mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });

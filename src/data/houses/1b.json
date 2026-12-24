@@ -673,6 +673,15 @@
       "notes": "Includes clear PVC strip curtain opening on South half leading out to the adjacent exterior terrace.",
       "openings": [
         {
+          "id": "win_bar_terrace_doors",
+          "type": "window",
+          "offset": 0.14,
+          "width": 1.98,
+          "sill": 0.38,
+          "height": 1.94,
+          "style": "bar_terrace_doors"
+        },
+        {
           "id": "open_bar_terrace",
           "type": "passage",
           "offset": 2.28,

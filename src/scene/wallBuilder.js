@@ -361,6 +361,55 @@ export function buildWallMesh(wall, floorData, context) {
             mullionH.position.set(cx, oy + oh * 0.56, 0);
             group.add(mullionH);
           }
+        } else if (style === 'anthracite_screen_casement') {
+          // White outer casement frame with dark anthracite insect-screen inner sashes (1c 2F terrace window)
+          const anthMat = getMaterial('dark_metal');
+          const scrMat = getMaterial('anthracite_screen');
+          const frameD = frameT + 0.01;
+          const border = 0.055;
+          const sTop = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, border, frameD), anthMat);
+          sTop.position.set(cx, oy + oh - border / 2 - 0.01, 0.012);
+          const sBot = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.02, border, frameD), anthMat);
+          sBot.position.set(cx, oy + border / 2 + 0.01, 0.012);
+          const sL = new THREE.Mesh(new THREE.BoxGeometry(border, oh - 0.02, frameD), anthMat);
+          sL.position.set(cx - ow / 2 + border / 2 + 0.01, oy + oh / 2, 0.012);
+          const sR = new THREE.Mesh(new THREE.BoxGeometry(border, oh - 0.02, frameD), anthMat);
+          sR.position.set(cx + ow / 2 - border / 2 - 0.01, oy + oh / 2, 0.012);
+          const sMid = new THREE.Mesh(new THREE.BoxGeometry(0.085, oh - 0.04, frameD + 0.008), anthMat);
+          sMid.position.set(cx, oy + oh / 2, 0.016);
+          const screenL = new THREE.Mesh(
+            new THREE.BoxGeometry((ow - 0.2) / 2, oh - 0.14, 0.014),
+            scrMat
+          );
+          screenL.position.set(cx - ow / 4 + 0.01, oy + oh / 2, 0.022);
+          const screenR = new THREE.Mesh(
+            new THREE.BoxGeometry((ow - 0.2) / 2, oh - 0.14, 0.014),
+            scrMat
+          );
+          screenR.position.set(cx + ow / 4 - 0.01, oy + oh / 2, 0.022);
+          group.add(sTop, sBot, sL, sR, sMid, screenL, screenR);
+        } else if (style === 'bar_terrace_doors') {
+          // Dark brown framed double glass panel door/window bay on 1b Bar Lounge East wall
+          const woodMat = getMaterial('dark_espresso_wood');
+          const frameD = frameT + 0.012;
+          const bTop = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.04, 0.075, frameD), woodMat);
+          bTop.position.set(cx, oy + oh - 0.02, 0);
+          const bBot = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.04, 0.09, frameD), woodMat);
+          bBot.position.set(cx, oy + 0.03, 0);
+          const bL = new THREE.Mesh(new THREE.BoxGeometry(0.08, oh, frameD), woodMat);
+          bL.position.set(cx - ow / 2 + 0.03, oy + oh / 2, 0);
+          const bR = new THREE.Mesh(new THREE.BoxGeometry(0.08, oh, frameD), woodMat);
+          bR.position.set(cx + ow / 2 - 0.03, oy + oh / 2, 0);
+          const bMid = new THREE.Mesh(new THREE.BoxGeometry(0.095, oh - 0.04, frameD + 0.008), woodMat);
+          bMid.position.set(cx, oy + oh / 2, 0);
+          // Lower frosted privacy glazing panels on both sides (matching Photo 4)
+          const frostH = oh * 0.44;
+          const frostPane = new THREE.Mesh(
+            new THREE.BoxGeometry(ow - 0.12, frostH, 0.022),
+            getMaterial('frosted_glass')
+          );
+          frostPane.position.set(cx, oy + 0.08 + frostH / 2, 0);
+          group.add(bTop, bBot, bL, bR, bMid, frostPane);
         }
       } else if (opType === 'door') {
         const leafLift = 0.01;
@@ -538,6 +587,57 @@ export function buildWallMesh(wall, floorData, context) {
           const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.09), getMaterial('chrome'));
           handle.position.set(dims.offset + ow - 0.1, doorBot + 0.96, 0);
           group.add(lowerW, lowerG, flap, pane, gTop, gLeft, gRight, handle);
+        } else if (style === 'terrace_green_glass_door') {
+          // Dark forest-green Dutch garden door with tall glass pane & 3 horizontal lower louvers/slats
+          const greenMat = getMaterial('front_door_green');
+          const chromeMat = getMaterial('chrome');
+          const darkMat = getMaterial('dark_metal');
+          // Override white perimeter frame visually with dark green casing proud on both sides
+          const gTop = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.1, 0.065, frameT + 0.016), greenMat);
+          gTop.position.set(cx, oy + oh, 0);
+          const gLeft = new THREE.Mesh(new THREE.BoxGeometry(0.065, jambH + 0.02, frameT + 0.016), greenMat);
+          gLeft.position.set(dims.offset, oy + jambLift + jambH / 2, 0);
+          const gRight = new THREE.Mesh(new THREE.BoxGeometry(0.065, jambH + 0.02, frameT + 0.016), greenMat);
+          gRight.position.set(dims.offset + ow, oy + jambLift + jambH / 2, 0);
+          const lw = ow - 0.04;
+          const lowerH = leafH * 0.28;
+          const lowerPanel = new THREE.Mesh(new THREE.BoxGeometry(lw, lowerH, 0.046), greenMat);
+          lowerPanel.position.set(cx, leafLift + lowerH / 2, 0);
+          // 3 horizontal louver slat ridges across lower section (visible on both faces)
+          for (let i = 0; i < 3; i++) {
+            const sy = leafLift + lowerH * (0.24 + i * 0.26);
+            const slat = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.14, 0.036, 0.062), greenMat);
+            slat.position.set(cx, sy, 0);
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.16, 0.012, 0.064), darkMat);
+            groove.position.set(cx, sy - 0.024, 0);
+            group.add(slat, groove);
+          }
+          const glassBot = leafLift + lowerH;
+          const glassH = Math.max(0.5, leafH - lowerH - 0.1);
+          const glassY = glassBot + glassH / 2;
+          const stileW = 0.095;
+          const stL = new THREE.Mesh(new THREE.BoxGeometry(stileW, leafH - lowerH, 0.048), greenMat);
+          stL.position.set(cx - lw / 2 + stileW / 2, glassBot + (leafH - lowerH) / 2, 0);
+          const stR = new THREE.Mesh(new THREE.BoxGeometry(stileW, leafH - lowerH, 0.048), greenMat);
+          stR.position.set(cx + lw / 2 - stileW / 2, glassBot + (leafH - lowerH) / 2, 0);
+          const rTop = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.1, 0.048), greenMat);
+          rTop.position.set(cx, leafLift + leafH - 0.05, 0);
+          const pane = new THREE.Mesh(
+            new THREE.BoxGeometry(lw - stileW * 2 + 0.01, glassH + 0.02, 0.016),
+            getMaterial('glass')
+          );
+          pane.position.set(cx, glassY, 0);
+          // Silver lever handle + lock plate on left (West) side, 3 dark hinges on right (East) side
+          const lockPlate = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.18, 0.062), chromeMat);
+          lockPlate.position.set(dims.offset + 0.09, 1.0, 0);
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.1), chromeMat);
+          handle.position.set(dims.offset + 0.135, 1.02, 0);
+          [0.24, 1.02, 1.76].forEach(hy => {
+            const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.085, 0.064), darkMat);
+            hinge.position.set(dims.offset + ow - 0.03, hy, 0);
+            group.add(hinge);
+          });
+          group.add(gTop, gLeft, gRight, lowerPanel, stL, stR, rTop, pane, lockPlate, handle);
         } else if (style === 'frosted_glass_door') {
           // White exterior terrace door with large frosted upper glass pane & grooved white lower panel
           const lowerH = leafH * 0.36;

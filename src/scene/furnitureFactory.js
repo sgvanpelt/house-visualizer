@@ -1784,3 +1784,588 @@ export function buildStair1cBalustrade2F(parent, x, y, z) {
   parent.add(g);
   return g;
 }
+
+/**
+ * 1c 3.08 Terrace: white-painted brick gable dormer side, dark green fascia & bargeboard,
+ * mossy orange-red Dutch clay pantile sloped roof, leaning white panel, raw wood corner strip,
+ * rooftop Daikin AC outdoor unit, and white PVC conduit running along 1c's brick wall.
+ * Origin at (x = 3.55 East corner of 3.02, y = terrace floor 2.90, z = -3.30 South face of 3.02).
+ */
+export function buildTerraceDormerRoof(parent, x, y, z) {
+  const g = new THREE.Group();
+  const whiteBrick = getMaterial('painted_white_brick');
+  const greenTrim = getMaterial('front_door_green');
+  const pantile = getMaterial('mossy_clay_pantile');
+  const rawWood = getMaterial('weathered_fence_wood');
+  const whiteTrim = getMaterial('white_trim');
+  const darkMetal = getMaterial('dark_metal');
+  const zinc = getMaterial('zinc_metal');
+  const warmLed = getMaterial('led_warm');
+
+  const slopeW = 0.88;
+  const slopeH = 2.66;
+  const roofD = 1.06;
+  const slopeLen = Math.hypot(slopeW, slopeH);
+  const slopeAng = Math.atan2(slopeW, slopeH);
+
+  // 1. White-painted brick gable triangle on South face (z = -0.02..+0.06)
+  const triShape = new THREE.Shape();
+  triShape.moveTo(0, 0);
+  triShape.lineTo(slopeW, 0);
+  triShape.lineTo(0, slopeH);
+  triShape.closePath();
+  const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: 0.14, bevelEnabled: false });
+  const triUv = triGeo.attributes.uv;
+  for (let i = 0; i < triUv.count; i++) {
+    triUv.setXY(i, triUv.getX(i) * 1.1, triUv.getY(i) * 1.1);
+  }
+  triUv.needsUpdate = true;
+  const gableMesh = new THREE.Mesh(triGeo, whiteBrick);
+  gableMesh.position.set(0, 0, -0.07);
+  gableMesh.castShadow = true;
+  gableMesh.receiveShadow = true;
+  g.add(gableMesh);
+
+  // Solid backing box hidden under the sloped pantile roof so no daylight leaks through from inside
+  const backShape = new THREE.Shape();
+  backShape.moveTo(0, 0);
+  backShape.lineTo(slopeW - 0.04, 0);
+  backShape.lineTo(0, slopeH - 0.06);
+  backShape.closePath();
+  const backGeo = new THREE.ExtrudeGeometry(backShape, { depth: roofD - 0.06, bevelEnabled: false });
+  const backMesh = new THREE.Mesh(backGeo, whiteBrick);
+  backMesh.position.set(0, 0, -roofD + 0.04);
+  backMesh.receiveShadow = true;
+  g.add(backMesh);
+
+  // 2. Steep sloped mossy clay pantile roof deck (faces East/upward, running from brick wall z=-1.06 to South gable z=+0.05)
+  const tileDeck = addBox(g, 0.085, slopeLen + 0.08, roofD + 0.08, slopeW / 2 + 0.03, slopeH / 2 + 0.02, -roofD / 2 + 0.02, pantile, true);
+  tileDeck.rotation.z = slopeAng;
+  tileDeck.receiveShadow = true;
+
+  // Lead flashing strip along South bargeboard edge
+  const lead = addBox(g, 0.06, slopeLen + 0.08, 0.07, slopeW / 2 + 0.035, slopeH / 2 + 0.02, 0.055, zinc, false);
+  lead.rotation.z = slopeAng;
+
+  // 3. Dark forest-green sloped bargeboard + horizontal roof fascia above 3.02 green door
+  const barge = addBox(g, 0.11, slopeLen + 0.16, 0.09, slopeW / 2 + 0.015, slopeH / 2 + 0.04, 0.085, greenTrim, true);
+  barge.rotation.z = slopeAng;
+
+  // Horizontal fascia above white-brick door facade (spans West from x=-1.40 to x=0.04)
+  addBox(g, 1.46, 0.19, 0.1, -0.68, slopeH + 0.07, 0.08, greenTrim, true);
+  addBox(g, 1.46, 0.07, 0.16, -0.68, slopeH + 0.17, 0.07, greenTrim, true);
+
+  // Tiny hanging bulb under green fascia above door (Photo 2)
+  const cord = addBox(g, 0.01, 0.18, 0.01, -0.58, slopeH - 0.07, 0.12, darkMetal, false);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), warmLed);
+  bulb.position.set(-0.58, slopeH - 0.17, 0.12);
+  g.add(cord, bulb);
+
+  // 4. Narrow raw horizontal wood cladding strip bridging Bar Lounge corner (x=-1.40) to white brick dormer
+  addBox(g, 0.24, 2.68, 0.12, -1.28, 1.34, 0.05, rawWood, true);
+  for (let ry = 0.2; ry < 2.65; ry += 0.18) {
+    addBox(g, 0.25, 0.014, 0.128, -1.28, ry, 0.05, darkMetal, false);
+  }
+  // Small dark wood fascia cap over the raw wood strip
+  addBox(g, 0.34, 0.22, 0.14, -1.25, slopeH - 0.04, 0.08, getMaterial('weathered_table_wood'), true);
+
+  // 5. Leaning white flat panel resting against the lower East side of the pantile slope (Photos 2 & 5)
+  const panel = addBox(g, 0.035, 1.05, 0.62, slopeW - 0.06, 0.48, -0.45, whiteTrim, true);
+  panel.rotation.z = 0.34;
+
+  // 6. White Daikin AC outdoor unit sitting on top of 3.02 flat roof (Photo 2 & 4)
+  const acGroup = new THREE.Group();
+  const acW = 0.78;
+  const acH = 0.56;
+  const acD = 0.29;
+  addRounded(acGroup, acW, acH, acD, 0, acH / 2 + 0.05, 0, whiteTrim, 0.018, true);
+  // Rubber mounting feet
+  addBox(acGroup, 0.08, 0.05, acD + 0.04, -0.26, 0.025, 0, darkMetal, false);
+  addBox(acGroup, 0.08, 0.05, acD + 0.04, 0.26, 0.025, 0, darkMetal, false);
+  // Circular dark fan grille on South face
+  const fanBg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 18), darkMetal);
+  fanBg.rotation.x = Math.PI / 2;
+  fanBg.position.set(-0.14, acH / 2 + 0.05, acD / 2 + 0.005);
+  acGroup.add(fanBg);
+  // White horizontal grille slats over fan opening
+  for (let gy = -0.15; gy <= 0.15; gy += 0.045) {
+    addBox(acGroup, 0.36, 0.012, 0.028, -0.14, acH / 2 + 0.05 + gy, acD / 2 + 0.012, whiteTrim, false);
+  }
+  // Small Daikin teal badge on top-right
+  const badgeMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 });
+  badgeMat.userData = { disposable: true };
+  addBox(acGroup, 0.13, 0.032, 0.012, 0.22, acH - 0.04, acD / 2 + 0.008, badgeMat, false);
+  acGroup.position.set(-0.34, slopeH + 0.27, -0.52);
+  g.add(acGroup);
+
+  // 7. White PVC conduit / refrigerant pipes running East along 1c South brick wall & up toward roof (Photo 3 & 5)
+  addBox(g, 0.055, 0.055, 0.26, 0.25, slopeH + 0.25, -0.88, whiteTrim, false);
+  addBox(g, 1.9, 0.042, 0.042, 1.05, slopeH - 0.08, -0.96, whiteTrim, false);
+  addBox(g, 0.042, 0.65, 0.042, 2.0, slopeH - 0.4, -0.96, whiteTrim, false);
+  // Diagonal white pipe trunk going up the brick wall left of the 2F screen window (Photo 3)
+  const diagPipe = addBox(g, 0.09, 1.52, 0.07, 0.42, slopeH + 1.05, -0.94, whiteTrim, false);
+  diagPipe.rotation.z = -0.16;
+  // Small outdoor electrical junction box beside AC unit
+  addBox(g, 0.12, 0.12, 0.09, 0.16, slopeH + 0.36, -0.94, getMaterial('hallway_vinyl_beige'), false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 3.08 Terrace NE Storage Alcove: green corrugated awning roof with coiled yellow hose,
+ * tall dark grey 2-door resin cabinet on wooden pallet, open shelves, and folded lawn chairs.
+ * Origin at (x = 5.26 center of awning, y = terrace floor 2.90, z = -3.86 center depth against 1c brick wall).
+ */
+export function buildTerraceGreenAwning(parent, x, y, z) {
+  const g = new THREE.Group();
+  const awningMat = getMaterial('green_corrugated_roof');
+  const resinMat = getMaterial('dark_grey_resin');
+  const handleMat = getMaterial('hallway_vinyl_beige');
+  const woodMat = getMaterial('weathered_fence_wood');
+  const darkMetal = getMaterial('dark_metal');
+  const hoseMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 });
+  hoseMat.userData = { disposable: true };
+  const redFabric = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.85 });
+  redFabric.userData = { disposable: true };
+  const blueFabric = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.86 });
+  blueFabric.userData = { disposable: true };
+
+  // 1. Sloped green corrugated roof awning (1.68m wide x 0.96m deep)
+  const awning = addBox(g, 1.72, 0.045, 0.98, 0, 1.98, 0.02, awningMat, true);
+  awning.rotation.x = 0.24;
+  // Supporting timber beam & posts
+  addBox(g, 1.66, 0.06, 0.06, 0, 1.9, 0.4, woodMat, true);
+  addBox(g, 0.055, 1.9, 0.055, -0.78, 0.95, -0.34, woodMat, false);
+  addBox(g, 0.055, 1.9, 0.055, 0.78, 0.95, -0.34, woodMat, false);
+
+  // Coiled yellow garden hose resting on top of the green awning (Photos 2, 3, 5)
+  for (let i = 0; i < 2; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15 - i * 0.02, 0.014, 8, 20), hoseMat);
+    ring.rotation.x = Math.PI / 2 + 0.24;
+    ring.position.set(-0.42 + i * 0.03, 2.04 + i * 0.016, -0.02 + i * 0.015);
+    g.add(ring);
+  }
+
+  // 2. Wooden pallet base under storage cabinet
+  addBox(g, 0.76, 0.09, 0.46, -0.36, 0.045, -0.1, woodMat, true);
+
+  // 3. Tall dark grey 2-door plastic outdoor storage cabinet (Photo 5)
+  const cabW = 0.7;
+  const cabH = 1.72;
+  const cabD = 0.42;
+  const cabX = -0.36;
+  const cabZ = -0.1;
+  addRounded(g, cabW, cabH, cabD, cabX, 0.09 + cabH / 2, cabZ, resinMat, 0.016, true);
+  // Center door seam & horizontal mid-rib
+  addBox(g, 0.014, cabH - 0.04, 0.016, cabX, 0.09 + cabH / 2, cabZ + cabD / 2 + 0.004, darkMetal, false);
+  addBox(g, cabW - 0.02, 0.018, 0.016, cabX, 0.09 + cabH * 0.52, cabZ + cabD / 2 + 0.004, darkMetal, false);
+  // Vertical light-grey handles
+  addBox(g, 0.024, 0.18, 0.032, cabX - 0.055, 0.09 + cabH * 0.52, cabZ + cabD / 2 + 0.02, handleMat, false);
+  addBox(g, 0.024, 0.18, 0.032, cabX + 0.055, 0.09 + cabH * 0.52, cabZ + cabD / 2 + 0.02, handleMat, false);
+
+  // 4. Open wooden wall shelf alcove to the right of the cabinet
+  addBox(g, 0.76, 0.035, 0.3, 0.42, 1.38, -0.22, woodMat, false);
+  addBox(g, 0.76, 0.035, 0.3, 0.42, 0.88, -0.22, woodMat, false);
+  // Small bottles/bucket props
+  addBox(g, 0.08, 0.22, 0.08, 0.16, 1.5, -0.2, getMaterial('white_trim'), false);
+  addBox(g, 0.16, 0.18, 0.16, 0.42, 1.48, -0.2, darkMetal, false);
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.24, 12), darkMetal);
+  bucket.position.set(0.2, 0.12, -0.05);
+  g.add(bucket);
+
+  // 5. Folded outdoor lawn chairs leaning in the NE corner (Photo 5)
+  const redChair = addBox(g, 0.08, 0.88, 0.52, 0.62, 0.44, 0.22, redFabric, true);
+  redChair.rotation.z = -0.14;
+  const blueChair = addBox(g, 0.09, 0.96, 0.58, 0.74, 0.48, 0.32, blueFabric, true);
+  blueChair.rotation.z = -0.1;
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Long rustic weathered wooden dining table with white-painted legs, 4 wicker chairs,
+ * grey pedal trash bin under West end, and subtle tabletop bottles/herb pot (Photos 1 & 4).
+ */
+export function buildTerraceDiningSet(parent, x, y, z) {
+  const g = new THREE.Group();
+  const topMat = getMaterial('weathered_table_wood');
+  const legMat = getMaterial('white_plaster');
+  const wickerMat = getMaterial('wicker');
+  const binMat = new THREE.MeshStandardMaterial({ color: 0xb8bec2, roughness: 0.42, metalness: 0.18 });
+  binMat.userData = { disposable: true };
+  const greenGlass = new THREE.MeshStandardMaterial({ color: 0x1e6b3a, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.86 });
+  greenGlass.userData = { disposable: true };
+  const amberGlass = new THREE.MeshStandardMaterial({ color: 0x6d3b14, roughness: 0.22, metalness: 0.06, transparent: true, opacity: 0.88 });
+  amberGlass.userData = { disposable: true };
+  const purplePot = new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.65 });
+  purplePot.userData = { disposable: true };
+  const herbMat = new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: 0.85, flatShading: true });
+  herbMat.userData = { disposable: true };
+
+  const tw = 2.02;
+  const td = 0.88;
+  const th = 0.75;
+
+  // Table top + white blocky legs & apron
+  addRounded(g, tw, 0.045, td, 0, th, 0, topMat, 0.012, true);
+  addBox(g, tw - 0.14, 0.09, 0.04, 0, th - 0.06, -td / 2 + 0.06, legMat, false);
+  addBox(g, tw - 0.14, 0.09, 0.04, 0, th - 0.06, td / 2 - 0.06, legMat, false);
+  [
+    [-tw / 2 + 0.08, -td / 2 + 0.08],
+    [tw / 2 - 0.08, -td / 2 + 0.08],
+    [-tw / 2 + 0.08, td / 2 - 0.08],
+    [tw / 2 - 0.08, td / 2 - 0.08]
+  ].forEach(([lx, lz]) => {
+    addBox(g, 0.085, th - 0.02, 0.085, lx, (th - 0.02) / 2, lz, legMat, true);
+  });
+
+  // 4 woven wicker dining chairs (2 North, 2 South)
+  const addWickerChair = (cx, cz, rotY) => {
+    const ch = new THREE.Group();
+    addRounded(ch, 0.44, 0.05, 0.42, 0, 0.44, 0, wickerMat, 0.016, true);
+    const back = addRounded(ch, 0.44, 0.44, 0.055, 0, 0.66, -0.19, wickerMat, 0.022, true);
+    back.rotation.x = -0.12;
+    addBox(ch, 0.04, 0.04, 0.34, -0.21, 0.62, -0.02, wickerMat, false);
+    addBox(ch, 0.04, 0.04, 0.34, 0.21, 0.62, -0.02, wickerMat, false);
+    [
+      [-0.18, -0.17],
+      [0.18, -0.17],
+      [-0.18, 0.17],
+      [0.18, 0.17]
+    ].forEach(([lx, lz]) => {
+      addBox(ch, 0.036, 0.44, 0.036, lx, 0.22, lz, wickerMat, true);
+    });
+    ch.position.set(cx, 0, cz);
+    ch.rotation.y = rotY;
+    g.add(ch);
+  };
+  addWickerChair(-0.46, -0.48, 0.08);
+  addWickerChair(0.46, -0.48, -0.06);
+  addWickerChair(-0.42, 0.48, Math.PI - 0.1);
+  addWickerChair(0.48, 0.48, Math.PI + 0.12);
+
+  // Grey plastic pedal trash bin tucked under West end of table (Photo 1)
+  addRounded(g, 0.34, 0.56, 0.3, -tw / 2 + 0.24, 0.28, 0.14, binMat, 0.04, true);
+  addRounded(g, 0.35, 0.05, 0.31, -tw / 2 + 0.24, 0.57, 0.14, getMaterial('dark_grey_resin'), 0.02, false);
+
+  // Tabletop props (green swing-top bottle, 2 brown beer bottles, purple herb pot)
+  const gBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.24, 10), greenGlass);
+  gBottle.position.set(0.28, th + 0.14, 0.12);
+  g.add(gBottle);
+  [
+    [-0.18, -0.14],
+    [-0.08, -0.18]
+  ].forEach(([bx, bz]) => {
+    const ab = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.2, 8), amberGlass);
+    ab.position.set(bx, th + 0.12, bz);
+    g.add(ab);
+  });
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.05, 0.11, 10), purplePot);
+  pot.position.set(0.08, th + 0.075, -0.04);
+  const herb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), herbMat);
+  herb.position.set(0.08, th + 0.17, -0.04);
+  herb.scale.set(1.1, 0.9, 1.1);
+  g.add(pot, herb);
+
+  addContactShadow(g, 0, 0, 0, tw + 0.5, td + 0.7, 0.55);
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Large potted Mediterranean olive tree in matte dark pot (Photos 1 & 5).
+ */
+export function buildTerraceOliveTree(parent, x, y, z) {
+  const g = new THREE.Group();
+  const potMat = getMaterial('dark_grey_resin');
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x615644, roughness: 0.95 });
+  barkMat.userData = { disposable: true };
+  const soilMat = new THREE.MeshStandardMaterial({ color: 0x3a2e23, roughness: 0.98 });
+  soilMat.userData = { disposable: true };
+  const oliveGreens = [0x607352, 0x738564, 0x4f6142, 0x7d8f6e];
+
+  // Tapered dark grey/black pot
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.38, 16), potMat);
+  pot.position.y = 0.19;
+  pot.castShadow = true;
+  pot.receiveShadow = true;
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 14), soilMat);
+  soil.position.y = 0.365;
+  g.add(pot, soil);
+
+  // Thick gnarled trunk + branching upper limbs
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.058, 0.58, 9), barkMat);
+  trunk.position.set(0.01, 0.64, 0);
+  trunk.rotation.z = -0.06;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  [
+    [-0.12, 0.98, 0.08, 0.38, 0.22],
+    [0.14, 1.02, -0.08, -0.34, -0.2],
+    [0.02, 1.08, 0.14, 0.14, 0.38]
+  ].forEach(([bx, by, bz, rz, rx]) => {
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.028, 0.42, 7), barkMat);
+    branch.position.set(bx, by, bz);
+    branch.rotation.set(rx, 0, rz);
+    g.add(branch);
+  });
+
+  // Layered airy olive foliage clusters
+  const clusters = [
+    [0, 1.24, 0, 0.3],
+    [-0.24, 1.16, 0.14, 0.24],
+    [0.24, 1.18, -0.1, 0.25],
+    [0.04, 1.46, 0.06, 0.24],
+    [-0.12, 1.38, -0.16, 0.22],
+    [0.18, 1.34, 0.18, 0.2],
+    [0.06, 1.62, -0.04, 0.16]
+  ];
+  clusters.forEach(([cx, cy, cz, r], i) => {
+    const m = new THREE.MeshStandardMaterial({
+      color: oliveGreens[i % oliveGreens.length],
+      roughness: 0.85,
+      flatShading: true
+    });
+    m.userData = { disposable: true };
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), m);
+    puff.position.set(cx, cy, cz);
+    puff.scale.set(1.05, 1.15, 0.96);
+    puff.castShadow = true;
+    g.add(puff);
+  });
+
+  addContactShadow(g, 0, 0, 0, 0.62, 0.62, 0.5);
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1b North brick wall terrace fixtures (Photo 1 right wall):
+ * 2 wooden lattice trellis panels, planter boxes & ivy, hanging terracotta pot,
+ * outdoor power outlet + conduit, vintage hanging lantern, downspout pipe, watering can.
+ * Origin at (x = 4.10 center of wall, y = terrace floor 2.90, z = -0.02 north brick face of 1b).
+ */
+export function buildTerraceTrellisWall(parent, x, y, z) {
+  const g = new THREE.Group();
+  const trellisWood = getMaterial('oak_wood');
+  const resinMat = getMaterial('dark_grey_resin');
+  const zinc = getMaterial('zinc_metal');
+  const darkMetal = getMaterial('dark_metal');
+  const warmLed = getMaterial('led_warm');
+  const greyBox = getMaterial('hallway_vinyl_beige');
+  const terraMat = new THREE.MeshStandardMaterial({ color: 0x9a4636, roughness: 0.8 });
+  terraMat.userData = { disposable: true };
+  const canMat = new THREE.MeshStandardMaterial({ color: 0x6ea88b, roughness: 0.52 });
+  canMat.userData = { disposable: true };
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x456e35, roughness: 0.86, flatShading: true });
+  foliageMat.userData = { disposable: true };
+
+  // Two light-wood trellis panels mounted against brick wall
+  [-0.95, 0.25].forEach(tx => {
+    const pw = 0.84;
+    const ph = 1.98;
+    const y0 = 0.42;
+    for (let sx = -pw / 2; sx <= pw / 2 + 0.01; sx += pw / 3) {
+      addBox(g, 0.032, ph, 0.026, tx + sx, y0 + ph / 2, -0.04, trellisWood, false);
+    }
+    for (let sy = y0; sy <= y0 + ph + 0.01; sy += 0.24) {
+      addBox(g, pw + 0.04, 0.026, 0.022, tx, sy, -0.056, trellisWood, false);
+    }
+  });
+
+  // Small terracotta hanging pot on upper trellis + tiny solar glass bulb
+  const hp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.13, 10), terraMat);
+  hp.position.set(-0.78, 2.02, -0.14);
+  hp.rotation.x = -0.35;
+  const solar = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), warmLed);
+  solar.position.set(-0.78, 1.84, -0.12);
+  g.add(hp, solar);
+
+  // Planter boxes & round pot along the base with green plants/climbing ivy
+  const rPot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 14), resinMat);
+  rPot.position.set(-1.35, 0.14, -0.24);
+  g.add(rPot);
+  addBox(g, 0.56, 0.26, 0.3, -0.75, 0.13, -0.22, resinMat, true);
+  addBox(g, 0.56, 0.26, 0.3, 0.05, 0.13, -0.22, resinMat, true);
+  addBox(g, 0.42, 0.24, 0.28, 0.72, 0.12, -0.22, resinMat, true);
+
+  [
+    [-1.35, 0.32, -0.24, 0.14],
+    [-0.82, 0.34, -0.22, 0.16],
+    [-0.58, 0.32, -0.2, 0.14],
+    [-0.02, 0.35, -0.22, 0.18],
+    [0.18, 0.34, -0.22, 0.16],
+    [0.7, 0.32, -0.22, 0.16],
+    [0.32, 0.62, -0.14, 0.17],
+    [0.44, 0.92, -0.12, 0.16],
+    [0.38, 1.24, -0.12, 0.14]
+  ].forEach(([px, py, pz, r]) => {
+    const f = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), foliageMat);
+    f.position.set(px, py, pz);
+    f.scale.set(1.15, 0.85, 0.9);
+    g.add(f);
+  });
+
+  // Outdoor double grey power outlet box + vertical conduit at West end (Photo 1 bottom right)
+  addBox(g, 0.18, 0.11, 0.075, -1.68, 0.44, -0.05, greyBox, false);
+  addBox(g, 0.024, 1.75, 0.024, -1.72, 1.32, -0.03, greyBox, false);
+
+  // Vintage hanging lantern near East end + galvanized downspout at corner (Photo 1)
+  addBox(g, 0.16, 0.024, 0.18, 1.56, 2.08, -0.14, darkMetal, false);
+  const lGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.24, 6), warmLed);
+  lGlass.position.set(1.56, 1.88, -0.18);
+  const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.09, 6), darkMetal);
+  lCap.position.set(1.56, 2.02, -0.18);
+  g.add(lGlass, lCap);
+
+  const downspout = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 2.82, 10), zinc);
+  downspout.position.set(1.78, 1.41, -0.08);
+  g.add(downspout);
+
+  // Light-green watering can sitting near East end of planters
+  const wcBody = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.22, 12), canMat);
+  wcBody.position.set(1.42, 0.11, -0.58);
+  const wcSpout = addBox(g, 0.18, 0.026, 0.026, 1.29, 0.16, -0.58, canMat, false);
+  wcSpout.rotation.z = -0.52;
+  g.add(wcBody, wcSpout);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Inside face of 1c 3.08 East wooden fence (Photo 1 straight ahead):
+ * cat-proofing netting above fence with posts, 3-tier black planter boxes, birdhouse,
+ * and square weathered-grey mirror frame.
+ * Origin at (x = 6.01 inside face of fence, y = terrace floor 2.90, z = -2.18 center Z).
+ */
+export function buildTerraceFenceDetails(parent, x, y, z) {
+  const g = new THREE.Group();
+  const woodMat = getMaterial('weathered_fence_wood');
+  const netMat = getMaterial('cat_netting');
+  const resinMat = getMaterial('dark_grey_resin');
+  const mirrorMat = getMaterial('chrome');
+  const birdMat = getMaterial('oak_wood');
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x3f6b34, roughness: 0.86, flatShading: true });
+  foliageMat.userData = { disposable: true };
+
+  // Cat-proofing netting stretching along top of fence (y = 1.90..2.75) + posts
+  const netH = 0.86;
+  const fenceD = 4.38;
+  [-fenceD / 2 + 0.06, -0.6, 0.9, fenceD / 2 - 0.06].forEach(pz => {
+    addBox(g, 0.065, netH + 0.1, 0.065, 0.02, 1.9 + netH / 2, pz, woodMat, true);
+  });
+  addBox(g, 0.055, 0.055, fenceD, 0.02, 1.9 + netH, 0, woodMat, false);
+  const netPlane = new THREE.Mesh(new THREE.PlaneGeometry(fenceD, netH), netMat);
+  netPlane.rotation.y = Math.PI / 2;
+  netPlane.position.set(0.02, 1.9 + netH / 2, 0);
+  g.add(netPlane);
+
+  // Subtle North return cat netting meeting 1c's brick wall
+  const northNet = new THREE.Mesh(new THREE.PlaneGeometry(1.4, netH), netMat);
+  northNet.position.set(-0.68, 1.9 + netH / 2, -fenceD / 2 + 0.02);
+  g.add(northNet);
+
+  // 3-tier wall-mounted black planter boxes on South half of fence (right half in Photo 1)
+  [
+    [0.52, 0.92, 0.42],
+    [1.06, 0.92, 0.42],
+    [0.52, 1.38, 0.4],
+    [1.06, 1.38, 0.4],
+    [0.52, 1.68, 0.36],
+    [1.06, 1.68, 0.36]
+  ].forEach(([pz, py, pw]) => {
+    addBox(g, 0.18, 0.14, pw, -0.1, py, pz, resinMat, false);
+    const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), foliageMat);
+    leaf.position.set(-0.12, py + 0.11, pz);
+    leaf.scale.set(0.9, 0.72, pw * 3.4);
+    g.add(leaf);
+  });
+  // Ground-level planter box along East fence base
+  addBox(g, 0.24, 0.22, 1.12, -0.13, 0.11, 0.8, resinMat, false);
+  [0.42, 0.78, 1.12].forEach(pz => {
+    const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), foliageMat);
+    lf.position.set(-0.14, 0.26, pz);
+    lf.scale.set(0.85, 0.75, 1.15);
+    g.add(lf);
+  });
+
+  // Small wooden birdhouse mounted near NE edge of planter shelves
+  addBox(g, 0.14, 0.22, 0.14, -0.09, 1.46, 0.08, birdMat, false);
+  const bhRoof = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.09, 4), resinMat);
+  bhRoof.position.set(-0.09, 1.6, 0.08);
+  bhRoof.rotation.y = Math.PI / 4;
+  g.add(bhRoof);
+
+  // Square weathered-grey framed mirror on fence center
+  addBox(g, 0.04, 0.42, 0.42, -0.03, 1.24, -0.42, resinMat, false);
+  addBox(g, 0.048, 0.24, 0.24, -0.034, 1.24, -0.42, mirrorMat, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Exterior terrace dressing on 1b Bar Lounge East facade (Photo 4 left):
+ * vertical weathered timber top fascia, scarf/stained-glass window accents inside glass doors,
+ * folded silver aluminum step ladder, and string light wire with warm bulbs.
+ * Origin at (x = 2.24 east face of Bar Lounge, y = terrace floor 2.90, z = -1.56 center Z).
+ */
+export function buildTerraceBarExterior(parent, x, y, z) {
+  const g = new THREE.Group();
+  const fasciaMat = getMaterial('weathered_fence_wood');
+  const aluMat = getMaterial('chrome');
+  const warmLed = getMaterial('led_warm');
+  const darkMetal = getMaterial('dark_metal');
+
+  // Vertical weathered timber fascia across top of Bar Lounge East facade (Photo 4)
+  addBox(g, 0.08, 0.36, 3.34, 0.02, 2.54, 0, fasciaMat, true);
+  addBox(g, 0.11, 0.045, 3.36, 0.04, 2.73, 0, aluMat, false);
+
+  // Subtle FC Den Bosch blue/white/yellow/red vertical scarf bands just inside right glass panel
+  const scarfColors = [0x1d4ed8, 0xf8fafc, 0xfacc15, 0xdc2626];
+  scarfColors.forEach((col, idx) => {
+    const sm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide });
+    sm.userData = { disposable: true };
+    addBox(g, 0.012, 0.88, 0.11, -0.1, 1.54, -1.06 + idx * 0.14, sm, false);
+  });
+  // Stained glass panel accent inside left glass bay
+  addBox(g, 0.012, 0.44, 0.34, -0.1, 1.62, -0.26, getMaterial('stained_glass_bright'), false);
+
+  // Folded silver aluminum step ladder leaning in front of left/North glass panel (Photos 2 & 4)
+  const lad = new THREE.Group();
+  [-0.18, 0.18].forEach(lz => {
+    addBox(lad, 0.032, 1.24, 0.038, 0, 0.62, lz, aluMat, true);
+    addBox(lad, 0.028, 1.22, 0.034, 0.14, 0.61, lz, aluMat, false);
+  });
+  [0.24, 0.48, 0.72, 0.96].forEach((ly, i) => {
+    addBox(lad, 0.09, 0.022, 0.36, 0.015 + i * 0.004, ly, 0, aluMat, false);
+  });
+  lad.position.set(0.16, 0, -0.56);
+  lad.rotation.z = 0.08;
+  g.add(lad);
+
+  // Dark rubber doormat in front of 1c's dark green door (x = 2.90, z = -2.92 world -> local x = 0.66, z = -1.36)
+  addBox(g, 0.76, 0.02, 0.46, 0.68, 0.01, -1.38, getMaterial('entry_mat_tile'), false);
+
+  // String light cord + warm bulbs running along Bar Lounge fascia
+  addBox(g, 0.012, 0.012, 3.25, 0.08, 2.34, 0, darkMetal, false);
+  for (let bz = -1.45; bz <= 1.45; bz += 0.48) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), warmLed);
+    b.position.set(0.09, 2.31, bz);
+    g.add(b);
+  }
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}

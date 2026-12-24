@@ -160,17 +160,17 @@
           "id": "1c_1f_308",
           "name": "3.08 buitenruimte (terrace)",
           "labelPos": [
-            3.6,
-            10.35
+            4.1,
+            10.2
           ],
-          "floorMaterial": "dutch_klinker_paving",
+          "floorMaterial": "weathered_wood_decking",
           "ceilingMaterial": "white_plaster",
-          "planFill": "#ebe8e0",
+          "planFill": "#d6ccb8",
           "hasCeilingSlab": false,
-          "blueprintNote": "terrace connecting 1b & 1c",
+          "blueprintNote": "wood-decked terrace connecting 1b & 1c",
           "polygon": [
             [
-              0.09,
+              2.15,
               8.7
             ],
             [
@@ -182,16 +182,16 @@
               7.6
             ],
             [
-              6.18,
+              6.11,
               7.6
             ],
             [
-              6.18,
-              12
+              6.11,
+              12.09
             ],
             [
-              0.09,
-              12
+              2.15,
+              12.09
             ]
           ]
         }
@@ -485,16 +485,16 @@
       "thickness": 0.16,
       "exterior": true,
       "sideA": "white_plaster",
-      "sideB": "dutch_brown_brick",
+      "sideB": "painted_white_brick",
       "openings": [
         {
           "id": "1c_door_302_terrace",
           "type": "door",
-          "offset": 2.15,
-          "width": 0.86,
+          "offset": 2.4,
+          "width": 0.84,
           "sill": 0,
-          "height": 2.1,
-          "style": "frosted_glass_door"
+          "height": 2.08,
+          "style": "terrace_green_glass_door"
         }
       ]
     },
@@ -508,7 +508,7 @@
       "z2": 8.7,
       "thickness": 0.14,
       "exterior": true,
-      "sideA": "dutch_brown_brick",
+      "sideA": "painted_white_brick",
       "sideB": "white_plaster",
       "openings": []
     },
@@ -574,16 +574,16 @@
     {
       "id": "1c_w_308_east",
       "floor": "1F",
-      "name": "3.08 East Terrace Wall",
+      "name": "3.08 East Terrace Wooden Fence",
       "x1": 6.11,
       "z1": 7.6,
       "x2": 6.11,
-      "z2": 12,
-      "thickness": 0.16,
-      "height": 1.8,
+      "z2": 12.09,
+      "thickness": 0.1,
+      "height": 1.9,
       "exterior": true,
-      "sideA": "dutch_brown_brick",
-      "sideB": "dutch_brown_brick",
+      "sideA": "weathered_fence_wood",
+      "sideB": "weathered_fence_wood",
       "openings": []
     },
     {
@@ -660,7 +660,7 @@
     {
       "id": "1c_w_2f_south",
       "floor": "2F",
-      "name": "1c 2F South Wall (over platdak)",
+      "name": "1c 2F South Wall (over platdak & terrace)",
       "x1": 0.09,
       "z1": 7.6,
       "x2": 6.11,
@@ -678,6 +678,15 @@
           "sill": 0.32,
           "height": 1.15,
           "style": "double_casement_white"
+        },
+        {
+          "id": "1c_win_2f_s2",
+          "type": "window",
+          "offset": 4.38,
+          "width": 1.18,
+          "sill": 0.32,
+          "height": 1.15,
+          "style": "anthracite_screen_casement"
         }
       ]
     },
@@ -1326,6 +1335,129 @@
         "icon": "dashed_hatch",
         "label": "dakl."
       }
+    },
+    {
+      "id": "1c_terrace_dormer_roof",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_dormer_roof",
+      "layer": "fixtures",
+      "pos": [
+        3.55,
+        8.7
+      ],
+      "size": [
+        0.88,
+        2.66,
+        1.06
+      ]
+    },
+    {
+      "id": "1c_terrace_green_awning",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_green_awning",
+      "layer": "fixtures",
+      "pos": [
+        5.26,
+        8.12
+      ],
+      "size": [
+        1.72,
+        2.02,
+        0.98
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "pos": [
+          4.9,
+          8.0
+        ],
+        "size": [
+          0.72,
+          0.44
+        ],
+        "label": "Kast",
+        "labelSize": 7,
+        "fill": "#cbd5e1",
+        "stroke": "#334155"
+      }
+    },
+    {
+      "id": "1c_terrace_dining_set",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_dining_set",
+      "layer": "furniture",
+      "pos": [
+        3.52,
+        10.38
+      ],
+      "size": [
+        2.02,
+        0.78,
+        0.88
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#ede6d8",
+        "stroke": "#786652",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "1c_terrace_olive_tree",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_olive_tree",
+      "layer": "furniture",
+      "pos": [
+        5.64,
+        8.88
+      ],
+      "plan": {
+        "show": "furniture",
+        "icon": "circle",
+        "radius": 0.28,
+        "fill": "#c9d4be",
+        "stroke": "#4f6142",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "id": "1c_terrace_trellis_wall",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_trellis_wall",
+      "layer": "fixtures",
+      "pos": [
+        4.1,
+        11.99
+      ]
+    },
+    {
+      "id": "1c_terrace_fence_details",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_fence_details",
+      "layer": "fixtures",
+      "pos": [
+        6.04,
+        9.84
+      ]
+    },
+    {
+      "id": "1c_terrace_bar_exterior",
+      "floor": "1F",
+      "roomId": "1c_1f_308",
+      "kind": "terrace_bar_exterior",
+      "layer": "fixtures",
+      "pos": [
+        2.24,
+        10.44
+      ]
     }
   ],
   "planOverlays": {
@@ -1516,16 +1648,46 @@
     {
       "id": "1c_1f_terrace",
       "floor": "1F",
-      "label": "1c 3.08 Terrace (to 1b)",
+      "label": "1c 3.08 Terrace (Wide, Photo 4)",
       "pos": [
-        4.4,
-        4.45,
-        8.4
+        5.55,
+        4.55,
+        11.55
       ],
       "lookAt": [
-        2.2,
-        4.2,
-        11.4
+        2.75,
+        4.15,
+        9.15
+      ]
+    },
+    {
+      "id": "1c_1f_terrace_from_bar",
+      "floor": "1F",
+      "label": "1c 3.08 Terrace (From Bar, Photo 1)",
+      "pos": [
+        2.1,
+        4.45,
+        11.48
+      ],
+      "lookAt": [
+        5.9,
+        4.15,
+        10.55
+      ]
+    },
+    {
+      "id": "1c_1f_terrace_storage",
+      "floor": "1F",
+      "label": "1c 3.08 Terrace (Door & Storage, Photo 2/5)",
+      "pos": [
+        4.15,
+        4.42,
+        11.52
+      ],
+      "lookAt": [
+        4.35,
+        4.25,
+        8.25
       ]
     },
     {

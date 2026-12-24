@@ -42,7 +42,14 @@ import {
   buildCv1cBoiler,
   buildWallACUnit,
   buildStair1cTrim,
-  buildStair1cBalustrade2F
+  buildStair1cBalustrade2F,
+  buildTerraceDormerRoof,
+  buildTerraceGreenAwning,
+  buildTerraceDiningSet,
+  buildTerraceOliveTree,
+  buildTerraceTrellisWall,
+  buildTerraceFenceDetails,
+  buildTerraceBarExterior
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1193,6 +1200,41 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 
     case 'stair_1c_balustrade_2f': {
       buildStair1cBalustrade2F(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_dormer_roof': {
+      buildTerraceDormerRoof(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_green_awning': {
+      buildTerraceGreenAwning(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_dining_set': {
+      buildTerraceDiningSet(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_olive_tree': {
+      buildTerraceOliveTree(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_trellis_wall': {
+      buildTerraceTrellisWall(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_fence_details': {
+      buildTerraceFenceDetails(target, x, baseY, z);
+      break;
+    }
+
+    case 'terrace_bar_exterior': {
+      buildTerraceBarExterior(target, x, baseY, z);
       break;
     }
 
