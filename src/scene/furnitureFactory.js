@@ -66,6 +66,30 @@ export function addBox(parent, w, h, d, x, y, z, matKey, cast = true) {
   return mesh;
 }
 
+function addWorldBox(parent, w, h, d, x, y, z, matKey, tileSize = 1.0, cast = true) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const uv = geo.attributes.uv;
+  const norm = geo.attributes.normal;
+  for (let i = 0; i < uv.count; i++) {
+    const nx = Math.abs(norm.getX(i));
+    const ny = Math.abs(norm.getY(i));
+    if (nx > 0.5) {
+      uv.setXY(i, uv.getX(i) * (d / tileSize), uv.getY(i) * (h / tileSize));
+    } else if (ny > 0.5) {
+      uv.setXY(i, uv.getX(i) * (w / tileSize), uv.getY(i) * (d / tileSize));
+    } else {
+      uv.setXY(i, uv.getX(i) * (w / tileSize), uv.getY(i) * (h / tileSize));
+    }
+  }
+  uv.needsUpdate = true;
+  const mesh = new THREE.Mesh(geo, mat(matKey));
+  mesh.position.set(x, y, z);
+  mesh.castShadow = cast;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
 /**
  * Curved gooseneck chrome faucet using TubeGeometry.
  */
@@ -2364,6 +2388,170 @@ export function buildTerraceBarExterior(parent, x, y, z) {
     b.position.set(0.09, 2.31, bz);
     g.add(b);
   }
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 3.02 verk. ruimte details (Photos 2 & 3):
+ * East sloped white vertical-paneled wall/soffit, dark-wood 3-hook coat rack,
+ * compact black waste bin, dark ceiling perimeter trim, NW globe sconce,
+ * switches/outlet, and South exterior weathered wood cladding.
+ * Origin at room center (x = 2.70, y = 2.90, z = 8.15 in 1c local).
+ */
+export function buildVerk302Details(parent, x, y, z) {
+  const g = new THREE.Group();
+  const whiteTrim = getMaterial('white_trim');
+  const darkMetal = getMaterial('dark_metal');
+  const woodRack = getMaterial('dark_wood_laminate');
+  const brass = getMaterial('gold_frame');
+  const grooveMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+  grooveMat.userData = { disposable: true };
+
+  // 1. Sloped white vertical-paneled soffit on East side (lx = +0.22..+0.78, ly = 2.75..0.55)
+  const dx = 0.56;
+  const dy = 2.2;
+  const slopeLen = Math.hypot(dx, dy);
+  const slopeAng = Math.atan2(dx, dy);
+  const slopePanel = new THREE.Group();
+  slopePanel.position.set(0.5, 1.65, 0);
+  slopePanel.rotation.z = slopeAng;
+  addBox(slopePanel, 0.05, slopeLen, 1.02, 0, 0, 0, whiteTrim, true);
+  for (let pz = -0.44; pz <= 0.44; pz += 0.11) {
+    addBox(slopePanel, 0.008, slopeLen - 0.04, 0.008, -0.026, 0, pz, grooveMat, false);
+  }
+  g.add(slopePanel);
+
+  // Dark-wood coat rack with 3 brass hooks mounted horizontally on sloped wall at ly = 1.45
+  const rackX = 0.52;
+  addBox(g, 0.036, 0.08, 0.58, rackX, 1.45, 0.02, woodRack, true);
+  [-0.18, 0.02, 0.22].forEach(hz => {
+    addBox(g, 0.035, 0.038, 0.018, rackX - 0.026, 1.44, hz, brass, false);
+  });
+
+  // Compact black waste bin tucked under the sloped wall
+  addBox(g, 0.25, 0.44, 0.25, 0.62, 0.22, 0.16, darkMetal, true);
+
+  // 2. Dark ceiling perimeter trim along North, West, South edges
+  addBox(g, 1.56, 0.035, 0.028, -0.05, 2.72, -0.47, darkMetal, false);
+  addBox(g, 0.028, 0.035, 0.96, -0.78, 2.72, 0, darkMetal, false);
+  addBox(g, 1.56, 0.035, 0.028, -0.05, 2.72, 0.47, darkMetal, false);
+
+  // 3. NW corner frosted-glass globe sconce light
+  addBox(g, 0.06, 0.08, 0.08, -0.76, 2.46, -0.4, whiteTrim, false);
+  const globe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 14, 10),
+    getMaterial('frosted_glass')
+  );
+  globe.position.set(-0.69, 2.46, -0.4);
+  g.add(globe);
+
+  // 4. White surface-mounted outlet/switch on West wall (North of 3.01 door) + North wall switch
+  addBox(g, 0.032, 0.11, 0.075, -0.76, 1.15, -0.44, whiteTrim, false);
+  addBox(g, 0.018, 1.12, 0.024, -0.77, 0.56, -0.44, whiteTrim, false);
+  addBox(g, 0.07, 0.07, 0.022, -0.6, 1.08, -0.46, whiteTrim, false);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 3.01 verk.r. stairwell (Photo 1):
+ * Slatted wood top landing, matching weathered-wood stairs descending East -> West
+ * with an enclosed 90-degree left turn South (+Z) at the bottom, world-tiled Dutch brown
+ * brick exterior & North wall, dual-sided honey-wood plank South interior wall,
+ * vertical metal flue pipe, dual handrails, and ceiling globe light.
+ * Origin at 3.01 center at 1F elevation (x = 1.00, y = 2.90, z = 8.15 in 1c local).
+ */
+export function buildVerk301Stairwell(parent, x, y, z) {
+  const g = new THREE.Group();
+  const slatKey = 'weathered_wood_decking';
+  const brickKey = 'dutch_brown_brick';
+  const honeyKey = 'honey_wood_plank_ceiling';
+  const darkMetal = getMaterial('dark_metal');
+  const zinc = getMaterial('zinc_metal');
+  const railMat = getMaterial('dark_wood_laminate');
+
+  // 1. Wooden slatted top landing right inside 3.01 doorway (lx = +0.50..+0.80)
+  addBox(g, 0.32, 0.04, 0.92, 0.64, -0.04, 0, darkMetal, false);
+  for (let sz = -0.42; sz <= 0.42; sz += 0.084) {
+    addWorldBox(g, 0.32, 0.025, 0.072, 0.64, -0.012, sz, slatKey, 0.8, true);
+  }
+
+  // 1b. 8 straight stair treads descending East -> West (lx = +0.44 down to -0.26, ly = 0 down to -1.66)
+  const straightSteps = 8;
+  const rise = 0.207;
+  for (let i = 0; i < straightSteps; i++) {
+    const sx = 0.44 - i * 0.1;
+    const topY = -i * rise;
+    addWorldBox(g, 0.14, rise, 0.92, sx, topY - rise / 2, 0, slatKey, 0.8, true);
+  }
+
+  // 1c. Quarter-turn corner landing & winder (lx = -0.81..-0.10, lz = -0.46..+0.46, ly = -1.66..-2.08)
+  addWorldBox(g, 0.66, 0.21, 0.46, -0.48, -1.765, -0.23, slatKey, 0.8, true);
+  addWorldBox(g, 0.74, 0.21, 0.46, -0.44, -1.975, 0.23, slatKey, 0.8, true);
+
+  // 1d. 4 left-turn steps descending South (+Z) inside enclosed lower bay (ly = -2.08 down to -2.90)
+  for (let j = 0; j < 4; j++) {
+    const stepH = 0.205;
+    const topY = -2.08 - j * stepH;
+    const tz = 0.56 + j * 0.2;
+    addWorldBox(g, 0.75, stepH, 0.21, -0.435, topY - stepH / 2, tz, slatKey, 0.8, true);
+  }
+
+  // 2. Lower 0F stairwell enclosure walls (ly = -2.90..0.00), flush with 1F walls & zero corner overlap
+  // West street wall (x = 0.09 -> lx = -0.91, w = 0.17, inset 1.5cm inside 135_w_0f_west_301 to prevent z-fighting)
+  addWorldBox(g, 0.17, 2.9, 1.99, -0.91, -1.45, 0.355, brickKey, 1.0, true);
+  // North wall (z = 7.60 -> lz = -0.55, d = 0.18, lx = -0.81..+0.91): Dutch brown brick inside & out
+  addWorldBox(g, 1.72, 2.9, 0.18, 0.05, -1.45, -0.55, brickKey, 1.0, true);
+  // East wall under 3.02 landing (x = 1.85 -> lx = +0.85, w = 0.12, lz = -0.46..+0.55)
+  addWorldBox(g, 0.12, 2.9, 1.01, 0.85, -1.45, 0.045, brickKey, 1.0, true);
+
+  // South wall of straight stairwell (z = 8.70 -> lz = +0.55, d = 0.16):
+  // Dual-sided: outer Dutch brown brick (+Z), inner honey-wood planks (-Z)
+  // East full-height section (outer lx = +0.02..+0.91, inner lx = +0.02..+0.79)
+  addWorldBox(g, 0.89, 2.9, 0.08, 0.465, -1.45, 0.59, brickKey, 1.0, true);
+  addWorldBox(g, 0.77, 2.9, 0.08, 0.405, -1.45, 0.51, honeyKey, 1.0, true);
+  // Header over left-turn passage (lx = -0.81..+0.02, ly = -0.75..0.00)
+  addWorldBox(g, 0.83, 0.75, 0.08, -0.395, -0.375, 0.59, brickKey, 1.0, true);
+  addWorldBox(g, 0.83, 0.75, 0.08, -0.395, -0.375, 0.51, honeyKey, 1.0, true);
+
+  // Left-turn bay East wall (lx = +0.02, lz = +0.63..+1.35): outer brick, inner honey wood
+  addWorldBox(g, 0.08, 2.9, 0.72, 0.06, -1.45, 0.99, brickKey, 1.0, true);
+  addWorldBox(g, 0.08, 2.9, 0.72, -0.02, -1.45, 0.99, honeyKey, 1.0, true);
+  // Left-turn bay top soffit cap under 1b Bar Lounge (lx = -0.81..+0.10, ly = -0.05)
+  addWorldBox(g, 0.91, 0.1, 0.72, -0.355, -0.05, 0.99, brickKey, 1.0, false);
+
+  // 0F floor slab inside straight stairwell & left-turn bay
+  addBox(g, 1.82, 0.06, 1.1, -0.03, -2.93, 0, getMaterial('entry_mat_tile'), false);
+  addBox(g, 0.96, 0.06, 0.8, -0.43, -2.93, 0.95, getMaterial('entry_mat_tile'), false);
+
+  // 3. Vertical metal flue/drain pipe in NW corner
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 5.6, 14), zinc);
+  pipe.position.set(-0.74, -0.1, -0.41);
+  pipe.castShadow = true;
+  g.add(pipe);
+
+  // 4. Sloped dark-wood handrails along North and South walls of straight flight
+  const rDx = 0.82;
+  const rDy = 1.66;
+  const rLen = Math.hypot(rDx, rDy);
+  const rAng = Math.atan2(rDy, rDx);
+  [-0.42, 0.42].forEach(rz => {
+    const rail = new THREE.Group();
+    rail.position.set(0.09, 0.04, rz);
+    rail.rotation.z = rAng;
+    addBox(rail, rLen, 0.038, 0.042, 0, 0, 0, railMat, true);
+    g.add(rail);
+  });
+
+  // 5. Round white globe ceiling light in 3.01
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), getMaterial('led_warm'));
+  globe.position.set(-0.35, 2.63, 0);
+  g.add(globe);
 
   g.position.set(x, y, z);
   parent.add(g);

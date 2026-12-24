@@ -49,7 +49,9 @@ import {
   buildTerraceOliveTree,
   buildTerraceTrellisWall,
   buildTerraceFenceDetails,
-  buildTerraceBarExterior
+  buildTerraceBarExterior,
+  buildVerk302Details,
+  buildVerk301Stairwell
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1233,6 +1235,16 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       break;
     }
 
+    case 'verk_302_details': {
+      buildVerk302Details(target, x, baseY, z);
+      break;
+    }
+
+    case 'verk_301_stairwell': {
+      buildVerk301Stairwell(target, x, baseY, z);
+      break;
+    }
+
     case 'terrace_bar_exterior': {
       buildTerraceBarExterior(target, x, baseY, z);
       break;
@@ -1857,9 +1869,11 @@ export function buildHouseScene({
       const yBase = roomElev + (room.floorOffset || 0);
       const effectiveFloorMat = overrides[room.id]?.floorMaterial || room.floorMaterial;
 
-      const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
-      tagUnit(floorSlab, uid);
-      groupSet.floors.add(floorSlab);
+      if (room.hasFloorSlab !== false) {
+        const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
+        tagUnit(floorSlab, uid);
+        groupSet.floors.add(floorSlab);
+      }
 
       if (room.hasCeilingSlab !== false) {
         const ceilSlab = createRoomSlab(

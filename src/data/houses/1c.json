@@ -124,12 +124,16 @@
             1.02,
             8.15
           ],
-          "floorMaterial": "hallway_vinyl_beige",
-          "ceilingMaterial": "white_plaster",
+          "floorMaterial": "weathered_wood_decking",
+          "ceilingMaterial": "honey_wood_plank_ceiling",
           "planFill": "#dae4ea",
+          "hasFloorSlab": false,
           "hasCeilingSlab": true,
           "ceilingLight": {
-            "enabled": true
+            "enabled": true,
+            "intensity": 1.8,
+            "distance": 5.5,
+            "disc": false
           },
           "blueprintNote": "vluchtafstand: 18m"
         },
@@ -146,14 +150,15 @@
             2.7,
             8.15
           ],
-          "floorMaterial": "hallway_vinyl_beige",
+          "floorMaterial": "entry_mat_tile",
           "ceilingMaterial": "white_plaster",
           "planFill": "#d2dde4",
           "hasCeilingSlab": true,
           "ceilingLight": {
             "enabled": true,
             "intensity": 1.8,
-            "distance": 5.0
+            "distance": 5.0,
+            "disc": false
           }
         },
         {
@@ -385,7 +390,7 @@
       "x1": 0.09,
       "z1": 2.2,
       "x2": 0.09,
-      "z2": 8.7,
+      "z2": 7.6,
       "thickness": 0.2,
       "exterior": true,
       "sideA": "white_plaster",
@@ -437,10 +442,48 @@
       ]
     },
     {
-      "id": "1c_w_1f_south_main",
+      "id": "1c_w_1f_south_301",
       "floor": "1F",
-      "name": "1c 1F South Wall (to 3.02 / 3.08 Terrace)",
+      "name": "1c 1F South Wall (3.03 / 3.01 Brick)",
       "x1": 0.09,
+      "z1": 7.6,
+      "x2": 1.85,
+      "z2": 7.6,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "dutch_brown_brick",
+      "openings": []
+    },
+    {
+      "id": "1c_w_1f_south_302",
+      "floor": "1F",
+      "name": "1c 1F South Wall (3.03 / 3.02)",
+      "x1": 1.85,
+      "z1": 7.6,
+      "x2": 3.55,
+      "z2": 7.6,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "1c_door_303_302",
+          "type": "door",
+          "offset": 0.34,
+          "width": 0.88,
+          "sill": 0,
+          "height": 2.1,
+          "style": "arched_white"
+        }
+      ]
+    },
+    {
+      "id": "1c_w_1f_south_terrace",
+      "floor": "1F",
+      "name": "1c 1F South Wall (3.05 / 3.08 Terrace)",
+      "x1": 3.55,
       "z1": 7.6,
       "x2": 6.11,
       "z2": 7.6,
@@ -448,17 +491,7 @@
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "dutch_brown_brick",
-      "openings": [
-        {
-          "id": "1c_door_303_302",
-          "type": "door",
-          "offset": 2.1,
-          "width": 0.88,
-          "sill": 0,
-          "height": 2.1,
-          "style": "arched_white"
-        }
-      ]
+      "openings": []
     },
     {
       "id": "1c_w_1f_301_w",
@@ -470,15 +503,39 @@
       "z2": 8.7,
       "thickness": 0.2,
       "exterior": true,
-      "sideA": "white_plaster",
+      "sideA": "dutch_brown_brick",
       "sideB": "dutch_brown_brick",
       "openings": []
     },
     {
       "id": "1c_w_1f_301_s",
       "floor": "1F",
-      "name": "1c 3.01/3.02 South Wall (to 3.08)",
+      "name": "1c 3.01 South Wall (Honey Wood)",
       "x1": 0.09,
+      "z1": 8.7,
+      "x2": 1.85,
+      "z2": 8.7,
+      "thickness": 0.16,
+      "exterior": true,
+      "sideA": "honey_wood_plank_ceiling",
+      "sideB": "dutch_brown_brick",
+      "openings": [
+        {
+          "id": "1c_win_301_s",
+          "type": "window",
+          "offset": 0.62,
+          "width": 0.52,
+          "sill": 1.55,
+          "height": 0.48,
+          "style": "clear_interior"
+        }
+      ]
+    },
+    {
+      "id": "1c_w_1f_302_s",
+      "floor": "1F",
+      "name": "1c 3.02 South Wall (to 3.08)",
+      "x1": 1.85,
       "z1": 8.7,
       "x2": 3.55,
       "z2": 8.7,
@@ -490,11 +547,11 @@
         {
           "id": "1c_door_302_terrace",
           "type": "door",
-          "offset": 2.4,
+          "offset": 0.64,
           "width": 0.84,
           "sill": 0,
           "height": 2.08,
-          "style": "terrace_green_glass_door"
+          "style": "frosted_glass_green_frame"
         }
       ]
     },
@@ -751,6 +808,50 @@
     }
   ],
   "stairs": [
+    {
+      "id": "1c_stair_0f_to_1f_301",
+      "render3D": false,
+      "kind": "straight",
+      "fromFloor": "0F",
+      "toFloor": "1F",
+      "direction": "x",
+      "steps": 14,
+      "stepWidth": 0.88,
+      "treadDepth": 0.14,
+      "start": {
+        "x": 0.26,
+        "z": 8.15
+      },
+      "end": {
+        "x": 1.4,
+        "z": 8.15
+      },
+      "material": "oak_wood",
+      "plan": {
+        "bounds": {
+          "x1": 0.22,
+          "z1": 7.7,
+          "x2": 1.42,
+          "z2": 8.6
+        },
+        "down": {
+          "floor": "1F",
+          "arrowFrom": [
+            1.38,
+            8.15
+          ],
+          "arrowTo": [
+            0.26,
+            8.15
+          ],
+          "labelPos": [
+            0.82,
+            8.15
+          ],
+          "label": "0F↓"
+        }
+      }
+    },
     {
       "id": "1c_stair_1f_to_2f",
       "kind": "straight",
@@ -1458,6 +1559,28 @@
         2.24,
         10.44
       ]
+    },
+    {
+      "id": "1c_verk_302_details",
+      "floor": "1F",
+      "roomId": "1c_1f_302",
+      "kind": "verk_302_details",
+      "layer": "fixtures",
+      "pos": [
+        2.7,
+        8.15
+      ]
+    },
+    {
+      "id": "1c_verk_301_stairwell",
+      "floor": "1F",
+      "roomId": "1c_1f_301",
+      "kind": "verk_301_stairwell",
+      "layer": "fixtures",
+      "pos": [
+        1.0,
+        8.15
+      ]
     }
   ],
   "planOverlays": {
@@ -1688,6 +1811,36 @@
         4.35,
         4.25,
         8.25
+      ]
+    },
+    {
+      "id": "1c_1f_302_entry",
+      "floor": "1F",
+      "label": "1c 3.02 verk. ruimte (Entry Hall)",
+      "pos": [
+        2.8,
+        4.45,
+        8.52
+      ],
+      "lookAt": [
+        2.55,
+        4.25,
+        7.65
+      ]
+    },
+    {
+      "id": "1c_1f_301_stairs",
+      "floor": "1F",
+      "label": "1c 3.01 verk.r. (Stairwell Down)",
+      "pos": [
+        1.72,
+        4.48,
+        8.15
+      ],
+      "lookAt": [
+        0.35,
+        2.4,
+        8.15
       ]
     },
     {

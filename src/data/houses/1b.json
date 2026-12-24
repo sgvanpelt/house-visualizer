@@ -654,8 +654,18 @@
       "exterior": true,
       "sideA": "dark_timber_plank",
       "sideB": "rustic_wood_plank",
-      "notes": "Solid rustic wood plank wall holding the dartboard, scoreboard, and liquor bottle shelf (no exterior window).",
-      "openings": []
+      "notes": "Rustic wood plank wall holding the dartboard, scoreboard, liquor bottle shelf, and high pass-through window into 1c 3.01 stairwell.",
+      "openings": [
+        {
+          "id": "win_bar_to_301",
+          "type": "window",
+          "offset": 0.62,
+          "width": 0.52,
+          "sill": 1.89,
+          "height": 0.48,
+          "style": "pass_through_window"
+        }
+      ]
     },
     {
       "id": "w_1f_bar_east",
@@ -3095,7 +3105,7 @@
       "kind": "box",
       "layer": "furniture",
       "pos": [
-        0.88,
+        0.46,
         -3.135
       ],
       "size": [

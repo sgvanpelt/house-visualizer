@@ -246,7 +246,9 @@ export function buildWallMesh(wall, floorData, context) {
           getMaterial(isFrosted ? 'frosted_glass' : 'glass')
         );
         pane.position.set(cx, oy + oh / 2, isDarkStore ? 0.012 : 0);
-        group.add(pane);
+        if (style !== 'pass_through_window') {
+          group.add(pane);
+        }
 
         if (style === 'kitchen_stained_glass') {
           // Bright double-casement kitchen window visible from BOTH inside and outside:
@@ -638,8 +640,18 @@ export function buildWallMesh(wall, floorData, context) {
             group.add(hinge);
           });
           group.add(gTop, gLeft, gRight, lowerPanel, stL, stR, rTop, pane, lockPlate, handle);
-        } else if (style === 'frosted_glass_door') {
+        } else if (style === 'frosted_glass_door' || style === 'frosted_glass_green_frame') {
           // White exterior terrace door with large frosted upper glass pane & grooved white lower panel
+          if (style === 'frosted_glass_green_frame') {
+            const greenMat = getMaterial('front_door_green');
+            const gTop = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.1, 0.065, frameT + 0.016), greenMat);
+            gTop.position.set(cx, oy + oh, 0);
+            const gLeft = new THREE.Mesh(new THREE.BoxGeometry(0.065, jambH + 0.02, frameT + 0.016), greenMat);
+            gLeft.position.set(dims.offset, oy + jambLift + jambH / 2, 0);
+            const gRight = new THREE.Mesh(new THREE.BoxGeometry(0.065, jambH + 0.02, frameT + 0.016), greenMat);
+            gRight.position.set(dims.offset + ow, oy + jambLift + jambH / 2, 0);
+            group.add(gTop, gLeft, gRight);
+          }
           const lowerH = leafH * 0.36;
           const lower = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, lowerH, 0.042), trimMat);
           lower.position.set(cx, leafLift + lowerH / 2, 0);
