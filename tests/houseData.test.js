@@ -199,6 +199,15 @@ describe('composed estate structural & referential integrity', () => {
           expect(dOff + dWidth).toBeLessThanOrEqual(length + 0.05);
         }
       }
+
+      for (const n of wall.niches || []) {
+        expect(typeof n.id).toBe('string');
+        expect(['A', 'B']).toContain(n.side || 'B');
+        expect(n.offset).toBeGreaterThanOrEqual(0);
+        expect(n.width).toBeGreaterThan(0);
+        expect(n.height).toBeGreaterThan(0);
+        expect(n.offset + n.width).toBeLessThanOrEqual(length + 0.05);
+      }
     }
   });
 

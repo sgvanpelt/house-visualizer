@@ -515,6 +515,24 @@ export function renderPlanSVG(svgEl, state) {
           out += `<line x1="${tx(ox1)}" y1="${ty(oz1)}" x2="${tx(ox2)}" y2="${ty(oz2)}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;
         }
       }
+
+      // Recessed half-depth wall niches (cutouts on Side A or Side B)
+      for (const n of (w.niches || []).filter(item => isActiveInPreset(item, preset))) {
+        const nx1 = w.x1 + ux * n.offset;
+        const nz1 = w.z1 + uz * n.offset;
+        const nx2 = w.x1 + ux * (n.offset + n.width);
+        const nz2 = w.z1 + uz * (n.offset + n.width);
+        // Side B normal = (-uz, +ux) = (nx, nz); Side A normal = (+uz, -ux) = (-nx, -nz)
+        const dir = n.side === 'A' ? -1 : 1;
+        const depthPx = Math.max(2.5, sw * 0.48);
+        const shiftPx = depthPx * 0.55;
+        const mx1 = tx(nx1) + nx * dir * shiftPx;
+        const my1 = ty(nz1) + nz * dir * shiftPx;
+        const mx2 = tx(nx2) + nx * dir * shiftPx;
+        const my2 = ty(nz2) + nz * dir * shiftPx;
+        out += `<line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="#f8fafc" stroke-width="${depthPx}" pointer-events="none"/>`;
+        out += `<line x1="${tx(nx1)}" y1="${ty(nz1)}" x2="${tx(nx2)}" y2="${ty(nz2)}" stroke="#475569" stroke-width="1" stroke-dasharray="3 2" pointer-events="none"/>`;
+      }
     }
   }
 

@@ -83,7 +83,8 @@
           "ceilingLight": {
             "enabled": true,
             "intensity": 2.8,
-            "distance": 10.5
+            "distance": 10.5,
+            "disc": false
           },
           "blueprintNote": "29.7 m² · 26.7dm³/s · kooktoestel"
         },
@@ -356,15 +357,29 @@
       "sideB": "white_plaster",
       "sideARoom": "1c_1f_304",
       "sideBRoom": "1c_1f_303",
+      "niches": [
+        {
+          "id": "1c_niche_303_north",
+          "side": "B",
+          "offset": 0.64,
+          "width": 0.8,
+          "sill": 0,
+          "height": 2.0,
+          "archRise": 0.16,
+          "backMaterial": "white_plaster"
+        }
+      ],
       "openings": [
         {
           "id": "1c_door_303_304",
           "type": "door",
-          "offset": 1.92,
-          "width": 0.84,
+          "offset": 2.0,
+          "width": 0.88,
           "sill": 0,
-          "height": 2.08,
-          "style": "arched_white"
+          "height": 2.14,
+          "archRise": 0.16,
+          "recessSide": "B",
+          "style": "arched_grey_panel"
         }
       ]
     },
@@ -400,20 +415,20 @@
         {
           "id": "1c_win_1f_w1",
           "type": "window",
-          "offset": 1.05,
-          "width": 1.48,
-          "sill": 0.82,
+          "offset": 0.64,
+          "width": 1.44,
+          "sill": 0.96,
           "height": 1.38,
-          "style": "dark_casement"
+          "style": "double_casement_white_sash"
         },
         {
           "id": "1c_win_1f_w2",
           "type": "window",
-          "offset": 4.15,
-          "width": 0.96,
-          "sill": 0.14,
-          "height": 2.12,
-          "style": "dark_casement"
+          "offset": 3.41,
+          "width": 0.94,
+          "sill": 0.06,
+          "height": 2.34,
+          "style": "white_frosted_french_door"
         }
       ]
     },
@@ -933,7 +948,7 @@
         0.09,
         5.45
       ],
-      "yOffset": -0.1,
+      "yOffset": -0.2,
       "size": [
         0.2,
         0.2,
@@ -954,7 +969,7 @@
         0.09,
         4.9
       ],
-      "yOffset": -0.1,
+      "yOffset": -0.2,
       "size": [
         0.2,
         0.2,
@@ -1103,21 +1118,21 @@
       "kind": "beam_array",
       "layer": "ceilings",
       "anchorY": "ceiling",
-      "yOffset": -0.055,
+      "yOffset": -0.05,
       "pos": [
         2.02,
-        4.4
+        4.9
       ],
       "size": [
         3.68,
-        0.11,
-        0.12
+        0.1,
+        0.11
       ],
-      "material": "dark_timber_plank",
+      "material": "dark_espresso_wood",
       "params": {
-        "startZ": 2.55,
-        "endZ": 6.55,
-        "stepZ": 0.66
+        "startZ": 3.055,
+        "endZ": 6.74,
+        "stepZ": 0.735
       }
     },
     {
@@ -1127,21 +1142,21 @@
       "kind": "beam_array",
       "layer": "ceilings",
       "anchorY": "ceiling",
-      "yOffset": -0.055,
+      "yOffset": -0.05,
       "pos": [
         4.95,
         3.55
       ],
       "size": [
         2.14,
-        0.11,
-        0.12
+        0.1,
+        0.11
       ],
-      "material": "dark_timber_plank",
+      "material": "dark_espresso_wood",
       "params": {
-        "startZ": 2.55,
+        "startZ": 3.055,
         "endZ": 4.65,
-        "stepZ": 0.68
+        "stepZ": 0.735
       }
     },
     {
@@ -1167,25 +1182,27 @@
       }
     },
     {
-      "id": "1c_303_north_niche_trim",
+      "id": "1c_living_303_wall_details",
       "floor": "1F",
       "roomId": "1c_1f_303",
-      "kind": "box",
+      "kind": "living_1c_wall_details",
       "layer": "fixtures",
       "pos": [
-        1.05,
-        2.3
-      ],
-      "yOffset": 0.9,
-      "size": [
-        0.88,
-        1.24,
-        0.04
-      ],
-      "material": "white_trim",
-      "params": {
-        "castShadow": false
-      }
+        0.19,
+        4.9
+      ]
+    },
+    {
+      "id": "1c_living_303_ceiling_details",
+      "floor": "1F",
+      "roomId": "1c_1f_303",
+      "kind": "living_1c_ceiling_details",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        0.19,
+        4.9
+      ]
     },
     {
       "id": "1c_kitchen_303_east",
@@ -1709,18 +1726,33 @@
   },
   "cameraPresets": [
     {
-      "id": "1c_1f_living",
+      "id": "1c_1f_living_west",
       "floor": "1F",
-      "label": "1c 3.03 Living / Entry",
+      "label": "1c 3.03 Living (West Windows & Door)",
       "pos": [
-        2.5,
-        4.45,
-        7.1
+        3.95,
+        4.3,
+        4.9
       ],
       "lookAt": [
-        2.5,
-        4.3,
-        2.3
+        0.15,
+        4.24,
+        4.9
+      ]
+    },
+    {
+      "id": "1c_1f_living",
+      "floor": "1F",
+      "label": "1c 3.03 Living (North Cutout & Arched Door)",
+      "pos": [
+        1.25,
+        4.35,
+        5.45
+      ],
+      "lookAt": [
+        2.05,
+        4.22,
+        2.2
       ]
     },
     {

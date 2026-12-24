@@ -51,7 +51,9 @@ import {
   buildTerraceFenceDetails,
   buildTerraceBarExterior,
   buildVerk302Details,
-  buildVerk301Stairwell
+  buildVerk301Stairwell,
+  buildLiving1cWallDetails,
+  buildLiving1cCeilingDetails
 } from './furnitureFactory.js';
 
 const WORLD_TILED_MATS = new Set([
@@ -1245,6 +1247,16 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       break;
     }
 
+    case 'living_1c_wall_details': {
+      buildLiving1cWallDetails(target, x, baseY, z);
+      break;
+    }
+
+    case 'living_1c_ceiling_details': {
+      buildLiving1cCeilingDetails(target, x, baseY, z);
+      break;
+    }
+
     case 'terrace_bar_exterior': {
       buildTerraceBarExterior(target, x, baseY, z);
       break;
@@ -1718,9 +1730,9 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   const vent1c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 10), zincMat);
   vent1c.position.set(-0.05, 6.08, -2.55);
   parent.add(vent1c);
-  // Dark forest-green wooden flanking shutters on 1c 1F right/South window (world z = -5.65..-4.69)
-  addBox(parent, 0.05, 1.56, 0.36, -0.035, 4.42, -5.85, doorGreen, true);
-  addBox(parent, 0.05, 1.56, 0.36, -0.035, 4.42, -4.49, doorGreen, true);
+  // Dark forest-green wooden flanking shutters on 1c 1F South tall glass door (world z = -6.39..-5.45)
+  addBox(parent, 0.05, 2.28, 0.36, -0.035, 4.13, -6.61, doorGreen, true);
+  addBox(parent, 0.05, 2.28, 0.36, -0.035, 4.13, -5.23, doorGreen, true);
 
   // 9. Low brick-edged street planting strips + ornamental grass tufts + slender arching sapling (Photo 2 & 1c Photo 1)
   const grassMat = new THREE.MeshStandardMaterial({ color: 0x2f4d2c, roughness: 0.9, flatShading: true });

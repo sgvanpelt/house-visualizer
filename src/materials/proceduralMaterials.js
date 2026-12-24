@@ -1837,6 +1837,66 @@ export function getMaterial(rawKey) {
       });
       break;
 
+    case 'arched_grey_door':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xb2b6ba,
+        roughness: 0.44,
+        metalness: 0.03,
+        envMapIntensity: 0.72
+      });
+      break;
+
+    case 'arched_grey_door_recess':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0xa2a7ac,
+        roughness: 0.5,
+        metalness: 0.03,
+        envMapIntensity: 0.62
+      });
+      break;
+
+    case 'white_vertical_beadboard': {
+      const tex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#f2f0ea';
+        ctx.fillRect(0, 0, w, h);
+        const plankW = 32;
+        for (let x = 0; x < w; x += plankW) {
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(x + 2, 0, plankW - 4, h);
+          ctx.fillStyle = 'rgba(130,126,118,0.42)';
+          ctx.fillRect(x, 0, 2.2, h);
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.fillRect(x + 2.2, 0, 1.4, h);
+        }
+      }, 2.2, 1.0);
+      const bump = makeCanvasTexture(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#d4d4d4';
+        ctx.fillRect(0, 0, w, h);
+        for (let x = 0; x < w; x += 32) {
+          ctx.fillStyle = '#303030';
+          ctx.fillRect(x, 0, 3, h);
+        }
+      }, 2.2, 1.0, false);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: bump,
+        bumpScale: 0.014,
+        roughness: 0.76,
+        metalness: 0.02,
+        envMapIntensity: 0.65
+      });
+      break;
+    }
+
+    case 'antique_brass':
+      mat = new THREE.MeshStandardMaterial({
+        color: 0x8f7440,
+        roughness: 0.36,
+        metalness: 0.78,
+        envMapIntensity: 1.15
+      });
+      break;
+
     case 'weathered_wood_decking': {
       // Ribbed weathered timber decking planks running West->East (along U/X)
       const rand = seededRand(3011);

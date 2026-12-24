@@ -53,8 +53,109 @@ function resolveOpeningDims(opening, preset) {
 }
 
 /**
+ * Sample points left-to-right along a smooth circular segmental arch from
+ * (xStart, yTop - archRise) through apex (midX, yTop) to (xEnd, yTop - archRise).
+ */
+function sampleArchPoints(xStart, xEnd, yTop, archRise, segments = 16) {
+  const w = xEnd - xStart;
+  const hw = w / 2;
+  const rise = Math.max(0.01, Math.min(archRise, hw * 0.95));
+  const cx = (xStart + xEnd) / 2;
+  const r = (hw * hw + rise * rise) / (2 * rise);
+  const yCenter = yTop - r;
+  const halfTheta = Math.asin(Math.min(1, hw / r));
+  const pts = [];
+  for (let i = 0; i <= segments; i++) {
+    const theta = -halfTheta + (i / segments) * (2 * halfTheta);
+    pts.push([cx + r * Math.sin(theta), yCenter + r * Math.cos(theta)]);
+  }
+  return pts;
+}
+
+function makeArchedPanelShape(xStart, xEnd, yBottom, yTop, archRise, segments = 16) {
+  const s = new THREE.Shape();
+  const pts = sampleArchPoints(xStart, xEnd, yTop, archRise, segments);
+  s.moveTo(xStart, yBottom);
+  s.lineTo(xEnd, yBottom);
+  for (let i = pts.length - 1; i >= 0; i--) {
+    s.lineTo(pts[i][0], pts[i][1]);
+  }
+  s.closePath();
+  return s;
+}
+
+function buildSlabShape(len, h, floorOpenings, windowOpenings) {
+  const sortedFloor = [...floorOpenings].sort((a, b) => a.xStart - b.xStart);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  let cursorX = 0;
+  let endedOpen = false;
+  for (const fo of sortedFloor) {
+    if (fo.xStart > cursorX + 0.01) {
+      shape.lineTo(fo.xStart, 0);
+    }
+    if (fo.archRise > 0.01 && fo.xEnd < len - 0.04) {
+      const archPts = sampleArchPoints(fo.xStart, fo.xEnd, fo.yTop, fo.archRise, 18);
+      for (const [ax, ay] of archPts) {
+        shape.lineTo(ax, ay);
+      }
+      shape.lineTo(fo.xEnd, 0);
+      cursorX = fo.xEnd;
+    } else {
+      shape.lineTo(fo.xStart, fo.yTop);
+      if (fo.xEnd >= len - 0.04) {
+        shape.lineTo(len, fo.yTop);
+        endedOpen = true;
+        cursorX = len;
+        break;
+      } else {
+        shape.lineTo(fo.xEnd, fo.yTop);
+        shape.lineTo(fo.xEnd, 0);
+        cursorX = fo.xEnd;
+      }
+    }
+  }
+  if (!endedOpen) {
+    shape.lineTo(len, 0);
+  }
+  shape.lineTo(len, h);
+  shape.lineTo(0, h);
+  shape.closePath();
+
+  // Strictly-interior window / elevated niche holes (never collinear with outer boundary)
+  for (const wo of windowOpenings) {
+    const hole = new THREE.Path();
+    if (wo.archRise > 0.01) {
+      const archPts = sampleArchPoints(wo.xStart, wo.xEnd, wo.yTop, wo.archRise, 18);
+      hole.moveTo(wo.xStart, wo.yBottom);
+      hole.lineTo(wo.xEnd, wo.yBottom);
+      for (let i = archPts.length - 1; i >= 0; i--) {
+        hole.lineTo(archPts[i][0], archPts[i][1]);
+      }
+    } else {
+      hole.moveTo(wo.xStart, wo.yBottom);
+      hole.lineTo(wo.xEnd, wo.yBottom);
+      hole.lineTo(wo.xEnd, wo.yTop);
+      hole.lineTo(wo.xStart, wo.yTop);
+    }
+    hole.closePath();
+    shape.holes.push(hole);
+  }
+
+  return shape;
+}
+
+function getOpeningArchRise(op, style) {
+  if (op.archRise !== undefined) return op.archRise;
+  if (style === 'arched_grey_panel' || style === 'arched_white') return 0.16;
+  return 0;
+}
+
+/**
  * Build a dual half-thickness ExtrudeGeometry wall with zero z-fighting,
- * crisp frames/casings, blinds/doors/string curtains, and passable collision segments.
+ * crisp frames/casings, blinds/doors/string curtains, recessed wall niches,
+ * and passable collision segments.
  *
  * Floor-level openings (doors & passages) are carved directly into the outer wall contour
  * (never as holes touching y=0) so ExtrudeGeometry never creates coplanar bottom triangles
@@ -84,6 +185,7 @@ export function buildWallMesh(wall, floorData, context) {
   const angle = Math.atan2(dz, dx);
 
   const openings = (wall.openings || []).filter(op => !op.presetOnly || op.presetOnly === preset);
+  const niches = (wall.niches || []).filter(n => !n.presetOnly || n.presetOnly === preset);
 
   // Separate floor-level openings (doors & passages) from elevated openings (windows)
   const floorOpenings = [];
@@ -92,6 +194,7 @@ export function buildWallMesh(wall, floorData, context) {
   for (const op of openings) {
     const opType = resolveOpeningType(op, preset);
     const dims = resolveOpeningDims(op, preset);
+    const style = resolveOpeningStyle(op, house, preset);
     const xStart = Math.max(0.03, Math.min(len - 0.1, dims.offset));
     const rawEnd = xStart + dims.width;
     const xEnd = rawEnd >= len - 0.04 ? len : Math.min(len - 0.03, rawEnd);
@@ -99,52 +202,35 @@ export function buildWallMesh(wall, floorData, context) {
     const yTop = Math.min(h - 0.05, yBottom + dims.height);
     if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
 
+    const archRise = getOpeningArchRise(op, style);
     if (yBottom <= 0.02) {
-      floorOpenings.push({ xStart, xEnd, yTop });
+      floorOpenings.push({ xStart, xEnd, yTop, archRise });
     } else {
-      windowOpenings.push({ xStart, xEnd, yBottom, yTop });
+      windowOpenings.push({ xStart, xEnd, yBottom, yTop, archRise });
     }
   }
 
-  // Sort & merge non-overlapping floor-level openings left-to-right for a clean outer polygon
-  floorOpenings.sort((a, b) => a.xStart - b.xStart);
+  // Per-side recessed niches carve only Side A or Side B half-slab, leaving opposite side solid
+  const floorA = [...floorOpenings];
+  const winA = [...windowOpenings];
+  const floorB = [...floorOpenings];
+  const winB = [...windowOpenings];
 
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  let cursorX = 0;
-  let endedOpen = false;
-  for (const fo of floorOpenings) {
-    if (fo.xStart > cursorX + 0.01) {
-      shape.lineTo(fo.xStart, 0);
-    }
-    shape.lineTo(fo.xStart, fo.yTop);
-    if (fo.xEnd >= len - 0.04) {
-      shape.lineTo(len, fo.yTop);
-      endedOpen = true;
-      cursorX = len;
-      break;
+  for (const n of niches) {
+    const xStart = Math.max(0.03, Math.min(len - 0.1, n.offset));
+    const xEnd = Math.min(len - 0.03, xStart + n.width);
+    const yBottom = Math.max(0, n.sill ?? 0);
+    const yTop = Math.min(h - 0.05, yBottom + n.height);
+    if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
+    const entry = { xStart, xEnd, yBottom, yTop, archRise: n.archRise ?? 0 };
+    const side = n.side || 'B';
+    if (side === 'A') {
+      if (yBottom <= 0.02) floorA.push(entry);
+      else winA.push(entry);
     } else {
-      shape.lineTo(fo.xEnd, fo.yTop);
-      shape.lineTo(fo.xEnd, 0);
-      cursorX = fo.xEnd;
+      if (yBottom <= 0.02) floorB.push(entry);
+      else winB.push(entry);
     }
-  }
-  if (!endedOpen) {
-    shape.lineTo(len, 0);
-  }
-  shape.lineTo(len, h);
-  shape.lineTo(0, h);
-  shape.closePath();
-
-  // Strictly-interior window holes (never collinear with outer boundary)
-  for (const wo of windowOpenings) {
-    const hole = new THREE.Path();
-    hole.moveTo(wo.xStart, wo.yBottom);
-    hole.lineTo(wo.xEnd, wo.yBottom);
-    hole.lineTo(wo.xEnd, wo.yTop);
-    hole.lineTo(wo.xStart, wo.yTop);
-    hole.closePath();
-    shape.holes.push(hole);
   }
 
   const isSelected = selectedWallId === wall.id && (context.allowSelectionHighlight ?? true);
@@ -162,17 +248,27 @@ export function buildWallMesh(wall, floorData, context) {
       ? getMaterial('selected_cyan')
       : getMaterial(matBKey);
 
-  const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: halfT, bevelEnabled: false });
+  const hasSideSpecificNiches = niches.length > 0;
+  const extrudeGeoA = new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorA, winA), {
+    depth: halfT,
+    bevelEnabled: false
+  });
+  const extrudeGeoB = hasSideSpecificNiches
+    ? new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorB, winB), {
+        depth: halfT,
+        bevelEnabled: false
+      })
+    : extrudeGeoA;
 
   // Side A slab (-halfT to 0 in local Z)
-  const meshA = new THREE.Mesh(extrudeGeo, mA);
+  const meshA = new THREE.Mesh(extrudeGeoA, mA);
   meshA.position.z = -halfT;
   meshA.castShadow = !isRemoved;
   meshA.receiveShadow = !isRemoved;
   meshA.userData.wallId = wall.id;
 
   // Side B slab (0 to +halfT in local Z)
-  const meshB = new THREE.Mesh(extrudeGeo, mB);
+  const meshB = new THREE.Mesh(extrudeGeoB, mB);
   meshB.position.z = 0;
   meshB.castShadow = !isRemoved;
   meshB.receiveShadow = !isRemoved;
@@ -180,6 +276,38 @@ export function buildWallMesh(wall, floorData, context) {
 
   group.add(meshA, meshB);
   wallHitMeshes.push(meshA, meshB);
+
+  // Back wall plaster finish inside recessed niches so opposite-side finish (e.g. bathroom tile) never shows through
+  if (!isRemoved && niches.length > 0) {
+    for (const n of niches) {
+      const xStart = Math.max(0.03, Math.min(len - 0.1, n.offset));
+      const xEnd = Math.min(len - 0.03, xStart + n.width);
+      const yBottom = Math.max(0, n.sill ?? 0);
+      const yTop = Math.min(h - 0.05, yBottom + n.height);
+      if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
+      const side = n.side || 'B';
+      const backMat = n.backMaterial ? getMaterial(n.backMaterial) : side === 'A' ? mA : mB;
+      const backShape =
+        (n.archRise ?? 0) > 0.01
+          ? makeArchedPanelShape(xStart - 0.004, xEnd + 0.004, yBottom, yTop + 0.004, n.archRise, 18)
+          : (() => {
+              const s = new THREE.Shape();
+              s.moveTo(xStart - 0.004, yBottom);
+              s.lineTo(xEnd + 0.004, yBottom);
+              s.lineTo(xEnd + 0.004, yTop + 0.004);
+              s.lineTo(xStart - 0.004, yTop + 0.004);
+              s.closePath();
+              return s;
+            })();
+      const backMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(backShape, { depth: 0.006, bevelEnabled: false }),
+        backMat
+      );
+      backMesh.position.z = side === 'A' ? -0.008 : 0.002;
+      backMesh.receiveShadow = true;
+      group.add(backMesh);
+    }
+  }
 
   if (!isRemoved) {
     const trimMat = getMaterial('white_trim');
@@ -193,22 +321,30 @@ export function buildWallMesh(wall, floorData, context) {
       const cx = dims.offset + ow / 2;
       const frameT = thickness + 0.032;
       const style = resolveOpeningStyle(op, house, preset);
+      const archRise = getOpeningArchRise(op, style);
 
       // Frameless passage (Desired renovation): clean plastered drywall opening with NO wooden doorframe or door leaf
       if (style === 'frameless_passage') {
         continue;
       }
 
-      // Perimeter casing (jambs raised 4mm off floor so bottoms never z-fight floor slabs)
+      // Perimeter casing (skipped for real arched plaster-reveal doors which build their own curved inset frame)
       const jambLift = oy === 0 ? 0.004 : 0;
       const jambH = Math.max(0.1, oh - jambLift);
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.08, 0.05, frameT), trimMat);
-      topBar.position.set(cx, oy + oh, 0);
-      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
-      leftBar.position.set(dims.offset, oy + jambLift + jambH / 2, 0);
-      const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
-      rightBar.position.set(dims.offset + ow, oy + jambLift + jambH / 2, 0);
-      group.add(topBar, leftBar, rightBar);
+      const isTrueArchedDoor =
+        opType === 'door' &&
+        archRise > 0.01 &&
+        (style === 'arched_grey_panel' || style === 'arched_white');
+
+      if (!isTrueArchedDoor) {
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(ow + 0.08, 0.05, frameT), trimMat);
+        topBar.position.set(cx, oy + oh, 0);
+        const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
+        leftBar.position.set(dims.offset, oy + jambLift + jambH / 2, 0);
+        const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, jambH, frameT - 0.004), trimMat);
+        rightBar.position.set(dims.offset + ow, oy + jambLift + jambH / 2, 0);
+        group.add(topBar, leftBar, rightBar);
+      }
 
       if (opType === 'window') {
         const isExtWest = wall.exterior && (style === 'dutch_street_transom' || style === 'double_casement_white' || op.blinds === 'black_venetian');
@@ -363,6 +499,74 @@ export function buildWallMesh(wall, floorData, context) {
             mullionH.position.set(cx, oy + oh * 0.56, 0);
             group.add(mullionH);
           }
+        } else if (style === 'double_casement_white_sash') {
+          // Classic Dutch white double casement with crisp twin inner sash frames & center mullion (1c 1F living)
+          const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.06, oh - 0.04, frameT - 0.02), trimMat);
+          mullionV.position.set(cx, oy + oh / 2, 0);
+          group.add(mullionV);
+          const sashW = (ow - 0.1) / 2;
+          const sashH = oh - 0.08;
+          const sashBar = 0.042;
+          const sashD = 0.048;
+          [-1, 1].forEach(dir => {
+            const scx = cx + dir * (sashW / 2 + 0.03);
+            const sTop = new THREE.Mesh(new THREE.BoxGeometry(sashW, sashBar, sashD), trimMat);
+            sTop.position.set(scx, oy + oh - 0.04 - sashBar / 2, -0.008);
+            const sBot = new THREE.Mesh(new THREE.BoxGeometry(sashW, sashBar, sashD), trimMat);
+            sBot.position.set(scx, oy + 0.04 + sashBar / 2, -0.008);
+            const sL = new THREE.Mesh(new THREE.BoxGeometry(sashBar, sashH, sashD), trimMat);
+            sL.position.set(scx - sashW / 2 + sashBar / 2, oy + oh / 2, -0.008);
+            const sR = new THREE.Mesh(new THREE.BoxGeometry(sashBar, sashH, sashD), trimMat);
+            sR.position.set(scx + sashW / 2 - sashBar / 2, oy + oh / 2, -0.008);
+            group.add(sTop, sBot, sL, sR);
+          });
+          // Small interior casement handle on center-left sash stile
+          const latch = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.095, 0.045), getMaterial('chrome'));
+          latch.position.set(cx - 0.045, oy + oh * 0.28, -0.042);
+          group.add(latch);
+        } else if (style === 'white_frosted_french_door') {
+          // Single full-height white-framed glazed door leaf with lower frosted privacy glass & upper clear glass
+          pane.visible = false;
+          const stileW = 0.085;
+          const topRailH = 0.085;
+          const botRailH = 0.1;
+          const leafD = 0.052;
+          const innerW = Math.max(0.2, ow - stileW * 2);
+          const glassBot = oy + botRailH;
+          const glassTop = oy + oh - topRailH;
+          const glassTotalH = Math.max(0.4, glassTop - glassBot);
+          const frostRatio = 0.48;
+          const frostH = glassTotalH * frostRatio;
+          const clearH = Math.max(0.2, glassTotalH - frostH);
+
+          const stL = new THREE.Mesh(new THREE.BoxGeometry(stileW, oh - 0.02, leafD), trimMat);
+          stL.position.set(dims.offset + stileW / 2 + 0.015, oy + oh / 2, -0.008);
+          const stR = new THREE.Mesh(new THREE.BoxGeometry(stileW, oh - 0.02, leafD), trimMat);
+          stR.position.set(dims.offset + ow - stileW / 2 - 0.015, oy + oh / 2, -0.008);
+          const rTop = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.03, topRailH, leafD), trimMat);
+          rTop.position.set(cx, oy + oh - topRailH / 2 - 0.01, -0.008);
+          const rBot = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.03, botRailH, leafD), trimMat);
+          rBot.position.set(cx, oy + botRailH / 2 + 0.01, -0.008);
+
+          const frostPane = new THREE.Mesh(
+            new THREE.BoxGeometry(innerW + 0.01, frostH, 0.016),
+            getMaterial('frosted_glass')
+          );
+          frostPane.position.set(cx, glassBot + frostH / 2, -0.006);
+
+          const clearPane = new THREE.Mesh(
+            new THREE.BoxGeometry(innerW + 0.01, clearH, 0.014),
+            getMaterial('glass')
+          );
+          clearPane.position.set(cx, glassBot + frostH + clearH / 2, -0.006);
+
+          // White lever handle on South/left stile facing interior (-Z local for West wall)
+          const handlePlate = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.14, 0.016), trimMat);
+          handlePlate.position.set(dims.offset + ow - 0.062, oy + 0.96, -0.04);
+          const handleLever = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.02, 0.055), trimMat);
+          handleLever.position.set(dims.offset + ow - 0.095, oy + 0.98, -0.062);
+
+          group.add(stL, stR, rTop, rBot, frostPane, clearPane, handlePlate, handleLever);
         } else if (style === 'anthracite_screen_casement') {
           // White outer casement frame with dark anthracite insect-screen inner sashes (1c 2F terrace window)
           const anthMat = getMaterial('dark_metal');
@@ -670,16 +874,176 @@ export function buildWallMesh(wall, floorData, context) {
           const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.085), getMaterial('chrome'));
           handle.position.set(dims.offset + 0.12, 1.02, 0);
           group.add(lower, upper, stL, stR, rTop, handle);
-        } else if (style === 'arched_white' || style === 'arched_blue_trim') {
-          // Solid white interior door with decorative arched upper panel molding (plain white or soft blue trim)
+        } else if (style === 'arched_grey_panel' || style === 'arched_white') {
+          // True segmental-arched inset plaster-reveal door with curved upper panel & lower rectangular panel
+          const doorMat = style === 'arched_grey_panel' ? getMaterial('arched_grey_door') : trimMat;
+          const recessMat =
+            style === 'arched_grey_panel'
+              ? getMaterial('arched_grey_door_recess')
+              : getMaterial('white_plaster');
+          const brassMat = getMaterial('antique_brass');
+          const chromeMat = getMaterial('chrome');
+
+          const xStart = dims.offset;
+          const xEnd = dims.offset + ow;
+          const yTop = Math.min(h - 0.05, dims.height);
+          const aRise = archRise > 0.01 ? archRise : 0.16;
+          const recessZ = op.recessSide === 'B' ? -0.026 : op.recessSide === 'A' ? 0.026 : 0;
+
+          // 1. Curved segmental-arched inset frame band seated neatly inside the plastered arch reveal
+          const frameW = 0.044;
+          const frameDepth = 0.068;
+          const outerPts = sampleArchPoints(xStart - 0.002, xEnd + 0.002, yTop + 0.002, aRise, 18);
+          const innerW = ow - frameW * 2;
+          const innerRise = aRise * (innerW / ow);
+          const innerPts = sampleArchPoints(
+            xStart + frameW,
+            xEnd - frameW,
+            yTop - frameW,
+            innerRise,
+            18
+          );
+          const frameShape = new THREE.Shape();
+          frameShape.moveTo(xStart - 0.002, leafLift);
+          for (const [px, py] of outerPts) frameShape.lineTo(px, py);
+          frameShape.lineTo(xEnd + 0.002, leafLift);
+          frameShape.lineTo(xEnd - frameW, leafLift);
+          for (let i = innerPts.length - 1; i >= 0; i--) {
+            frameShape.lineTo(innerPts[i][0], innerPts[i][1]);
+          }
+          frameShape.lineTo(xStart + frameW, leafLift);
+          frameShape.closePath();
+
+          const frameMesh = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(frameShape, { depth: frameDepth, bevelEnabled: false }),
+            doorMat
+          );
+          frameMesh.position.z = recessZ - frameDepth / 2;
+          frameMesh.castShadow = true;
+          frameMesh.receiveShadow = true;
+          group.add(frameMesh);
+
+          // 2. Curved segmental-arched door leaf inside frame
+          const leafGap = 0.005;
+          const lx1 = xStart + frameW + leafGap;
+          const lx2 = xEnd - frameW - leafGap;
+          const lyTop = yTop - frameW - leafGap;
+          const lw = lx2 - lx1;
+          const lRise = aRise * (lw / ow);
+          const leafThick = 0.04;
+          const leafShape = makeArchedPanelShape(lx1, lx2, leafLift, lyTop, lRise, 18);
+          const leafMesh = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(leafShape, { depth: leafThick, bevelEnabled: false }),
+            doorMat
+          );
+          leafMesh.position.z = recessZ - leafThick / 2;
+          leafMesh.castShadow = true;
+          leafMesh.receiveShadow = true;
+          group.add(leafMesh);
+
+          // 3. Stepped decorative panel moldings on both faces (tall arched upper panel + lower rectangular panel)
+          const pInset = 0.115;
+          const px1 = lx1 + pInset;
+          const px2 = lx2 - pInset;
+          const pw = Math.max(0.2, px2 - px1);
+          const upBot = 0.82;
+          const upTop = lyTop - 0.115;
+          const upRise = lRise * (pw / lw);
+          const lowBot = 0.14;
+          const lowTop = 0.66;
+          const beadW = 0.026;
+
+          const makeArchedMoldingRing = (rx1, rx2, ryBot, ryTop, rRise) => {
+            const s = new THREE.Shape();
+            const oPts = sampleArchPoints(rx1, rx2, ryTop, rRise, 16);
+            s.moveTo(rx1, ryBot);
+            s.lineTo(rx2, ryBot);
+            for (let i = oPts.length - 1; i >= 0; i--) s.lineTo(oPts[i][0], oPts[i][1]);
+            s.closePath();
+
+            const iw = rx2 - rx1 - beadW * 2;
+            const iRise = rRise * (iw / (rx2 - rx1));
+            const iPts = sampleArchPoints(rx1 + beadW, rx2 - beadW, ryTop - beadW, iRise, 16);
+            const hole = new THREE.Path();
+            hole.moveTo(rx1 + beadW, ryBot + beadW);
+            hole.lineTo(rx2 - beadW, ryBot + beadW);
+            for (let i = iPts.length - 1; i >= 0; i--) hole.lineTo(iPts[i][0], iPts[i][1]);
+            hole.closePath();
+            s.holes.push(hole);
+            return s;
+          };
+
+          const makeRectMoldingRing = (rx1, rx2, ryBot, ryTop) => {
+            const s = new THREE.Shape();
+            s.moveTo(rx1, ryBot);
+            s.lineTo(rx2, ryBot);
+            s.lineTo(rx2, ryTop);
+            s.lineTo(rx1, ryTop);
+            s.closePath();
+            const hole = new THREE.Path();
+            hole.moveTo(rx1 + beadW, ryBot + beadW);
+            hole.lineTo(rx2 - beadW, ryBot + beadW);
+            hole.lineTo(rx2 - beadW, ryTop - beadW);
+            hole.lineTo(rx1 + beadW, ryTop - beadW);
+            hole.closePath();
+            s.holes.push(hole);
+            return s;
+          };
+
+          const upRingGeo = new THREE.ExtrudeGeometry(
+            makeArchedMoldingRing(px1, px2, upBot, upTop, upRise),
+            { depth: 0.008, bevelEnabled: false }
+          );
+          const upRecessGeo = new THREE.ExtrudeGeometry(
+            makeArchedPanelShape(px1 + beadW, px2 - beadW, upBot + beadW, upTop - beadW, upRise * ((pw - beadW * 2) / pw), 16),
+            { depth: 0.003, bevelEnabled: false }
+          );
+          const lowRingGeo = new THREE.ExtrudeGeometry(
+            makeRectMoldingRing(px1, px2, lowBot, lowTop),
+            { depth: 0.008, bevelEnabled: false }
+          );
+          const lowRecessGeo = new THREE.BoxGeometry(pw - beadW * 2, lowTop - lowBot - beadW * 2, 0.003);
+
+          [-1, 1].forEach(dir => {
+            const faceZ = recessZ + dir * (leafThick / 2);
+            const ringZ = dir > 0 ? faceZ : faceZ - 0.008;
+            const recZ = dir > 0 ? faceZ : faceZ - 0.003;
+
+            const upRing = new THREE.Mesh(upRingGeo, doorMat);
+            upRing.position.z = ringZ;
+            const upRec = new THREE.Mesh(upRecessGeo, recessMat);
+            upRec.position.z = recZ;
+            const lowRing = new THREE.Mesh(lowRingGeo, doorMat);
+            lowRing.position.z = ringZ;
+            const lowRec = new THREE.Mesh(lowRecessGeo, recessMat);
+            lowRec.position.set((px1 + px2) / 2, (lowBot + lowTop) / 2, faceZ + dir * 0.0015);
+            group.add(upRing, upRec, lowRing, lowRec);
+          });
+
+          // 4. Two slim left barrel hinges + antique brass oval knob on right stile (matching Photo 2)
+          [0.5, 1.46].forEach(hy => {
+            const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.085, 8), chromeMat);
+            hinge.position.set(lx1 + 0.002, hy, recessZ + leafThick / 2 + 0.006);
+            group.add(hinge);
+          });
+          [-1, 1].forEach(dir => {
+            const knobZ = recessZ + dir * (leafThick / 2 + 0.036);
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.038, 10), brassMat);
+            stem.rotation.x = Math.PI / 2;
+            stem.position.set(lx2 - 0.068, 0.94, recessZ + dir * (leafThick / 2 + 0.018));
+            const knob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), brassMat);
+            knob.scale.set(0.75, 1.05, 0.85);
+            knob.position.set(lx2 - 0.068, 0.94, knobZ);
+            group.add(stem, knob);
+          });
+        } else if (style === 'arched_blue_trim') {
+          // Solid white interior door with decorative blue-trimmed panel molding (1c 2F loft door)
           const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.04, leafH, 0.04), trimMat);
           leaf.position.set(cx, leafY, 0);
-          const trimCol = style === 'arched_blue_trim' ? getMaterial('navy_accent_wall') : getMaterial('gold_frame');
-          const moldingMat = style === 'arched_blue_trim' ? trimCol : trimMat;
+          const moldingMat = getMaterial('navy_accent_wall');
           const pw = Math.max(0.24, ow - 0.24);
           const ph = Math.max(0.5, leafH - 0.36);
           const py = leafLift + leafH * 0.52;
-          // Recessed decorative panel outline on both faces
           [-0.022, 0.022].forEach(mz => {
             const topM = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.022, 0.01), moldingMat);
             topM.position.set(cx, py + ph / 2, mz);

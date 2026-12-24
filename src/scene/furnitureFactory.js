@@ -2557,3 +2557,89 @@ export function buildVerk301Stairwell(parent, x, y, z) {
   parent.add(g);
   return g;
 }
+
+/**
+ * 1c 1F 3.03 living room West-wall permanent architectural details (NO movable furniture):
+ * - Dark espresso wooden curtain pelmet box (koof) above the NW double window
+ * - Subtle white vertical beadboard paneling around the SW tall frosted glass door
+ * - Twin white vertical central-heating pipes rising into Beam 5 between the window & door
+ * Anchor: (x = 0.19 interior West face, y = 2.90 floor, z = 4.90 midpoint of West wall).
+ */
+export function buildLiving1cWallDetails(parent, x, y, z) {
+  const g = new THREE.Group();
+  const darkWood = getMaterial('dark_espresso_wood');
+  const trim = getMaterial('white_trim');
+
+  // 1. Dark espresso wooden curtain pelmet box (koof) above NW double window (z = 2.29..4.525 -> lz = -2.61..-0.375)
+  const pelmetLen = 2.235;
+  const pelmetCz = -1.4925;
+  addBox(g, 0.024, 0.21, pelmetLen, 0.17, 2.545, pelmetCz, darkWood, true);
+  addBox(g, 0.18, 0.022, pelmetLen, 0.09, 2.64, pelmetCz, darkWood, false);
+  addBox(g, 0.18, 0.21, 0.024, 0.09, 2.545, -0.387, darkWood, true);
+
+  // 2. White vertical beadboard cladding on SW West wall section (z = 5.30..7.51 -> lz = +0.40..+2.61)
+  // Cleanly frames left, right, and header of tall glass door (lz = +0.71..+1.65, y = 0.06..2.40)
+  const beadKey = 'white_vertical_beadboard';
+  addWorldBox(g, 0.008, 2.64, 0.28, 0.004, 1.32, 0.54, beadKey, 0.85, false);
+  addWorldBox(g, 0.008, 2.64, 0.93, 0.004, 1.32, 2.145, beadKey, 0.85, false);
+  addWorldBox(g, 0.008, 0.21, 1.0, 0.004, 2.54, 1.18, beadKey, 0.85, false);
+
+  // 3. Twin white vertical central-heating pipes between tall door & double window (z = 5.26 -> lz = +0.36)
+  [0.335, 0.388].forEach((pz, idx) => {
+    const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 2.52, 10), trim);
+    mainPipe.position.set(0.026, 1.26, pz);
+    g.add(mainPipe);
+    // Subtle top offset bend entering Beam 5
+    const topJog = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.075, 10), trim);
+    topJog.rotation.x = Math.PI / 2;
+    topJog.position.set(0.026, 2.52, pz + (idx === 0 ? 0.025 : 0.032));
+    const upperPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.16, 10), trim);
+    upperPipe.position.set(0.026, 2.59, pz + (idx === 0 ? 0.055 : 0.062));
+    g.add(topJog, upperPipe);
+  });
+  [0.62, 1.45, 2.24].forEach(cy => {
+    addBox(g, 0.03, 0.018, 0.095, 0.018, cy, 0.362, trim, false);
+  });
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+/**
+ * 1c 1F 3.03 living room ceiling-layer details (hidden cleanly when Ceilings toggle is OFF):
+ * - Dark espresso perimeter ceiling cornice strips along West, North, and South walls
+ * - Flush round antique-brass rimmed glass dome ceiling light centered between Beams 4 & 5
+ * Anchor: (x = 0.19, y = 2.90 + 2.75 ceiling, z = 4.90).
+ */
+export function buildLiving1cCeilingDetails(parent, x, y, z) {
+  const g = new THREE.Group();
+  const darkWood = getMaterial('dark_espresso_wood');
+  const brass = getMaterial('antique_brass');
+  const lampGlass = getMaterial('led_warm');
+
+  // 1. Dark espresso perimeter ceiling cornice trim flush against wall-ceiling junctions (zero overlap with interior beams)
+  addBox(g, 0.055, 0.092, 5.1, 0.028, -0.046, 0, darkWood, false);       // West wall
+  addBox(g, 3.68, 0.1, 0.07, 1.84, -0.05, -2.575, darkWood, false);      // North wall (Photo 2 top)
+  addBox(g, 3.06, 0.1, 0.07, 1.53, -0.05, 2.575, darkWood, false);       // South wall
+
+  // 2. Flush round antique-brass rimmed glass dome ceiling light (between Beams 4 & 5, Photo 1 top-center)
+  const lampX = 1.45;
+  const lampZ = -0.01;
+  const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.175, 0.024, 24), brass);
+  baseRing.position.set(lampX, -0.012, lampZ);
+  const rimTorus = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.014, 10, 28), brass);
+  rimTorus.rotation.x = Math.PI / 2;
+  rimTorus.position.set(lampX, -0.026, lampZ);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.155, 22, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+    lampGlass
+  );
+  dome.scale.set(1, 0.48, 1);
+  dome.position.set(lampX, -0.018, lampZ);
+  g.add(baseRing, rimTorus, dome);
+
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
