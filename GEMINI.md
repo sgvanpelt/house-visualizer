@@ -1,44 +1,69 @@
-# Dutch Bovenwoning — Architectural Visualizer & Renovation Studio
+# Dutch Townhouse Row (`135` · `1a` · `1b` · `1c`) — Architectural Visualizer & Renovation Studio
 
-This workspace contains an interactive 3D/2D architectural visualizer and live renovation planner for a 3-level Dutch bovenwoning (Ground Entry `0F`, 1st Floor `1F`, 2nd Floor `2F`).
+This workspace contains an interactive 3D/2D architectural visualizer and live renovation planner for a 4-unit Dutch townhouse row (`135` Store & Cellar, `1a` South Residence, `1b` Main Bovenwoning, `1c` North Residence) spanning five floor levels (`-1F`, `0F`, `1F`, `2F`, `3F`).
 
 ---
 
 ## 1. Project Goal & Target Architecture
 
-Build and iteratively refine a fast, zero-backend browser visualizer driven by a **single parametric house schema (`src/data/houseData.json`)** so that every view mode stays 100% synchronized:
+Build and iteratively refine a fast, zero-backend browser visualizer driven by a **composed parametric estate schema (`src/data/estate.json` + `src/data/composeEstate.js` + `src/data/houses/{135,1a,1b,1c}.json`)** so that every view mode stays 100% synchronized:
 
+* **Unit Switcher (`135` · `1a` · `1b` · `1c` · `All`)**: Focus on any individual unit or view the full connected row simultaneously.
 * **`Plan`**: Interactive pan/zoom 2D CAD SVG blueprint (solid exterior walls, interior partitions, door swing arcs, stair arrows, toggleable furniture, metric dimensions, room codes, scale bar, North arrow).
 * **`3D`**: Dollhouse cutaway perspective (ceilings hidden by default, toggleable `Both/All floors`, `Ceilings`, `Furniture`, and time-of-day sun lighting).
 * **`Interior`**: Eye-level 360° look-around inside every room with ceilings enabled, room preset selector, and interior practical lighting.
 * **`Walk`**: First-person `WASD` + drag-to-look + mobile virtual joystick walkthrough with live 2D wall-sliding collision and automatic doorway passage that updates whenever walls/openings are edited.
-* **`Exterior`**: Full brick townhouse shell, street-level front entrance, neighboring silhouettes, rear sunroom/pergola, and exterior camera presets.
-* **`Renovate / Edit` Studio**: Click any wall in `Plan` or `3D` to highlight it, slide it perpendicularly, edit coordinates/thickness, toggle removed/restored state, change Side A/B finishes, add/edit/delete doors, windows, or open passages, adjust ceiling heights per floor, and import/export JSON snapshots.
-* **`Current` vs `Desired` Preset Switcher**: One-click top-bar toggle switching between the house's **Current Reality** and **Desired Renovation** states (starting with `1.04 Bathroom` and `1.07` 2F Hallway) without mutating the structural baseline.
+* **`Exterior`**: Full brick townhouse row shell, street-level front entrances (`135`, `1b`, `1a`, `1c`), neighboring silhouettes, rear sunroom/terrace (`1.08` & `3.08`), and exterior camera presets.
+* **`Renovate / Edit` Studio**: Click any wall in `Plan` or `3D` to highlight it, slide it perpendicularly, edit coordinates/thickness, toggle removed/restored state, change Side A/B finishes, add/edit/delete doors, windows, or open passages, adjust per-unit ceiling heights dynamically across active unit floors (`-1F`–`3F`), and import/export validated JSON snapshots.
+* **`Current` vs `Desired` Preset Switcher**: One-click top-bar toggle switching between the house's **Current Reality** and **Desired Renovation** states (starting with `1b` `1.04 Bathroom` and `1.07` 2F Hallway) without mutating the structural baseline.
 
 ### Technical Standards
-* **Stack**: Vite + vanilla ES modules + `three` (`OrbitControls`), zero fragile CDN dependencies.
+* **Stack**: Vite + vanilla ES modules + `three` (`OrbitControls`, `EffectComposer`), zero external CDN dependencies.
 * **Modular Structure**:
-  * `src/data/houseData.json` — single source of truth for floors, rooms, walls, openings, stairs, camera presets, and `current` / `desired` overrides.
-  * `src/materials/proceduralMaterials.js` — cached `THREE.CanvasTexture` PBR generators (dark laminate, oak laminate, ribbed beige carpet, terracotta tile, cream marbled tile + floral border, large-format concrete tile, dark charcoal floor tile, navy vertical paneling, white plaster, Dutch red brick).
+  * `src/data/estate.json` — manifest of all 4 townhouse units (`135`, `1a`, `1b`, `1c`), world `(X, Z)` offsets, and exterior camera presets.
+  * `src/data/composeEstate.js` — composes `estate.json` and `src/data/houses/{135,1a,1b,1c}.json` into a single runtime world object while preserving per-unit `unitElevation`, `unitCeilingHeight`, `bounds`, and `unitsMeta`.
+  * `src/data/houses/{135,1a,1b,1c}.json` — per-unit parametric definitions (floors, rooms, walls, openings, stairs, fixtures, `planOverlays`, `cameraPresets`, and `renovationPresets`).
+  * `src/materials/proceduralMaterials.js` — cached `THREE.CanvasTexture` PBR generators (dark laminate, oak laminate, ribbed beige carpet, terracotta tile, cream marbled tile + floral border, large-format concrete tile, dark charcoal floor tile, navy vertical paneling, white plaster, Dutch red/brown brick, etc.).
   * `src/scene/wallBuilder.js` — **dual half-thickness `THREE.ExtrudeGeometry` slabs** per wall so `sideA` and `sideB` render distinct room finishes with zero z-fighting, plus crisp doorway/window frames and casings.
-  * `src/scene/buildHouse.js` — layered `THREE.Group` hierarchy per floor (`floors`, `walls`, `ceilings`, `fixtures`, `furniture`, `lights`).
-  * `src/plan/svgRenderer.js` — parametric 2D SVG blueprint renderer.
-  * `src/walk/collision.js` — 2D bounding-segment wall-sliding collision rebuilt dynamically on edit.
-  * `src/editor/renovationStudio.js` — interactive selection, wall manipulation, undo/redo, JSON export/import.
+  * `src/scene/buildHouse.js` — layered `THREE.Group` hierarchy per floor (`floors`, `walls`, `ceilings`, `fixtures`, `furniture`, `lights`) using per-unit `resolveUnitElevation` and `resolveUnitCeilingHeight`.
+  * `src/plan/svgRenderer.js` — parametric 2D SVG blueprint renderer with fast `computePlanViewBox` / `updatePlanViewBox` pan/zoom updates.
+  * `src/walk/collision.js` — 2D bounding-segment wall-sliding collision rebuilt dynamically on edit, with independent `lookPointerId` and `joyPointerId` multi-touch tracking.
+  * `src/editor/renovationStudio.js` — interactive selection, wall manipulation, per-unit floor ceiling heights, `current`/`desired` opening override isolation, undo/redo, JSON export/import.
+  * `src/utils/houseValidation.js` — prototype-pollution-safe JSON parser (`parseSafeJson`, `assertNoDangerousKeys`), snapshot schema/bounds validator (`validateHouseSnapshot`), and HTML escaping (`escapeHtml`).
 * **Mobile Support**: Responsive HUD + touch orbit/pinch zoom + touch virtual joystick in `Walk` mode so the deployed app works smoothly on mobile browsers (e.g., iPhone).
 
 ---
 
 ## 2. Coordinate System & Global Proportions
 
-All coordinates are metric (`meters`), right-handed Three.js space:
+All coordinates are metric (`meters`), right-handed Three.js space (`1b` sits at world origin `X = 0..6.20 m, Z = 0..6.40 m`):
 * **`X` axis (West -> East)**: `0.00 m` (West exterior street/window wall) to `6.20 m` (East exterior rear/terrace wall).
-* **`Z` axis (North -> South)**: `0.00 m` (North top of blueprint) to `6.40 m` (South bottom of blueprint).
-* **`Y` axis (Elevation)**:
-  * **`0F` Ground Entry Vestibule**: `y = 0.00 m`, clear ceiling height `2.70 m` (slab `0.20 m`).
-  * **`1F` First Floor**: `y = 2.90 m`, clear ceiling height `2.75 m` (slab `0.20 m`).
-  * **`2F` Second Floor**: `y = 5.85 m`, clear ceiling height `2.15 m`.
+* **`Z` axis (North -> South)**: `1c` occupies `Z = -12.00 m .. -3.20 m` (offset `[0, -12]`), `1b` occupies `Z = 0.00 m .. 6.40 m` (offset `[0, 0]`), `1a` occupies `Z = 6.40 m .. 17.90 m` (offset `[0, 6.4]`), and `135` spans underneath from `Z = -12.00 m .. 17.90 m` (offset `[0, 0]`).
+* **`Y` axis (Elevation & Clear Ceiling Heights)**: Each unit defines its own floor elevations and clear ceiling heights in `src/data/houses/*.json`. Shared floors in the composed runtime (`composeEstate`) store the tallest `ceilingHeight` on the floor while preserving per-unit `unitElevation` and `unitCeilingHeight` on rooms, walls, fixtures, and roof caps.
+
+### Units Overview (`src/data/estate.json`)
+
+| Unit ID | Label | Role | Offset `(X, Z)` | Footprint (`W × D`) | Floors | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `135` | `135` | Store (0F under 1a, 1b, 3.08 & 1c) | `[0, 0]` | `6.20 m × 29.90 m` (`Z: -12.00..17.90`) | `-1F`, `0F` | `schematic` |
+| `1a` | `1a` | House above 135 (1F/2F · 2.02–2.09) | `[0, 6.4]` | `6.20 m × 11.50 m` | `1F`, `2F`, `3F` | `schematic` |
+| `1b` | `1b` | Main House (between 1a & 1c) | `[0, 0]` | `6.20 m × 6.40 m` (`+1.80 m` N bar) | `0F`, `1F`, `2F` | `modeled` |
+| `1c` | `1c` | North House (1F/2F · 3.01–3.08) | `[0, -12]` | `6.20 m × 8.80 m` | `1F`, `2F` | `modeled` |
+
+### Unit Floor Elevations & Clear Ceiling Heights (`src/data/houses/*.json`)
+
+| Unit | Floor | Label | Elevation (`m`) | Clear Ceiling Height (`m`) | Slab (`m`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `135` | `-1F` | `−1F Cellar` | `-2.40` | `2.20` | `0.20` |
+| `135` | `0F` | `0F Store` | `0.00` | `2.70` | `0.20` |
+| `1b` | `0F` | `0F Entry` | `0.00` | `2.42` | `0.20` |
+| `1b` | `1F` | `1st Floor` | `2.56` | `2.75` | `0.20` |
+| `1b` | `2F` | `2nd Floor` | `5.51` | `2.15` | `0.20` |
+| `1a` | `1F` | `1st Floor` | `2.74` | `2.75` | `0.20` |
+| `1a` | `2F` | `2nd Floor` | `5.69` | `1.52` | `0.20` |
+| `1a` | `3F` | `3F Attic` | `7.41` | `2.10` | `0.18` |
+| `1c` | `1F` | `1st Floor` | `2.90` | `2.75` | `0.20` |
+| `1c` | `2F` | `2nd Floor` | `5.85` | `1.72` | `0.20` |
 
 ---
 
@@ -58,12 +83,12 @@ Follow this strict precedence order whenever reconciling details:
 
 ## 4. Exhaustive Room-by-Room Specification
 
-### Level `0F` — Ground Entry (`y = 0.00 m`)
+### Level `0F` — Ground Entry (`y = 0.00 m`, clear ceiling `2.42 m`)
 * **`1.01` Street Entrance Vestibule & Entry Stair (`verkeers.r.`)**:
   * Street-level front door (`ENTREE`) on the **West exterior wall (left street side, NW corner)** with overhead transom glass panel, dark/green entryway mat, and `meterkast` (`MK`) utility cupboard on the North wall.
   * Steep, straight carpeted staircase climbing **West → East** along the North edge of the building up to `1F`, terminating behind the flush white door on the North side of `1.02` Hallway.
 
-### Level `1F` — First Floor (`y = 2.90 m`)
+### Level `1F` — First Floor (`y = 2.56 m`, clear ceiling `2.75 m`)
 * **`1.02` Hallway (`verkeersruimte`)** — Center core:
   * **Floor**: Older beige/terracotta-toned hallway vinyl/carpet with dark rectangular runner mat.
   * **North-West**: Steep curved/winder carpeted staircase climbing UP to `1.07` (2nd floor) aligned cleanly with the North jamb of the `1.05` doorway (`z = 1.42 m`), with white-painted newel post, sloped handrail, and solid white cheek panel meeting the diagonal street-stair door frame at `z = 1.18 m`.
@@ -102,7 +127,7 @@ Follow this strict precedence order whenever reconciling details:
   * Accessed through the centered 8-pane French glass door from `1.05`.
   * Extends all the way back to the East exterior wall (`x = 3.80–6.02 m`, `z = 4.10–6.22 m`) with continuous dark kitchen tile flooring, white ceramic tiled walls (no exterior window), and kitchen counters/upper cabinets (`CV` boiler is in `1.04` Bathroom SW corner).
 
-### Level `2F` — Second Floor (`y = 5.85 m`)
+### Level `2F` — Second Floor (`y = 5.51 m`, clear ceiling `2.15 m`)
 * **`1.07` 2F Hallway (`verkeersruimte`)** — Center landing with South-East corridor jog:
   * **Stairwell (North)**: Open stair arrival guarded by a white-painted newel post and turned-spindle balustrade (cat bed placed beside the post).
   * **East wall**: Opening into `1.08` Sunroom covered by a **black hanging string curtain** with **2 steps** leading up to the sill.
@@ -124,9 +149,29 @@ Follow this strict precedence order whenever reconciling details:
 
 ---
 
-## 5. Antigravity Agent Operating Rules
+## 5. Security Guards, CSP & Reference Photo Privacy
+
+1. **JSON & Prototype-Pollution Guards (`src/utils/houseValidation.js`)**:
+   * `parseSafeJson(text)` parses imported JSON with a reviver that rejects `__proto__`, `constructor`, and `prototype` keys.
+   * `assertNoDangerousKeys(node, depth)` recursively verifies already-parsed snapshots contain no dangerous keys and enforces a max nesting depth of `25`.
+   * `validateHouseSnapshot(parsed)` enforces `MAX_IMPORT_BYTES` (5 MB), strict array/count `LIMITS` (`floors <= 20`, `walls <= 1000`, `stairs <= 100`, `fixtures <= 1500`, etc.), finite coordinate/dimension bounds, valid floor/opening/niche/stair/preset types, and rejects invalid `cameraPresets` or `exteriorPresets`.
+2. **HTML & SVG Injection Guards**:
+   * `escapeHtml(str)` (`src/utils/houseValidation.js`) escapes `& < > " '` before any dynamic DOM/HTML interpolation.
+   * `escapeXml(str)` and allowlists `sanitizeSvgPaint`, `sanitizeSvgDash`, `sanitizeSvgAnchor` (`src/plan/svgRenderer.js`) strip `url(...)` paint-server references and unsafe attributes from SVG blueprint output.
+   * `normalizeMaterialKey` (`src/materials/proceduralMaterials.js`) uses a `null`-prototype alias map (`Object.create(null)`) and a bounded fallback cache key.
+3. **Content Security Policy & Security Headers (`vercel.json` & `vite.config.js`)**:
+   * `PRODUCTION_CSP` (injected via `<meta http-equiv="Content-Security-Policy">` on `vite build`, set as HTTP header in `vite preview` and `vercel.json`): `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'` (plus `frame-ancestors 'none'` and `upgrade-insecure-requests` in HTTP headers).
+   * Security response headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, and HSTS (`vercel.json`).
+4. **Strict Dev-Only `reference/` Privacy Policy**:
+   * `reference/` holds private local blueprints and interior photos and is excluded from Git via `.gitignore`.
+   * `vite.config.js` sets `server.fs.strict: true` and `server.fs.deny` for `reference/**`, `legacy/**`, `.env*`, `*.{crt,pem}`, and `.git/**`.
+   * `reference/` MUST NEVER be copied into `dist/`, served in `vite build` or `vite preview`, or deployed to production.
+
+---
+
+## 6. Antigravity Agent Operating Rules
 
 1. **Visual Verification Loop**: After any geometry, material, lighting, or camera change, start/reload the local Vite dev server (`npm run dev`), open the app in the integrated browser, verify **zero console errors**, and visually inspect screenshots across `Plan`, `3D`, `Interior`, and `Walk` modes.
 2. **Photo-Matching Protocol**: When the user tags a reference photo (e.g., `@reference/current/IMG_5237.jpg`), navigate the `Interior` camera to the matching room/angle, capture a screenshot, compare geometry/finishes side-by-side, and iterate until proportions and finishes align closely.
-3. **Zero Regressions**: Never hardcode room geometry inside render functions — keep all wall/opening/preset changes inside `src/data/houseData.json` so 2D Plan, 3D meshes, and Walk collision always stay in sync.
+3. **Zero Regressions**: Never hardcode room geometry inside render functions — keep all wall/opening/preset changes inside `src/data/estate.json` and `src/data/houses/*.json` so 2D Plan, 3D meshes, and Walk collision always stay in sync.
 4. **Git Hygiene**: Keep commits scoped per room or feature (e.g., `feat: calibrate 1.02 hallway stairs and street-door entry`), and preserve LF line endings. Always run `git add`, `git commit`, and `git push` as **separate single commands** (never chained with `;` or `if ($?)`) so Antigravity's Command Allowlist prefix-matching works without re-prompting.

@@ -7,9 +7,10 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 import { composeEstate, getUnitMeta } from './data/composeEstate.js';
+import { getMaterial } from './materials/proceduralMaterials.js';
 import { buildHouseScene } from './scene/buildHouse.js';
 import { createEnvironmentSystem } from './scene/environment.js';
-import { renderPlanSVG } from './plan/svgRenderer.js';
+import { computePlanViewBox, renderPlanSVG, updatePlanViewBox } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
 import { RenovationStudio } from './editor/renovationStudio.js';
 
@@ -44,10 +45,26 @@ const state = {
 };
 
 // =========================================================================
-// 2. THREE.JS RENDERER, SCENE, CAMERA, ORBIT CONTROLS & LIGHTING
+// 2. THREE.JS RENDERER, SCENE, CAMERA, ORBIT CONTROLS & ON-DEMAND SCHEDULER
 // =========================================================================
-const isMobileDevice = window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches;
-const getTargetPixelRatio = () => Math.min(window.devicePixelRatio, isMobileDevice ? 1.25 : 2);
+const computeIsMobileDevice = () =>
+  window.innerWidth < 768 || Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+let isMobileDevice = computeIsMobileDevice();
+const getTargetPixelRatio = () => Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 2);
+
+const clock = new THREE.Clock();
+let needsRender = true;
+let rafId = null;
+let inTick = false;
+let orbitActive = false;
+
+function requestRender() {
+  needsRender = true;
+  if (rafId === null && !inTick) {
+    clock.getDelta();
+    rafId = requestAnimationFrame(tick);
+  }
+}
 
 const container3d = document.getElementById('viewport-3d');
 const renderer = new THREE.WebGLRenderer({ antialias: !isMobileDevice, powerPreference: 'high-performance' });
@@ -73,6 +90,18 @@ orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
 orbit.target.set(3.1, 3.8, 3.1);
 orbit.maxPolarAngle = Math.PI * 0.49;
+
+orbit.addEventListener('start', () => {
+  orbitActive = true;
+  requestRender();
+});
+orbit.addEventListener('end', () => {
+  orbitActive = false;
+  requestRender();
+});
+orbit.addEventListener('change', () => {
+  if (!inTick) requestRender();
+});
 
 // Phase 1 atmospheric sky dome, PMREM reflections & calibrated lighting rig
 const envSystem = createEnvironmentSystem(renderer, scene);
@@ -103,6 +132,7 @@ let builtScene = {
   floorRoots: {},
   roofGroup: null,
   wallHitMeshes: [],
+  wallSelectionMap: null,
   collisionSegments: [],
   interiorLights: [],
   exteriorLights: [],
@@ -116,7 +146,8 @@ const walkController = new WalkController({
   camera,
   getFloor: () => state.floor,
   getMode: () => state.mode,
-  getCollisionSegments: () => builtScene.collisionSegments
+  getCollisionSegments: () => builtScene.collisionSegments,
+  onActivity: requestRender
 });
 
 walkController.bindEvents(
@@ -136,7 +167,14 @@ function showToast(msg) {
 const renovationStudio = new RenovationStudio({
   state,
   baselineHouse: houseDataBaseline,
-  onChange: syncAllViews,
+  onChange: reason => {
+    if (reason === 'select') {
+      selectWallInPlace(state.selectedWallId);
+      renovationStudio.refreshUI();
+    } else {
+      syncAllViews();
+    }
+  },
   onToast: showToast
 });
 
@@ -185,6 +223,7 @@ function focus3DOnActiveUnit() {
   orbit.target.set(center[0], elev + 1.0, center[1]);
   camera.position.set(center[0] + dist, elev + (isAll ? 18.0 : Math.max(9.4, dist * 0.85)), center[1] + dist);
   orbit.update();
+  requestRender();
 }
 
 function focusExteriorOnActiveUnit() {
@@ -195,6 +234,7 @@ function focusExteriorOnActiveUnit() {
       camera.position.set(...ep.pos);
       orbit.target.set(...ep.target);
       orbit.update();
+      requestRender();
     }
     return;
   }
@@ -204,7 +244,10 @@ function focusExteriorOnActiveUnit() {
   orbit.target.set(0.1, midY, cz);
   camera.position.set(-dist, midY + (um.id === '135' ? 3.5 : -0.1), cz + (um.id === '1b' ? -0.9 : 0.8));
   orbit.update();
+  requestRender();
 }
+
+let activeSelectedWallId = null;
 
 function rebuild3D() {
   builtScene = buildHouseScene({
@@ -215,7 +258,67 @@ function rebuild3D() {
     houseRoot,
     exteriorEnvGroup
   });
+  activeSelectedWallId =
+    state.renovateOpen || state.mode === '3d' || state.mode === 'plan'
+      ? state.selectedWallId
+      : null;
   applyVisibilityAndLighting();
+}
+
+function selectWallInPlace(wallId) {
+  const nextId = wallId || null;
+  const allowHighlight = state.renovateOpen || state.mode === '3d' || state.mode === 'plan';
+  const targetId = allowHighlight ? nextId : null;
+
+  if (builtScene.wallSelectionMap instanceof Map) {
+    if (activeSelectedWallId && activeSelectedWallId !== targetId) {
+      const prevEntry = builtScene.wallSelectionMap.get(activeSelectedWallId);
+      if (prevEntry) {
+        prevEntry.meshes.forEach((mesh, idx) => {
+          const origMat = prevEntry.origMats?.[idx];
+          if (origMat) {
+            mesh.material = origMat;
+          }
+        });
+      }
+    }
+    if (targetId) {
+      const nextEntry = builtScene.wallSelectionMap.get(targetId);
+      if (nextEntry) {
+        const selMat = getMaterial('selected_cyan');
+        nextEntry.meshes.forEach(mesh => {
+          mesh.material = selMat;
+        });
+      }
+    }
+    activeSelectedWallId = targetId;
+  } else if (activeSelectedWallId !== targetId) {
+    rebuild3D();
+  }
+
+  if (state.mode === 'plan') {
+    const planSvgEl = document.getElementById('plan-svg');
+    if (planSvgEl) {
+      const wallLookup = new Map((state.house.walls || []).map(w => [w.id, w]));
+      planSvgEl.querySelectorAll('.wall-svg').forEach(line => {
+        const wid = line.dataset.wallId;
+        const isSel = Boolean(targetId && wid === targetId);
+        line.classList.toggle('selected', isSel);
+        if (isSel) {
+          line.setAttribute('stroke', '#06b6d4');
+        } else {
+          let baseStroke = line.dataset.baseStroke;
+          if (!baseStroke) {
+            const w = wallLookup.get(wid);
+            baseStroke = w?.removed ? '#fca5a5' : w?.exterior ? '#0f172a' : '#334155';
+          }
+          line.setAttribute('stroke', baseStroke);
+        }
+      });
+    }
+  }
+
+  requestRender();
 }
 
 function applyVisibilityAndLighting() {
@@ -281,6 +384,7 @@ function applyVisibilityAndLighting() {
 
   // Refresh cached shadow map whenever scene visibility, mode, unit, or sun angle updates
   renderer.shadowMap.needsUpdate = true;
+  requestRender();
 }
 
 function updateBrandSubtitle() {
@@ -395,7 +499,7 @@ function setMode(newMode) {
       camera.updateProjectionMatrix();
       if (state.selectedWallId && !state.renovateOpen) {
         state.selectedWallId = null;
-        rebuild3D();
+        selectWallInPlace(null);
       }
       const visible = getVisibleCameraPresets();
       const match = visible.find(v => v.idx === state.interiorIdx) || visible[0];
@@ -404,6 +508,7 @@ function setMode(newMode) {
     applyVisibilityAndLighting();
   }
   renderBottomBar();
+  requestRender();
 }
 
 // =========================================================================
@@ -456,6 +561,11 @@ function makeTimeControl() {
   return [label, slider];
 }
 
+function updatePlanZoomLabel() {
+  const lbl = document.getElementById('plan-zoom-label') || document.querySelector('.plan-zoom-label');
+  if (lbl) lbl.textContent = `${Math.round(state.planPan.zoom * 100)}%`;
+}
+
 function renderBottomBar() {
   const bar = document.getElementById('bottombar');
   bar.replaceChildren();
@@ -481,23 +591,26 @@ function renderBottomBar() {
       })
     );
 
+    const zoomLabel = el('span', 'ctrl-label plan-zoom-label', `${Math.round(state.planPan.zoom * 100)}%`);
+    zoomLabel.id = 'plan-zoom-label';
+
     const g2 = el('div', 'ctrl-group');
     g2.append(
       makeBtn('−', 'btn btn-sm outline', () => {
         state.planPan.zoom = Math.max(0.5, state.planPan.zoom - 0.15);
-        renderPlanSVG(svgEl, state);
-        renderBottomBar();
+        updatePlanViewBox(svgEl, state);
+        updatePlanZoomLabel();
       }),
-      el('span', 'ctrl-label', `${Math.round(state.planPan.zoom * 100)}%`),
+      zoomLabel,
       makeBtn('+', 'btn btn-sm outline', () => {
         state.planPan.zoom = Math.min(2.6, state.planPan.zoom + 0.15);
-        renderPlanSVG(svgEl, state);
-        renderBottomBar();
+        updatePlanViewBox(svgEl, state);
+        updatePlanZoomLabel();
       }),
       makeBtn('Reset', 'btn btn-sm outline', () => {
         state.planPan = { x: 0, y: 0, zoom: 1.0 };
-        renderPlanSVG(svgEl, state);
-        renderBottomBar();
+        updatePlanViewBox(svgEl, state);
+        updatePlanZoomLabel();
       })
     );
 
@@ -523,6 +636,7 @@ function renderBottomBar() {
       makeToggleChip('Compass', state.showCompass, () => {
         state.showCompass = !state.showCompass;
         updateCompassHUD();
+        requestRender();
         renderBottomBar();
       })
     );
@@ -566,6 +680,7 @@ function renderBottomBar() {
       makeToggleChip('Compass', state.showCompass, () => {
         state.showCompass = !state.showCompass;
         updateCompassHUD();
+        requestRender();
         renderBottomBar();
       }),
       ...makeTimeControl()
@@ -583,6 +698,7 @@ function renderBottomBar() {
       camera.position.set(...p.pos);
       orbit.target.set(...p.target);
       orbit.update();
+      requestRender();
       renderBottomBar();
     };
 
@@ -603,6 +719,7 @@ function renderBottomBar() {
       makeToggleChip('Compass', state.showCompass, () => {
         state.showCompass = !state.showCompass;
         updateCompassHUD();
+        requestRender();
         renderBottomBar();
       }),
       ...makeTimeControl()
@@ -627,6 +744,14 @@ document.querySelectorAll('#unit-seg .btn').forEach(btn => {
       state.floor = um.floors[0];
     }
 
+    if (state.selectedWallId && state.activeUnit !== 'all') {
+      const selWall = (state.house.walls || []).find(w => w.id === state.selectedWallId);
+      if (!selWall || (selWall.unitId || '1b') !== state.activeUnit) {
+        state.selectedWallId = null;
+        selectWallInPlace(null);
+      }
+    }
+
     updateUnitButtons();
     updateFloorButtons();
 
@@ -644,6 +769,7 @@ document.querySelectorAll('#unit-seg .btn').forEach(btn => {
       if (match) applyInteriorPreset(match.idx);
     }
     renderBottomBar();
+    renovationStudio.refreshUI();
     showToast(um ? `Focused ${um.label} — ${um.role}` : 'Showing all 4 units (1c · 1b · 1a/135)');
   };
 });
@@ -723,6 +849,15 @@ let planMoved = false;
 let planStart = { x: 0, y: 0 };
 const activeTouches = new Map();
 let lastPinchDist = null;
+let lastPinchMid = null;
+
+function getPlanSvgScale(vb) {
+  const rect = svgEl.getBoundingClientRect();
+  const rw = rect.width > 0 ? rect.width : window.innerWidth;
+  const rh = rect.height > 0 ? rect.height : window.innerHeight;
+  const unitsPerPx = Math.max(vb.vw / rw, vb.vh / rh);
+  return { rect, rw, rh, unitsPerPx };
+}
 
 planEl.addEventListener('pointerdown', e => {
   activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -731,10 +866,16 @@ planEl.addEventListener('pointerdown', e => {
     planMoved = false;
     planStart = { x: e.clientX, y: e.clientY };
     lastPinchDist = null;
+    lastPinchMid = null;
   } else if (activeTouches.size === 2) {
     planDrag = false;
+    planMoved = true;
     const pts = [...activeTouches.values()];
     lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    lastPinchMid = {
+      x: (pts[0].x + pts[1].x) / 2,
+      y: (pts[0].y + pts[1].y) / 2
+    };
   }
 });
 
@@ -746,12 +887,49 @@ planEl.addEventListener('pointermove', e => {
   if (activeTouches.size === 2) {
     const pts = [...activeTouches.values()];
     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (lastPinchDist && Math.abs(dist - lastPinchDist) > 2) {
+    const midX = (pts[0].x + pts[1].x) / 2;
+    const midY = (pts[0].y + pts[1].y) / 2;
+
+    if (lastPinchDist && dist > 1) {
       const factor = dist / lastPinchDist;
+      const vbBefore = computePlanViewBox(
+        state.house,
+        state.floor,
+        state.activeUnit ?? 'all',
+        state.planPan
+      );
+      const { rect, rw, rh, unitsPerPx: sBefore } = getPlanSvgScale(vbBefore);
+      const svgCx = rect.left + rw / 2;
+      const svgCy = rect.top + rh / 2;
+      const prevMid = lastPinchMid || { x: midX, y: midY };
+      const offPrevX = prevMid.x - svgCx;
+      const offPrevY = prevMid.y - svgCy;
+      const offNewX = midX - svgCx;
+      const offNewY = midY - svgCy;
+
+      const wx = vbBefore.cxPx - state.planPan.x + offPrevX * sBefore;
+      const wy = vbBefore.cyPx - state.planPan.y + offPrevY * sBefore;
+
       state.planPan.zoom = Math.max(0.5, Math.min(2.8, state.planPan.zoom * factor));
+
+      const vbAfter = computePlanViewBox(
+        state.house,
+        state.floor,
+        state.activeUnit ?? 'all',
+        state.planPan
+      );
+      const { unitsPerPx: sAfter } = getPlanSvgScale(vbAfter);
+
+      state.planPan.x = vbAfter.cxPx - wx + offNewX * sAfter;
+      state.planPan.y = vbAfter.cyPx - wy + offNewY * sAfter;
+
       lastPinchDist = dist;
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
+      lastPinchMid = { x: midX, y: midY };
+      updatePlanViewBox(svgEl, state);
+      updatePlanZoomLabel();
+    } else {
+      lastPinchDist = dist;
+      lastPinchMid = { x: midX, y: midY };
     }
     return;
   }
@@ -761,14 +939,24 @@ planEl.addEventListener('pointermove', e => {
   const dy = e.clientY - planStart.y;
   if (Math.hypot(dx, dy) > 4) planMoved = true;
   planStart = { x: e.clientX, y: e.clientY };
-  state.planPan.x += dx / state.planPan.zoom;
-  state.planPan.y += dy / state.planPan.zoom;
-  renderPlanSVG(svgEl, state);
+  const vb = computePlanViewBox(
+    state.house,
+    state.floor,
+    state.activeUnit ?? 'all',
+    state.planPan
+  );
+  const { unitsPerPx } = getPlanSvgScale(vb);
+  state.planPan.x += dx * unitsPerPx;
+  state.planPan.y += dy * unitsPerPx;
+  updatePlanViewBox(svgEl, state);
 });
 
 const clearTouch = e => {
   activeTouches.delete(e.pointerId);
-  if (activeTouches.size < 2) lastPinchDist = null;
+  if (activeTouches.size < 2) {
+    lastPinchDist = null;
+    lastPinchMid = null;
+  }
   if (activeTouches.size === 0) planDrag = false;
 };
 window.addEventListener('pointerup', clearTouch);
@@ -779,8 +967,8 @@ planEl.addEventListener(
   e => {
     e.preventDefault();
     state.planPan.zoom = Math.max(0.5, Math.min(2.8, state.planPan.zoom + (e.deltaY < 0 ? 0.12 : -0.12)));
-    renderPlanSVG(svgEl, state);
-    renderBottomBar();
+    updatePlanViewBox(svgEl, state);
+    updatePlanZoomLabel();
   },
   { passive: false }
 );
@@ -793,20 +981,26 @@ planEl.addEventListener('click', e => {
   }
 });
 
-// Resize handler
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+// Resize & orientationchange responsive refresh
+function updateResponsiveMetrics() {
+  isMobileDevice = computeIsMobileDevice();
   const pr = getTargetPixelRatio();
+  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.updateProjectionMatrix();
   renderer.setPixelRatio(pr);
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.type = isMobileDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   composer.setPixelRatio(pr);
   composer.setSize(window.innerWidth, window.innerHeight);
   bloomPass.setSize(window.innerWidth, window.innerHeight);
-});
+  requestRender();
+}
+
+window.addEventListener('resize', updateResponsiveMetrics);
+window.addEventListener('orientationchange', updateResponsiveMetrics);
 
 // =========================================================================
-// 8. ORBIT WASD PANNING, RENDER LOOP & BOOTSTRAP
+// 8. ORBIT WASD PANNING, ON-DEMAND RENDER LOOP & BOOTSTRAP
 // =========================================================================
 const orbitKeys = new Set();
 const _panFwd = new THREE.Vector3();
@@ -818,6 +1012,9 @@ window.addEventListener('keydown', e => {
   const tag = e.target?.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   orbitKeys.add(e.code);
+  if (state.mode === '3d' || state.mode === 'exterior') {
+    requestRender();
+  }
 });
 window.addEventListener('keyup', e => orbitKeys.delete(e.code));
 window.addEventListener('blur', () => orbitKeys.clear());
@@ -889,26 +1086,48 @@ function updateCompassHUD() {
   compassReadoutEl.textContent = `${card} · ${rounded}°`;
 }
 
-const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
+function tick() {
+  rafId = null;
+  inTick = true;
+  needsRender = false;
   const dt = Math.min(0.05, clock.getDelta());
+  let keepGoing = false;
 
-  if (state.mode === '3d' || state.mode === 'exterior') {
-    applyOrbitWASD(dt);
-    orbit.update();
-  } else if (state.mode === 'walk') {
-    walkController.update(dt);
+  try {
+    if (state.mode === '3d' || state.mode === 'exterior') {
+      if (orbitKeys.size > 0) {
+        applyOrbitWASD(dt);
+        keepGoing = true;
+      }
+      if (orbit.update() || orbitActive) {
+        keepGoing = true;
+      }
+    } else if (state.mode === 'walk') {
+      if (walkController.isActiveInput()) {
+        walkController.update(dt);
+        keepGoing = true;
+      }
+    } else if (state.mode === 'interior') {
+      if (walkController.isActiveInput()) {
+        keepGoing = true;
+      }
+    }
+
+    updateCompassHUD();
+
+    if (state.mode !== 'plan') {
+      if (bloomPass.strength > 0.01 && !(isMobileDevice && bloomPass.strength < 0.16)) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+  } finally {
+    inTick = false;
   }
 
-  updateCompassHUD();
-
-  if (state.mode !== 'plan') {
-    if (bloomPass.strength > 0.01 && !(isMobileDevice && bloomPass.strength < 0.16)) {
-      composer.render();
-    } else {
-      renderer.render(scene, camera);
-    }
+  if (needsRender || keepGoing) {
+    rafId = requestAnimationFrame(tick);
   }
 }
 
@@ -932,4 +1151,4 @@ window.addEventListener('unhandledrejection', () => {
 
 syncAllViews();
 setMode('3d');
-animate();
+requestRender();

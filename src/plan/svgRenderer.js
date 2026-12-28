@@ -420,6 +420,53 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
   return out;
 }
 
+export function computePlanViewBox(house, fid, activeUnit = 'all', planPan = {}) {
+  void fid;
+  const scale = 82; // px per meter
+  const ox = 195;
+  const oy = 250;
+  const tx = x => ox + safeNum(x) * scale;
+  const ty = z => oy + safeNum(z) * scale;
+
+  const unitMeta = activeUnit !== 'all' ? (house?.unitsMeta || []).find(u => u.id === activeUnit) : null;
+  const focusBounds = unitMeta
+    ? unitMeta.bounds
+    : (house?.estateBounds || {
+        x1: 0,
+        z1: 0,
+        x2: house?.footprint?.width || 6.2,
+        z2: house?.footprint?.depth || 6.4
+      });
+  const pad = activeUnit === 'all' ? 3.0 : 2.6;
+  const baseW = (focusBounds.x2 - focusBounds.x1 + pad * 2) * scale;
+  const baseH = (focusBounds.z2 - focusBounds.z1 + pad * 2) * scale;
+  const vbW = Math.max(940, baseW);
+  const vbH = Math.max(1040, baseH);
+  const cxPx = tx((focusBounds.x1 + focusBounds.x2) / 2);
+  const cyPx = ty((focusBounds.z1 + focusBounds.z2) / 2);
+  const zoom = Math.max(0.25, Math.min(5, safeNum(planPan?.zoom, 1.0)));
+  const panX = safeNum(planPan?.x, 0);
+  const panY = safeNum(planPan?.y, 0);
+  const vw = vbW / zoom;
+  const vh = vbH / zoom;
+  const vx = cxPx - vw / 2 - panX;
+  const vy = cyPx - vh / 2 - panY;
+
+  return { vx, vy, vw, vh, scale, ox, oy, cxPx, cyPx };
+}
+
+export function updatePlanViewBox(svgEl, state) {
+  if (!svgEl || !state) return null;
+  const vb = computePlanViewBox(
+    state.house,
+    state.floor,
+    state.activeUnit ?? 'all',
+    state.planPan
+  );
+  svgEl.setAttribute('viewBox', `${vb.vx} ${vb.vy} ${vb.vw} ${vb.vh}`);
+  return vb;
+}
+
 export function renderPlanSVG(svgEl, state) {
   const { house, floor: fid, preset, activeUnit = 'all', selectedWallId, planPan, showFurniture, showDimensions, showLabels } = state;
   const floorData = house.floors.find(f => f.id === fid);
@@ -440,30 +487,15 @@ export function renderPlanSVG(svgEl, state) {
     }
   };
 
-  const scale = 82; // px per meter
-  const ox = 195;
-  const oy = 250;
+  const vb = updatePlanViewBox(svgEl, state);
+  const { scale, ox, oy } = vb || computePlanViewBox(house, fid, activeUnit, planPan);
   const tx = x => ox + safeNum(x) * scale;
   const ty = z => oy + safeNum(z) * scale;
 
-  // Dynamic viewBox centered on active unit (or full 4-unit row when 'all')
   const unitMeta = activeUnit !== 'all' ? (house.unitsMeta || []).find(u => u.id === activeUnit) : null;
   const focusBounds = unitMeta
     ? unitMeta.bounds
     : (house.estateBounds || { x1: 0, z1: 0, x2: house.footprint?.width || 6.2, z2: house.footprint?.depth || 6.4 });
-  const pad = activeUnit === 'all' ? 3.0 : 2.6;
-  const baseW = (focusBounds.x2 - focusBounds.x1 + pad * 2) * scale;
-  const baseH = (focusBounds.z2 - focusBounds.z1 + pad * 2) * scale;
-  const vbW = Math.max(940, baseW);
-  const vbH = Math.max(1040, baseH);
-  const cxPx = tx((focusBounds.x1 + focusBounds.x2) / 2);
-  const cyPx = ty((focusBounds.z1 + focusBounds.z2) / 2);
-  const zoom = Math.max(0.25, Math.min(5, safeNum(planPan.zoom, 1.0)));
-  const vw = vbW / zoom;
-  const vh = vbH / zoom;
-  const vx = cxPx - vw / 2 - planPan.x;
-  const vy = cyPx - vh / 2 - planPan.y;
-  svgEl.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
 
   let out = `
     <defs>
@@ -510,16 +542,12 @@ export function renderPlanSVG(svgEl, state) {
     const isSel = selectedWallId === w.id;
     const thickness = w.thickness || 0.14;
     const sw = Math.max(4, thickness * scale);
-    const stroke = w.removed
-      ? '#fca5a5'
-      : isSel
-        ? '#06b6d4'
-        : w.exterior
-          ? '#0f172a'
-          : '#334155';
+    const baseStroke = w.removed ? '#fca5a5' : w.exterior ? '#0f172a' : '#334155';
+    const stroke = isSel ? '#06b6d4' : baseStroke;
+    const selClass = isSel ? ' selected' : '';
     const dash = w.removed ? 'stroke-dasharray="6 5"' : '';
 
-    out += `<line class="wall-svg" data-wall-id="${escapeXml(w.id)}" x1="${tx(w.x1)}" y1="${ty(w.z1)}" x2="${tx(w.x2)}" y2="${ty(w.z2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="square" ${dash}/>`;
+    out += `<line class="wall-svg${selClass}" data-wall-id="${escapeXml(w.id)}" data-base-stroke="${baseStroke}" x1="${tx(w.x1)}" y1="${ty(w.z1)}" x2="${tx(w.x2)}" y2="${ty(w.z2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="square" ${dash}/>`;
 
     if (!w.removed) {
       for (const op of (w.openings || []).filter(o => isActiveInPreset(o, preset))) {

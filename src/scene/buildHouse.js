@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { getMaterial } from '../materials/proceduralMaterials.js';
-import { buildWallMesh } from './wallBuilder.js';
+import { buildWallMesh, resolveWallMaterials } from './wallBuilder.js';
 import {
   addRounded,
   addContactShadow,
@@ -129,10 +129,18 @@ function resolveMaterial(item, preset, fallback = 'white_plaster') {
   return item.materialByPreset?.[preset] || item.material || fallback;
 }
 
+export function resolveUnitElevation(item, floorData, roomMap) {
+  return item?.unitElevation ?? roomMap?.[item?.roomId]?.unitElevation ?? floorData?.elevation;
+}
+
+export function resolveUnitCeilingHeight(item, floorData, roomMap) {
+  return item?.unitCeilingHeight ?? roomMap?.[item?.roomId]?.unitCeilingHeight ?? floorData?.ceilingHeight;
+}
+
 function resolveAnchorY(item, floorData, roomMap) {
   const room = roomMap?.[item.roomId];
-  const fElev = item.unitElevation ?? room?.unitElevation ?? floorData.elevation;
-  const fCeil = room?.unitCeilingHeight ?? floorData.ceilingHeight;
+  const fElev = resolveUnitElevation(item, floorData, roomMap);
+  const fCeil = resolveUnitCeilingHeight(item, floorData, roomMap);
   const base =
     item.anchorY === 'ceiling'
       ? fElev + fCeil
@@ -219,7 +227,7 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
   const fixFrom = layers[stair.fromFloor]?.fixtures;
   if (!fixFrom) return;
 
-  const yFrom = stair.fromElevation ?? fromFloor.elevation;
+  const yFrom = stair.fromElevation ?? resolveUnitElevation(stair, fromFloor, roomMap);
   const yTo = stair.toElevation ?? toFloor.elevation;
   const stairMatKey =
     overrides[stair.roomId]?.stairsMaterial ||
@@ -435,7 +443,14 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
       const uwCeil = layers[uwFloorId]?.ceilings;
       if (!uwFloor || !uwFix || !uwCeil) return;
 
-      const hTo = uwFloor.ceilingHeight;
+      const uwUnitRoom =
+        (uw.roomId && roomMap?.[uw.roomId]) ||
+        (uwFloor.rooms || []).find(r => r.id === stair.roomId || (stair.unitId && r.unitId === stair.unitId));
+      const hTo = resolveUnitCeilingHeight(
+        uw.roomId || !uwUnitRoom ? uw : { ...uw, roomId: uwUnitRoom.id },
+        uwFloor,
+        roomMap
+      );
       const b = uw.bounds;
       const uwW = b.x2 - b.x1;
       const uwD = b.z2 - b.z1;
@@ -563,12 +578,14 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
   const layerKey = fx.params?.mountLayer || fx.layer || 'fixtures';
   const target = floorLayers[layerKey] || floorLayers.fixtures;
 
+  const unitElev = resolveUnitElevation(fx, floorData, roomMap);
+  const unitCeil = resolveUnitCeilingHeight(fx, floorData, roomMap);
   const baseY = resolveAnchorY(fx, floorData, roomMap);
-  const roomBaseY = floorData.elevation + (roomMap[fx.roomId]?.floorOffset || 0);
+  const roomBaseY = unitElev + (roomMap[fx.roomId]?.floorOffset || 0);
   const [x, z] = fx.pos || [0, 0];
   const sz = fx.size || [0, 0, 0];
   const [w, hRaw, d] = sz;
-  const h = fx.heightMode === 'full_height' ? floorData.ceilingHeight - 0.004 : hRaw;
+  const h = fx.heightMode === 'full_height' ? unitCeil - 0.004 : hRaw;
   const matKey = resolveMaterial(fx, preset, 'white_plaster');
   const mats = fx.materials || {};
   const p = fx.params || {};
@@ -624,14 +641,14 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 
     case 'passage_header': {
       const yBottom = p.yBottom ?? 2.04;
-      const hdrH = Math.max(0.2, floorData.ceilingHeight - (yBottom + 0.004));
+      const hdrH = Math.max(0.2, unitCeil - (yBottom + 0.004));
       addBox(
         target,
         w,
         hdrH,
         d,
         x,
-        floorData.elevation + yBottom + hdrH / 2,
+        unitElev + yBottom + hdrH / 2,
         z,
         matKey,
         p.castShadow ?? false
@@ -640,7 +657,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'pipe_group': {
-      const pipeH = fx.heightMode === 'full_height' ? floorData.ceilingHeight : h || floorData.ceilingHeight;
+      const pipeH = fx.heightMode === 'full_height' ? unitCeil : h || unitCeil;
       const t = p.thickness ?? 0.03;
       (Array.isArray(p.positionsZ) ? p.positionsZ.slice(0, 100) : [z]).forEach(pz => {
         addBox(target, t, pipeH, t, x, baseY + pipeH / 2, pz, matKey, false);
@@ -969,8 +986,8 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'sunroom_frame': {
-      const y2 = floorData.elevation;
-      const h2 = floorData.ceilingHeight;
+      const y2 = unitElev;
+      const h2 = unitCeil;
       const gapH = Math.max(0.12, h2 - 1.78);
       const gapY = y2 + 1.78 + gapH / 2;
       addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 0.12, matKey);
@@ -1107,7 +1124,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'fireplace_mantel': {
-      buildFireplaceMantel(target, x, baseY, z, w, d, floorData.ceilingHeight, fx.rotY ?? 0);
+      buildFireplaceMantel(target, x, baseY, z, w, d, unitCeil, fx.rotY ?? 0);
       break;
     }
 
@@ -1152,7 +1169,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'hallway_1a_stairs_up': {
-      buildHallway1aStairsUp(target, x, baseY, z, floorData.ceilingHeight);
+      buildHallway1aStairsUp(target, x, baseY, z, unitCeil);
       break;
     }
 
@@ -1901,8 +1918,8 @@ export function buildHouseScene({
     // Build room floor slabs, ceiling slabs, and practical interior lights
     for (const room of floorData.rooms) {
       const uid = room.unitId || '1b';
-      const roomElev = room.unitElevation ?? floorData.elevation;
-      const roomCeilH = room.unitCeilingHeight ?? floorData.ceilingHeight;
+      const roomElev = resolveUnitElevation(room, floorData, roomMap);
+      const roomCeilH = resolveUnitCeilingHeight(room, floorData, roomMap);
       const yBase = roomElev + (room.floorOffset || 0);
       const effectiveFloorMat = (Object.hasOwn(overrides, room.id) && overrides[room.id]?.floorMaterial) || room.floorMaterial;
 
@@ -1952,6 +1969,7 @@ export function buildHouseScene({
   }
 
   // Build all walls active in the current preset
+  const wallSelectionMap = new Map();
   const wallContext = {
     house,
     preset,
@@ -1964,9 +1982,26 @@ export function buildHouseScene({
     if (!isActiveInPreset(wall, preset)) continue;
     const floorData = floorsById[wall.floor];
     if (!floorData || !layers[wall.floor]) continue;
+    const beforeHitIdx = wallHitMeshes.length;
     const wallGroup = buildWallMesh(wall, floorData, wallContext);
     tagUnit(wallGroup, wall.unitId);
     layers[wall.floor].walls.add(wallGroup);
+
+    const meshes = wallHitMeshes.slice(beforeHitIdx);
+    const isRemoved = !!wall.removed;
+    const { matA: matAKey, matB: matBKey } = resolveWallMaterials(wall, house, preset);
+    const origMats = meshes.map((mesh, idx) => {
+      if (isRemoved) return getMaterial('removed_ghost');
+      if (selectedWallId === wall.id && allowSelectionHighlight) {
+        return getMaterial(idx === 0 ? matAKey : matBKey);
+      }
+      return mesh.material;
+    });
+    wallSelectionMap.set(wall.id, {
+      wallId: wall.id,
+      meshes,
+      origMats
+    });
   }
 
   // Roof caps for Exterior mode (mounted inside houseRoot so roofGroup.visible = isExt works)
@@ -1975,8 +2010,8 @@ export function buildHouseScene({
   for (const rc of house.exterior?.roofCaps || []) {
     const floorData = floorsById[rc.floor];
     if (!floorData) continue;
-    const rcElev = rc.unitElevation ?? floorData.elevation;
-    const ceilH = rc.unitCeilingHeight ?? floorData.ceilingHeight;
+    const rcElev = resolveUnitElevation(rc, floorData, roomMap);
+    const ceilH = resolveUnitCeilingHeight(rc, floorData, roomMap);
     const yBase =
       rc.anchorY === 'floor'
         ? rcElev + (rc.yOffset || 0)
@@ -2033,6 +2068,7 @@ export function buildHouseScene({
     floorRoots,
     roofGroup,
     wallHitMeshes,
+    wallSelectionMap,
     collisionSegments,
     interiorLights,
     exteriorLights,

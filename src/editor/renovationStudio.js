@@ -1,11 +1,79 @@
 import { MATERIAL_OPTIONS, normalizeMaterialKey } from '../materials/proceduralMaterials.js';
 import { resolveWallMaterials } from '../scene/wallBuilder.js';
+import { getUnitMeta } from '../data/composeEstate.js';
 import { MAX_IMPORT_BYTES, parseSafeJson, validateHouseSnapshot } from '../utils/houseValidation.js';
 
 const ALLOWED_OPENING_KEYS = new Set(['offset', 'width', 'height', 'sill']);
+const DESIRED_OPENING_KEY_MAP = {
+  offset: 'desiredOffset',
+  width: 'desiredWidth',
+  height: 'desiredHeight',
+  sill: 'desiredSill'
+};
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+/**
+ * Update floor ceiling height for the active unit (or all units) without lowering
+ * the shared floor.ceilingHeight below other units on the same floor.
+ */
+export function applyFloorCeilingHeight(house, floorId, activeUnit, newHeight) {
+  const floor = (house?.floors || []).find(f => f.id === floorId);
+  if (!floor) return null;
+  const parsed = Number(newHeight);
+  if (!Number.isFinite(parsed)) return null;
+  const clamped = Math.max(1.0, Math.min(5.0, parsed));
+  const isAll = !activeUnit || activeUnit === 'all';
+
+  for (const r of floor.rooms || []) {
+    if (isAll || (r.unitId || '1b') === activeUnit) {
+      r.unitCeilingHeight = clamped;
+    }
+  }
+  for (const w of house.walls || []) {
+    if (w.floor === floorId && (isAll || (w.unitId || '1b') === activeUnit)) {
+      w.height = clamped;
+    }
+  }
+  for (const rc of house.exterior?.roofCaps || []) {
+    if (rc.floor === floorId && (isAll || (rc.unitId || '1b') === activeUnit)) {
+      rc.unitCeilingHeight = clamped;
+    }
+  }
+
+  const rooms = floor.rooms || [];
+  floor.ceilingHeight =
+    rooms.length > 0
+      ? Math.max(...rooms.map(r => r.unitCeilingHeight ?? floor.ceilingHeight))
+      : clamped;
+  return clamped;
+}
+
+/**
+ * Read an opening field respecting preset overrides (`desired*` when preset !== 'current').
+ */
+export function getOpeningFieldValue(op, preset, key) {
+  if (!op || !ALLOWED_OPENING_KEYS.has(key)) return undefined;
+  if (preset && preset !== 'current') {
+    const desKey = DESIRED_OPENING_KEY_MAP[key];
+    if (op[desKey] !== undefined) return op[desKey];
+  }
+  return op[key];
+}
+
+/**
+ * Write an opening field to `desired*` when preset !== 'current', or base field for 'current'.
+ */
+export function setOpeningFieldValue(op, preset, key, val) {
+  if (!op || !ALLOWED_OPENING_KEYS.has(key)) return;
+  if (preset && preset !== 'current') {
+    const desKey = DESIRED_OPENING_KEY_MAP[key];
+    op[desKey] = val;
+  } else {
+    op[key] = val;
+  }
 }
 
 /**
@@ -68,7 +136,9 @@ export class RenovationStudio {
     this.btnToggle.classList.toggle('cyan-active', this.state.renovateOpen);
     if (!this.state.renovateOpen && this.state.selectedWallId) {
       this.state.selectedWallId = null;
-      this.onChange();
+      this.onChange('select');
+    } else if (this.state.renovateOpen) {
+      this.refreshUI();
     }
   }
 
@@ -77,20 +147,53 @@ export class RenovationStudio {
     if (wallId && !this.state.renovateOpen) {
       this.toggleDrawer(true);
     }
-    this.onChange();
+    this.onChange('select');
   }
 
   getSelectedWall() {
     return this.state.house.walls.find(w => w.id === this.state.selectedWallId) || null;
   }
 
+  renderFloorCeilings() {
+    const ceilList = document.getElementById('floor-ceilings-list');
+    if (!ceilList) return;
+    ceilList.replaceChildren();
+    const um = getUnitMeta(this.state.house, this.state.activeUnit);
+    const visibleFloors = (this.state.house?.floors || []).filter(
+      f => !um || um.floors.includes(f.id)
+    );
+    for (const f of visibleFloors) {
+      const row = document.createElement('div');
+      row.className = 'field-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = `${f.label || f.id} Height (m)`;
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = '0.05';
+      inp.min = '1.0';
+      inp.max = '5.0';
+      inp.id = `inp-ceil-${f.id}`;
+      const unitRoom =
+        this.state.activeUnit && this.state.activeUnit !== 'all'
+          ? (f.rooms || []).find(r => (r.unitId || '1b') === this.state.activeUnit)
+          : null;
+      const displayVal = unitRoom?.unitCeilingHeight ?? f.ceilingHeight;
+      inp.value = Number(displayVal).toFixed(2);
+      inp.onchange = () => {
+        const val = parseFloat(inp.value);
+        if (!Number.isFinite(val)) return;
+        this.pushHistory();
+        applyFloorCeilingHeight(this.state.house, f.id, this.state.activeUnit, val);
+        this.onChange();
+      };
+      row.append(lbl, inp);
+      ceilList.appendChild(row);
+    }
+  }
+
   refreshUI() {
     this.updateHistoryButtons();
-
-    for (const f of this.state.house.floors) {
-      const inp = document.getElementById(`inp-ceil-${f.id}`);
-      if (inp) inp.value = f.ceilingHeight.toFixed(2);
-    }
+    this.renderFloorCeilings();
 
     const wall = this.getSelectedWall();
     const noMsg = document.getElementById('no-wall-msg');
@@ -157,12 +260,12 @@ export class RenovationStudio {
       const grid = document.createElement('div');
       grid.className = 'opening-grid';
       const fields = [
-        ['Offset (m)', 'offset', Number(op.offset)],
-        ['Width (m)', 'width', Number(op.width)],
-        ['Height (m)', 'height', Number(op.height)]
+        ['Offset (m)', 'offset', Number(getOpeningFieldValue(op, this.state.preset, 'offset'))],
+        ['Width (m)', 'width', Number(getOpeningFieldValue(op, this.state.preset, 'width'))],
+        ['Height (m)', 'height', Number(getOpeningFieldValue(op, this.state.preset, 'height'))]
       ];
       if (safeType === 'window') {
-        fields.push(['Sill (m)', 'sill', Number(op.sill ?? 0.85)]);
+        fields.push(['Sill (m)', 'sill', Number(getOpeningFieldValue(op, this.state.preset, 'sill') ?? 0.85)]);
       }
 
       for (const [labelText, key, rawVal] of fields) {
@@ -182,7 +285,12 @@ export class RenovationStudio {
           if (!Number.isFinite(num)) return;
           this.pushHistory();
           const minVal = fieldKey === 'sill' ? 0 : 0.05;
-          op[fieldKey] = Math.max(minVal, Math.min(500, num));
+          setOpeningFieldValue(
+            op,
+            this.state.preset,
+            fieldKey,
+            Math.max(minVal, Math.min(500, num))
+          );
           this.onChange();
         };
         label.appendChild(inp);
@@ -251,18 +359,8 @@ export class RenovationStudio {
       }
     });
 
-    // Floor ceiling heights
-    ['0F', '1F', '2F'].forEach(fid => {
-      const inp = document.getElementById(`inp-ceil-${fid}`);
-      if (!inp) return;
-      inp.onchange = e => {
-        const floor = this.state.house.floors.find(f => f.id === fid);
-        if (!floor) return;
-        this.pushHistory();
-        floor.ceilingHeight = Math.max(2.0, Math.min(4.2, parseFloat(e.target.value) || 2.6));
-        this.onChange();
-      };
-    });
+    // Dynamic floor ceiling heights container
+    this.renderFloorCeilings();
 
     // Wall actions
     document.getElementById('btn-toggle-wall-removed').onclick = () => {
