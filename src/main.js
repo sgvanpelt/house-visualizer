@@ -12,6 +12,7 @@ import { createEnvironmentSystem } from './scene/environment.js';
 import { renderPlanSVG } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
 import { RenovationStudio } from './editor/renovationStudio.js';
+import { escapeHtml } from './utils/houseValidation.js';
 
 const houseDataBaseline = composeEstate();
 
@@ -508,8 +509,8 @@ function renderBottomBar() {
     const visible = getVisibleCameraPresets();
     const opts = visible
       .map(({ p, idx }) => {
-        const prefix = state.activeUnit === 'all' ? `[${p.unitId || '1b'}] ` : '';
-        return `<option value="${idx}" ${idx === state.interiorIdx ? 'selected' : ''}>${prefix}${p.label}</option>`;
+        const prefix = state.activeUnit === 'all' ? `[${escapeHtml(p.unitId || '1b')}] ` : '';
+        return `<option value="${Number(idx)}" ${idx === state.interiorIdx ? 'selected' : ''}>${prefix}${escapeHtml(p.label)}</option>`;
       })
       .join('');
     bar.innerHTML = `
@@ -557,7 +558,7 @@ function renderBottomBar() {
     bar.innerHTML = `
       <div class="ctrl-group">
         <button class="btn btn-sm outline" id="e-prev">&lsaquo;</button>
-        <span class="ctrl-label" style="color:var(--text);min-width:130px;text-align:center;">${ep.label}</span>
+        <span class="ctrl-label ext-preset-label">${escapeHtml(ep.label)}</span>
         <button class="btn btn-sm outline" id="e-next">&rsaquo;</button>
       </div>
       <div class="divider"></div>
@@ -895,6 +896,24 @@ function animate() {
     }
   }
 }
+
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  showToast('3D graphics context lost — waiting to restore');
+});
+
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  rebuild3D();
+  showToast('3D graphics context restored');
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error — view console for details');
+});
+
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error — view console for details');
+});
 
 syncAllViews();
 setMode('3d');

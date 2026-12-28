@@ -7,6 +7,24 @@ function isActiveInPreset(item, preset) {
   return !item.presetOnly || item.presetOnly === preset;
 }
 
+function safeNum(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function sanitizeSvgPaint(val, fallback) {
+  if (typeof val !== 'string') return fallback;
+  const trimmed = val.trim();
+  if (
+    /^(?:none|transparent|currentColor|#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|rgba?\(\s*\d{1,3}%?\s*,\s*\d{1,3}%?\s*,\s*\d{1,3}%?(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\))$/.test(
+      trimmed
+    )
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 function escapeXml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -61,8 +79,8 @@ function renderPlanOverlays(overlays, fid, preset, tx, ty, scale) {
   let out = '';
 
   for (const inf of (floorOverlay.infills || []).filter(item => isActiveInPreset(item, preset))) {
-    const fill = escapeXml(inf.fill || '#e2e8f0');
-    const stroke = escapeXml(inf.stroke || 'none');
+    const fill = sanitizeSvgPaint(inf.fill, '#e2e8f0');
+    const stroke = sanitizeSvgPaint(inf.stroke, 'none');
     const strokeWidth = inf.strokeWidth !== undefined ? ` stroke-width="${Number(inf.strokeWidth) || 0}"` : '';
     if (inf.shape === 'polygon' && inf.points?.length >= 3) {
       const pts = inf.points.map(([px, pz]) => `${tx(px)},${ty(pz)}`).join(' ');
@@ -75,7 +93,7 @@ function renderPlanOverlays(overlays, fid, preset, tx, ty, scale) {
 
   for (const dl of (floorOverlay.dashedLines || []).filter(item => isActiveInPreset(item, preset))) {
     if (!dl.from || !dl.to) continue;
-    const stroke = escapeXml(dl.stroke || '#38bdf8');
+    const stroke = sanitizeSvgPaint(dl.stroke, '#38bdf8');
     const strokeWidth = Number(dl.strokeWidth ?? 2) || 2;
     const dash = escapeXml(dl.dash || '4 3');
     out += `<line x1="${tx(dl.from[0])}" y1="${ty(dl.from[1])}" x2="${tx(dl.to[0])}" y2="${ty(dl.to[1])}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" pointer-events="none"/>`;
@@ -85,7 +103,7 @@ function renderPlanOverlays(overlays, fid, preset, tx, ty, scale) {
     if (!ann.pos || !ann.text) continue;
     const anchor = escapeXml(ann.anchor || 'middle');
     const fontSize = Number(ann.fontSize || 9) || 9;
-    const fill = escapeXml(ann.fill || '#0f172a');
+    const fill = sanitizeSvgPaint(ann.fill, '#0f172a');
     const weight = Number(ann.fontWeight || 700) || 700;
     out += `<text x="${tx(ann.pos[0])}" y="${ty(ann.pos[1])}" text-anchor="${anchor}" font-size="${fontSize}" font-weight="${weight}" fill="${fill}">${escapeXml(ann.text)}</text>`;
   }
@@ -190,8 +208,8 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
     } else if (stair.kind === 'threshold_steps') {
       if (stair.fromFloor !== fid || !stair.plan?.bounds) continue;
       const { x1, z1, x2, z2 } = stair.plan.bounds;
-      const fill = escapeXml(stair.plan.fill || '#fef3c7');
-      const stroke = escapeXml(stair.plan.stroke || '#92400e');
+      const fill = sanitizeSvgPaint(stair.plan.fill, '#fef3c7');
+      const stroke = sanitizeSvgPaint(stair.plan.stroke, '#92400e');
       out += `<rect x="${tx(x1)}" y="${ty(z1)}" width="${(x2 - x1) * scale}" height="${(z2 - z1) * scale}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
       if (stair.plan.dividerX !== undefined) {
         out += `<line x1="${tx(stair.plan.dividerX)}" y1="${ty(z1)}" x2="${tx(stair.plan.dividerX)}" y2="${ty(z2)}" stroke="${stroke}" stroke-width="1"/>`;
@@ -232,8 +250,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
     switch (plan.icon) {
       case 'rect':
       case 'rounded_rect': {
-        const fill = escapeXml(plan.fill || '#fff');
-        const stroke = escapeXml(plan.stroke || '#475569');
+        const fill = sanitizeSvgPaint(plan.fill, '#fff');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
         const rxVal = Number(plan.rx !== undefined ? plan.rx : plan.icon === 'rounded_rect' ? 2 : 0) || 0;
         const rxAttr = rxVal ? ` rx="${rxVal}"` : '';
@@ -247,8 +265,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
       }
       case 'circle': {
         const r = plan.radius ?? Math.min(pw, pd) / 2;
-        const fill = escapeXml(plan.fill || '#fff');
-        const stroke = escapeXml(plan.stroke || '#475569');
+        const fill = sanitizeSvgPaint(plan.fill, '#fff');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
         out += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         if (plan.label) {
@@ -279,8 +297,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         out += `<ellipse cx="${tx(px - 0.01)}" cy="${ty(pz)}" rx="${pw * 0.3 * scale}" ry="${pd * 0.22 * scale}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>`;
         break;
       case 'vanity_rect': {
-        const fill = escapeXml(plan.fill || '#fef3c7');
-        const stroke = escapeXml(plan.stroke || '#92400e');
+        const fill = sanitizeSvgPaint(plan.fill, '#fef3c7');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#92400e');
         const sw = Number(plan.strokeWidth ?? 1.2) || 1.2;
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         out += `<rect x="${tx(x0 + pw * 0.17)}" y="${ty(z0 + pd * 0.17)}" width="${pw * 0.62 * scale}" height="${pd * 0.65 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1"/>`;
@@ -310,8 +328,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         break;
       }
       case 'kitchen_sink_hob': {
-        const fill = escapeXml(plan.fill || '#dbeafe');
-        const stroke = escapeXml(plan.stroke || '#1e3a8a');
+        const fill = sanitizeSvgPaint(plan.fill, '#dbeafe');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#1e3a8a');
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         out += `<rect x="${tx(x0 + 0.03)}" y="${ty(z0 + 0.11)}" width="${0.36 * scale}" height="${0.3 * scale}" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1"/>`;
@@ -327,8 +345,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         break;
       }
       case 'sofa_3seat': {
-        const fill = escapeXml(plan.fill || '#fef3c7');
-        const stroke = escapeXml(plan.stroke || '#78350f');
+        const fill = sanitizeSvgPaint(plan.fill, '#fef3c7');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#78350f');
         const sw = Number(plan.strokeWidth ?? 1.2) || 1.2;
         const rx = Number(plan.rx ?? 4) || 0;
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
@@ -368,7 +386,7 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         break;
       }
       case 'dashed_hatch': {
-        const stroke = escapeXml(plan.stroke || '#475569');
+        const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.5) || 1.5;
         const dash = escapeXml(plan.dash || '6 4');
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
@@ -407,8 +425,8 @@ export function renderPlanSVG(svgEl, state) {
   const scale = 82; // px per meter
   const ox = 195;
   const oy = 250;
-  const tx = x => ox + x * scale;
-  const ty = z => oy + z * scale;
+  const tx = x => ox + safeNum(x) * scale;
+  const ty = z => oy + safeNum(z) * scale;
 
   // Dynamic viewBox centered on active unit (or full 4-unit row when 'all')
   const unitMeta = activeUnit !== 'all' ? (house.unitsMeta || []).find(u => u.id === activeUnit) : null;
@@ -422,7 +440,7 @@ export function renderPlanSVG(svgEl, state) {
   const vbH = Math.max(1040, baseH);
   const cxPx = tx((focusBounds.x1 + focusBounds.x2) / 2);
   const cyPx = ty((focusBounds.z1 + focusBounds.z2) / 2);
-  const zoom = planPan.zoom;
+  const zoom = Math.max(0.25, Math.min(5, safeNum(planPan.zoom, 1.0)));
   const vw = vbW / zoom;
   const vh = vbH / zoom;
   const vx = cxPx - vw / 2 - planPan.x;
@@ -440,7 +458,8 @@ export function renderPlanSVG(svgEl, state) {
 
   // Room fills (reads room.planFill string or { current, desired } map)
   for (const r of rooms) {
-    const fill = escapeXml(typeof r.planFill === 'string' ? r.planFill : (r.planFill?.[preset] || '#faf8f3'));
+    const rawFill = typeof r.planFill === 'string' ? r.planFill : r.planFill?.[preset];
+    const fill = sanitizeSvgPaint(rawFill, '#faf8f3');
     if (r.polygon && r.polygon.length >= 3) {
       const pts = r.polygon.map(([px, pz]) => `${tx(px)},${ty(pz)}`).join(' ');
       out += `<polygon points="${pts}" fill="${fill}" stroke="#e2e8f0" stroke-width="1"/>`;

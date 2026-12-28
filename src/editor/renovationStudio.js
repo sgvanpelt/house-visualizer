@@ -1,5 +1,8 @@
 import { MATERIAL_OPTIONS, normalizeMaterialKey } from '../materials/proceduralMaterials.js';
 import { resolveWallMaterials } from '../scene/wallBuilder.js';
+import { MAX_IMPORT_BYTES, parseSafeJson, validateHouseSnapshot } from '../utils/houseValidation.js';
+
+const ALLOWED_OPENING_KEYS = new Set(['offset', 'width', 'height', 'sill']);
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -118,46 +121,75 @@ export class RenovationStudio {
     const fillSelect = (elId, currentVal) => {
       const sel = document.getElementById(elId);
       const normVal = normalizeMaterialKey(currentVal);
-      sel.innerHTML = MATERIAL_OPTIONS.map(
-        ([k, lbl]) => `<option value="${k}" ${k === normVal ? 'selected' : ''}>${lbl}</option>`
-      ).join('');
+      sel.replaceChildren();
+      for (const [k, lbl] of MATERIAL_OPTIONS) {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = lbl;
+        if (k === normVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
     };
     fillSelect('sel-wall-matA', matA);
     fillSelect('sel-wall-matB', matB);
 
     const list = document.getElementById('openings-list');
-    list.innerHTML = '';
+    list.replaceChildren();
     (wall.openings || []).forEach((op, idx) => {
       const div = document.createElement('div');
       div.className = 'opening-item';
-      div.innerHTML = `
-        <div class="opening-head">
-          <span>${op.type.toUpperCase()} #${idx + 1}</span>
-          <button class="btn btn-sm danger" data-del="${idx}">Delete</button>
-        </div>
-        <div class="opening-grid">
-          <label>Offset (m)<input type="number" step="0.05" value="${op.offset.toFixed(2)}" data-k="offset" /></label>
-          <label>Width (m)<input type="number" step="0.05" value="${op.width.toFixed(2)}" data-k="width" /></label>
-          <label>Height (m)<input type="number" step="0.05" value="${op.height.toFixed(2)}" data-k="height" /></label>
-          ${
-            op.type === 'window'
-              ? `<label>Sill (m)<input type="number" step="0.05" value="${(op.sill ?? 0.85).toFixed(2)}" data-k="sill" /></label>`
-              : ''
-          }
-        </div>
-      `;
-      div.querySelector('[data-del]').onclick = () => {
+
+      const head = document.createElement('div');
+      head.className = 'opening-head';
+      const titleSpan = document.createElement('span');
+      const safeType = ['door', 'window', 'passage'].includes(op.type) ? op.type : 'opening';
+      titleSpan.textContent = `${safeType.toUpperCase()} #${idx + 1}`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-sm danger';
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = () => {
         this.pushHistory();
         wall.openings.splice(idx, 1);
         this.onChange();
       };
-      div.querySelectorAll('input').forEach(inp => {
+      head.append(titleSpan, delBtn);
+
+      const grid = document.createElement('div');
+      grid.className = 'opening-grid';
+      const fields = [
+        ['Offset (m)', 'offset', Number(op.offset)],
+        ['Width (m)', 'width', Number(op.width)],
+        ['Height (m)', 'height', Number(op.height)]
+      ];
+      if (safeType === 'window') {
+        fields.push(['Sill (m)', 'sill', Number(op.sill ?? 0.85)]);
+      }
+
+      for (const [labelText, key, rawVal] of fields) {
+        const label = document.createElement('label');
+        label.textContent = labelText;
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = '0.05';
+        inp.min = '0';
+        inp.max = '500';
+        inp.value = Number.isFinite(rawVal) ? rawVal.toFixed(2) : '0.50';
+        inp.dataset.k = key;
         inp.onchange = () => {
+          const fieldKey = inp.dataset.k;
+          if (!ALLOWED_OPENING_KEYS.has(fieldKey)) return;
+          const num = parseFloat(inp.value);
+          if (!Number.isFinite(num)) return;
           this.pushHistory();
-          op[inp.dataset.k] = Math.max(0.05, parseFloat(inp.value) || 0.5);
+          const minVal = fieldKey === 'sill' ? 0 : 0.05;
+          op[fieldKey] = Math.max(minVal, Math.min(500, num));
           this.onChange();
         };
-      });
+        label.appendChild(inp);
+        grid.appendChild(label);
+      }
+
+      div.append(head, grid);
       list.appendChild(div);
     });
   }
@@ -289,11 +321,13 @@ export class RenovationStudio {
     document.getElementById('btn-export-json').onclick = () => {
       const payload = { ...this.state.house, activePreset: this.state.preset };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = 'dutch-bovenwoning-design.json';
+      a.rel = 'noopener';
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.onToast('Exported houseData JSON');
     };
 
@@ -302,50 +336,63 @@ export class RenovationStudio {
     fileInp.onchange = e => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        this.onToast('JSON file exceeds 5 MB limit');
+        fileInp.value = '';
+        return;
+      }
       const reader = new FileReader();
+      reader.onerror = () => {
+        this.onToast('Failed to read JSON file');
+        fileInp.value = '';
+      };
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.floors) && Array.isArray(parsed.walls)) {
-            this.pushHistory();
-            if (!Array.isArray(parsed.stairs) || parsed.stairs.some(s => !s?.kind)) {
-              parsed.stairs = deepClone(this.baselineHouse.stairs || []);
-            }
-            if (!Array.isArray(parsed.fixtures)) {
-              parsed.fixtures = deepClone(this.baselineHouse.fixtures || []);
-            }
-            if (!parsed.planOverlays) {
-              parsed.planOverlays = deepClone(this.baselineHouse.planOverlays || {});
-            }
-            if (!parsed.exterior) {
-              parsed.exterior = deepClone(this.baselineHouse.exterior || {});
-            }
-            // Backfill v1.2 per-room metadata when importing legacy v1.1.0 snapshots
-            const baseRooms = new Map();
-            for (const bf of this.baselineHouse.floors || []) {
-              for (const br of bf.rooms || []) baseRooms.set(br.id, br);
-            }
-            for (const f of parsed.floors) {
-              for (const r of f.rooms || []) {
-                const br = baseRooms.get(r.id);
-                if (!br) continue;
-                if (r.planFill === undefined && br.planFill !== undefined) r.planFill = deepClone(br.planFill);
-                if (r.hasCeilingSlab === undefined && br.hasCeilingSlab !== undefined) r.hasCeilingSlab = br.hasCeilingSlab;
-                if (r.ceilingLight === undefined && br.ceilingLight !== undefined) r.ceilingLight = deepClone(br.ceilingLight);
-              }
-            }
-            this.state.house = parsed;
-            if (parsed.activePreset === 'current' || parsed.activePreset === 'desired') {
-              this.state.preset = parsed.activePreset;
-            }
-            this.state.selectedWallId = null;
-            this.onChange();
-            this.onToast('Imported houseData JSON');
-          } else {
-            this.onToast('Invalid houseData JSON structure');
+          const parsed = parseSafeJson(reader.result);
+          const check = validateHouseSnapshot(parsed);
+          if (!check.ok) {
+            this.onToast(`Invalid JSON: ${check.error}`);
+            return;
           }
-        } catch {
-          this.onToast('Invalid JSON file');
+          const validated = check.data;
+          this.pushHistory();
+          if (!Array.isArray(validated.stairs) || validated.stairs.some(s => !s?.kind)) {
+            validated.stairs = deepClone(this.baselineHouse.stairs || []);
+          }
+          if (!Array.isArray(validated.fixtures)) {
+            validated.fixtures = deepClone(this.baselineHouse.fixtures || []);
+          }
+          if (!validated.planOverlays) {
+            validated.planOverlays = deepClone(this.baselineHouse.planOverlays || {});
+          }
+          if (!validated.exterior) {
+            validated.exterior = deepClone(this.baselineHouse.exterior || {});
+          }
+          // Backfill v1.2 per-room metadata when importing legacy v1.1.0 snapshots
+          const baseRooms = new Map();
+          for (const bf of this.baselineHouse.floors || []) {
+            for (const br of bf.rooms || []) baseRooms.set(br.id, br);
+          }
+          for (const f of validated.floors) {
+            for (const r of f.rooms || []) {
+              const br = baseRooms.get(r.id);
+              if (!br) continue;
+              if (r.planFill === undefined && br.planFill !== undefined) r.planFill = deepClone(br.planFill);
+              if (r.hasCeilingSlab === undefined && br.hasCeilingSlab !== undefined) r.hasCeilingSlab = br.hasCeilingSlab;
+              if (r.ceilingLight === undefined && br.ceilingLight !== undefined) r.ceilingLight = deepClone(br.ceilingLight);
+            }
+          }
+          this.state.house = validated;
+          if (validated.activePreset === 'current' || validated.activePreset === 'desired') {
+            this.state.preset = validated.activePreset;
+          }
+          this.state.selectedWallId = null;
+          this.onChange();
+          this.onToast('Imported houseData JSON');
+        } catch (err) {
+          this.onToast(err instanceof Error && err.message === 'Forbidden property in JSON file'
+            ? 'Rejected JSON containing forbidden properties'
+            : 'Invalid JSON file');
         }
       };
       reader.readAsText(file);
