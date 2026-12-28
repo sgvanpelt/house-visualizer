@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Verify & Redirect GitHub Pages to Vercel
 
 on:
   push:
@@ -43,10 +43,10 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload redirect artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./github-pages
 
   deploy:
     permissions:
@@ -60,6 +60,6 @@ jobs:
     timeout-minutes: 10
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy redirect to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
