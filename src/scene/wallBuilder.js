@@ -11,10 +11,10 @@ export function resolveWallMaterials(wall, house, preset) {
   let matA = wall.manualMatA || wall.sideA || 'white_plaster';
   let matB = wall.manualMatB || wall.sideB || 'white_plaster';
 
-  if (!wall.manualMatA && wall.sideARoom && overrides[wall.sideARoom]?.wallMaterial) {
+  if (!wall.manualMatA && wall.sideARoom && Object.hasOwn(overrides, wall.sideARoom) && overrides[wall.sideARoom]?.wallMaterial) {
     matA = overrides[wall.sideARoom].wallMaterial;
   }
-  if (!wall.manualMatB && wall.sideBRoom && overrides[wall.sideBRoom]?.wallMaterial) {
+  if (!wall.manualMatB && wall.sideBRoom && Object.hasOwn(overrides, wall.sideBRoom) && overrides[wall.sideBRoom]?.wallMaterial) {
     matB = overrides[wall.sideBRoom].wallMaterial;
   }
 
@@ -29,7 +29,7 @@ function resolveOpeningStyle(opening, house, preset) {
     return opening.desiredStyle;
   }
   const overrides = house?.renovationPresets?.[preset]?.roomOverrides || {};
-  if (opening.roomId && overrides[opening.roomId]?.doorStyle) {
+  if (opening.roomId && Object.hasOwn(overrides, opening.roomId) && overrides[opening.roomId]?.doorStyle) {
     return overrides[opening.roomId].doorStyle;
   }
   return opening.style || 'flush_white';
@@ -1149,10 +1149,13 @@ export function buildWallMesh(wall, floorData, context) {
       } else if (style === 'black_string_curtain' || style === 'string_curtain') {
         // Black hanging string curtain on 1.07 Hallway side (+Z local)
         const strMat = getMaterial('black_string');
-        for (let sx = 0.06; sx < ow - 0.04; sx += 0.075) {
+        const safeW = Math.min(50, Math.max(0.1, Number(ow) || 0.9));
+        let strandIter = 0;
+        for (let sx = 0.06; sx < safeW - 0.04 && strandIter < 200; sx += 0.075) {
           const strand = new THREE.Mesh(new THREE.BoxGeometry(0.012, oh - 0.08, 0.012), strMat);
-          strand.position.set(op.offset + sx, oh / 2, halfT - 0.015);
+          strand.position.set(dims.offset + sx, oh / 2, halfT - 0.015);
           group.add(strand);
+          strandIter++;
         }
         // White double French glass doors into 1.08 Sunroom (North/left leaf swung open inward into 1.08, South/right leaf closed)
         const leafW = (ow - 0.08) / 2;
@@ -1190,7 +1193,7 @@ export function buildWallMesh(wall, floorData, context) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(ow, 0.045, 0.05), getMaterial('chrome'));
         rail.position.set(cx, oh - 0.025, 0);
         group.add(rail);
-        const stripCount = Math.max(4, Math.round(ow / 0.17));
+        const stripCount = Math.max(4, Math.min(200, Math.round(ow / 0.17)));
         const stripW = (ow - 0.02) / stripCount;
         const stripBot = 0.35;
         const stripH = Math.max(0.4, oh - 0.04 - stripBot);

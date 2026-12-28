@@ -104,7 +104,7 @@ function addBox(parent, w, h, d, x, y, z, matKey, cast = true) {
 }
 
 function getFloorMap(house) {
-  const map = {};
+  const map = Object.create(null);
   for (const f of house.floors) {
     map[f.id] = f;
   }
@@ -112,7 +112,7 @@ function getFloorMap(house) {
 }
 
 function getRoomMap(house) {
-  const map = {};
+  const map = Object.create(null);
   for (const f of house.floors) {
     for (const r of f.rooms || []) {
       map[r.id] = r;
@@ -226,7 +226,7 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
     resolveMaterial(stair, preset, 'ribbed_beige_carpet');
 
   if (stair.kind === 'straight') {
-    const steps = stair.steps || 13;
+    const steps = Math.max(1, Math.min(100, Math.floor(Number(stair.steps) || 13)));
     const rise = (yTo - yFrom) / steps;
     const sx0 = stair.start?.x ?? 1.72;
     const ex0 = stair.end?.x ?? 3.92;
@@ -283,7 +283,7 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
     const up = stair.upperPreview;
     if (up) {
       const upLayer = layers[up.floor || stair.toFloor]?.fixtures || fixFrom;
-      const count = up.count || 0;
+      const count = Math.max(0, Math.min(100, Math.floor(Number(up.count) || 0)));
       for (let i = 0; i < count; i++) {
         const sx = up.startX + i * up.stepDx;
         const stepTop = yTo - (i + 1) * rise;
@@ -345,7 +345,7 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
   }
 
   if (stair.kind === 'quarter_turn_winder') {
-    const totalSteps = stair.steps || 14;
+    const totalSteps = Math.max(1, Math.min(100, Math.floor(Number(stair.steps) || 14)));
     const rise = (yTo - yFrom) / totalSteps;
     const carpetMat = getMaterial(stairMatKey);
     const runs = stair.runs || {};
@@ -353,7 +353,8 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
 
     if (runs.lowerStraight) {
       const ls = runs.lowerStraight;
-      for (let i = 0; i < ls.count; i++) {
+      const lsCount = Math.max(0, Math.min(100, Math.floor(Number(ls.count) || 0)));
+      for (let i = 0; i < lsCount; i++) {
         const sz = ls.startZ + i * ls.stepDz;
         addBox(
           fixFrom,
@@ -366,22 +367,23 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
           carpetMat
         );
       }
-      stepCursor += ls.count;
+      stepCursor += lsCount;
     }
 
     if (runs.winders) {
-      runs.winders.forEach((pts, idx) => {
+      runs.winders.slice(0, 50).forEach((pts, idx) => {
         const stepIdx = stepCursor + idx;
         fixFrom.add(
           createPolygonExtrude(pts, rise, carpetMat, yFrom + stepIdx * rise, true, true)
         );
       });
-      stepCursor += runs.winders.length;
+      stepCursor += Math.min(50, runs.winders.length);
     }
 
     if (runs.upperStraight) {
       const us = runs.upperStraight;
-      for (let j = 0; j < us.count; j++) {
+      const usCount = Math.max(0, Math.min(100, Math.floor(Number(us.count) || 0)));
+      for (let j = 0; j < usCount; j++) {
         const stepIdx = stepCursor + j;
         const sx = us.startX + j * us.stepDx;
         addBox(
@@ -459,7 +461,8 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
       const ps = uw.previewSteps;
       const riseDown = (yTo - yFrom) / totalSteps;
       if (ps) {
-        for (let i = 0; i < ps.count; i++) {
+        const psCount = Math.max(0, Math.min(100, Math.floor(Number(ps.count) || 0)));
+        for (let i = 0; i < psCount; i++) {
           const sx = ps.startX + i * ps.stepDx;
           const stepTop = yTo - (i + 1) * riseDown;
           addBox(
@@ -512,8 +515,11 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
         const railCx = (bal.x1 + bal.x2) / 2;
         addBox(uwFix, railLen, 0.055, 0.07, railCx, yTo + bal.topRailY, bal.z, bMat);
         addBox(uwFix, railLen, 0.04, 0.06, railCx, yTo + bal.bottomRailY, bal.z, bMat);
-        for (let sx = bal.spindleStartX; sx <= bal.spindleEndX + 1e-4; sx += bal.spindleStep) {
+        const spindleStep = Math.max(0.02, Number(bal.spindleStep) || 0.12);
+        let spindleIter = 0;
+        for (let sx = bal.spindleStartX; sx <= bal.spindleEndX + 1e-4 && spindleIter < 200; sx += spindleStep) {
           addBox(uwFix, 0.028, 0.86, 0.028, sx, yTo + 0.48, bal.z, bMat);
+          spindleIter++;
         }
       }
     }
@@ -636,7 +642,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     case 'pipe_group': {
       const pipeH = fx.heightMode === 'full_height' ? floorData.ceilingHeight : h || floorData.ceilingHeight;
       const t = p.thickness ?? 0.03;
-      (p.positionsZ || [z]).forEach(pz => {
+      (Array.isArray(p.positionsZ) ? p.positionsZ.slice(0, 100) : [z]).forEach(pz => {
         addBox(target, t, pipeH, t, x, baseY + pipeH / 2, pz, matKey, false);
       });
       break;
@@ -1386,7 +1392,7 @@ function addPlanterBed(
     flatShading: true
   });
   shrubMat.userData = { disposable: true };
-  const count = Math.max(2, Math.round(Math.max(w, d) / 0.62));
+  const count = Math.max(2, Math.min(50, Math.round(Math.max(w, d) / 0.62)));
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0 : i / (count - 1) - 0.5;
     const sx = w >= d ? x + t * (w - 0.55) : x;
@@ -1514,7 +1520,8 @@ function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, exterior = {
     if (steppingStones) {
       const ss = steppingStones;
       const [w, h, d] = ss.size;
-      for (let i = 0; i < ss.count; i++) {
+      const ssCount = Math.max(0, Math.min(200, Math.floor(Number(ss.count) || 0)));
+      for (let i = 0; i < ssCount; i++) {
         addBox(
           exteriorEnvGroup,
           w,
@@ -1599,7 +1606,7 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
     const c = sf.cornice;
     addBox(parent, 0.32, 0.22, c.depth, c.x, c.y, c.z, trimMat, true);
     addBox(parent, 0.4, 0.08, c.depth + 0.04, c.x - 0.03, c.y + 0.14, c.z, trimMat, true);
-    const n = c.bracketCount ?? 6;
+    const n = Math.max(0, Math.min(100, Math.floor(Number(c.bracketCount ?? 6) || 0)));
     for (let i = 0; i < n; i++) {
       const bz = c.z - c.depth / 2 + 0.32 + (i / Math.max(1, n - 1)) * (c.depth - 0.64);
       addBox(parent, 0.22, 0.18, 0.09, c.x + 0.06, c.y - 0.16, bz, trimMat, true);
@@ -1897,7 +1904,7 @@ export function buildHouseScene({
       const roomElev = room.unitElevation ?? floorData.elevation;
       const roomCeilH = room.unitCeilingHeight ?? floorData.ceilingHeight;
       const yBase = roomElev + (room.floorOffset || 0);
-      const effectiveFloorMat = overrides[room.id]?.floorMaterial || room.floorMaterial;
+      const effectiveFloorMat = (Object.hasOwn(overrides, room.id) && overrides[room.id]?.floorMaterial) || room.floorMaterial;
 
       if (room.hasFloorSlab !== false) {
         const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);

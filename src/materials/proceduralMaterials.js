@@ -26,8 +26,8 @@ export const MATERIAL_OPTIONS = [
   ['green_corrugated_roof', 'Green Corrugated Roof']
 ];
 
-// Normalize legacy / alternate keys into canonical schema material names
-const MATERIAL_ALIASES = {
+// Normalize legacy / alternate keys into canonical schema material names (null-prototype to avoid prototype lookups)
+const MATERIAL_ALIASES = Object.assign(Object.create(null), {
   red_brick: 'dutch_red_brick',
   navy_panel: 'navy_vertical_panel',
   navy_solid: 'navy_accent_wall',
@@ -43,8 +43,9 @@ const MATERIAL_ALIASES = {
   entry_mat: 'entry_mat_tile',
   rustic_raw_wood: 'beech_wood',
   clean_oak_white_risers: 'oak_wood'
-};
+});
 
+const FALLBACK_CACHE_KEY = '__fallback_default__';
 const materialCache = new Map();
 
 function seededRand(seed) {
@@ -79,8 +80,8 @@ function makeBumpRoughnessPair(w, h, drawBump, drawRough, repX = 1, repY = 1) {
 }
 
 export function normalizeMaterialKey(key) {
-  if (!key) return 'white_plaster';
-  return MATERIAL_ALIASES[key] || key;
+  if (typeof key !== 'string' || !key) return 'white_plaster';
+  return Object.hasOwn(MATERIAL_ALIASES, key) ? MATERIAL_ALIASES[key] : key;
 }
 
 export function getMaterial(rawKey) {
@@ -2563,8 +2564,15 @@ export function getMaterial(rawKey) {
       });
       break;
 
-    default:
-      mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+    default: {
+      if (!materialCache.has(FALLBACK_CACHE_KEY)) {
+        materialCache.set(
+          FALLBACK_CACHE_KEY,
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 })
+        );
+      }
+      return materialCache.get(FALLBACK_CACHE_KEY);
+    }
   }
 
   materialCache.set(id, mat);

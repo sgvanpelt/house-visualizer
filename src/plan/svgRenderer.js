@@ -12,6 +12,21 @@ function safeNum(v, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function safePosNum(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+function sanitizeSvgAnchor(val, fallback = 'middle') {
+  return val === 'start' || val === 'middle' || val === 'end' ? val : fallback;
+}
+
+function sanitizeSvgDash(val, fallback = '4 3') {
+  if (typeof val !== 'string') return fallback;
+  const trimmed = val.trim();
+  return /^[\d.\s,]{1,40}$/.test(trimmed) ? trimmed : fallback;
+}
+
 function sanitizeSvgPaint(val, fallback) {
   if (typeof val !== 'string') return fallback;
   const trimmed = val.trim();
@@ -87,7 +102,7 @@ function renderPlanOverlays(overlays, fid, preset, tx, ty, scale) {
       out += `<polygon points="${pts}" fill="${fill}" stroke="${stroke}"${strokeWidth}/>`;
     } else if (inf.bounds) {
       const { x1, z1, x2, z2 } = inf.bounds;
-      out += `<rect x="${tx(x1)}" y="${ty(z1)}" width="${(x2 - x1) * scale}" height="${(z2 - z1) * scale}" fill="${fill}" stroke="${stroke}"${strokeWidth}/>`;
+      out += `<rect x="${tx(x1)}" y="${ty(z1)}" width="${safePosNum((safeNum(x2) - safeNum(x1)) * scale)}" height="${safePosNum((safeNum(z2) - safeNum(z1)) * scale)}" fill="${fill}" stroke="${stroke}"${strokeWidth}/>`;
     }
   }
 
@@ -95,13 +110,13 @@ function renderPlanOverlays(overlays, fid, preset, tx, ty, scale) {
     if (!dl.from || !dl.to) continue;
     const stroke = sanitizeSvgPaint(dl.stroke, '#38bdf8');
     const strokeWidth = Number(dl.strokeWidth ?? 2) || 2;
-    const dash = escapeXml(dl.dash || '4 3');
+    const dash = sanitizeSvgDash(dl.dash, '4 3');
     out += `<line x1="${tx(dl.from[0])}" y1="${ty(dl.from[1])}" x2="${tx(dl.to[0])}" y2="${ty(dl.to[1])}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-dasharray="${dash}" pointer-events="none"/>`;
   }
 
   for (const ann of (floorOverlay.annotations || []).filter(item => isActiveInPreset(item, preset))) {
     if (!ann.pos || !ann.text) continue;
-    const anchor = escapeXml(ann.anchor || 'middle');
+    const anchor = sanitizeSvgAnchor(ann.anchor, 'middle');
     const fontSize = Number(ann.fontSize || 9) || 9;
     const fill = sanitizeSvgPaint(ann.fill, '#0f172a');
     const weight = Number(ann.fontWeight || 700) || 700;
@@ -116,21 +131,22 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
   for (const stair of (stairs || []).filter(s => isActiveInPreset(s, preset))) {
     if (stair.kind === 'straight') {
       if (stair.fromFloor === fid && stair.start && stair.end && stair.steps) {
-        const halfW = (stair.width ?? stair.stepWidth ?? 0.86) / 2;
+        const stepCount = Math.max(0, Math.min(100, Math.floor(safeNum(stair.steps))));
+        const halfW = safePosNum(stair.width ?? stair.stepWidth, 0.86) / 2;
         const isZ = stair.direction === 'z' || Math.abs(stair.end.z - stair.start.z) > Math.abs(stair.end.x - stair.start.x);
         if (isZ) {
-          const stepDz = stair.steps > 1 ? (stair.end.z - stair.start.z) / (stair.steps - 1) : 0;
+          const stepDz = stepCount > 1 ? (stair.end.z - stair.start.z) / (stepCount - 1) : 0;
           const x1 = stair.start.x - halfW;
           const x2 = stair.start.x + halfW;
-          for (let i = 0; i < stair.steps; i++) {
+          for (let i = 0; i < stepCount; i++) {
             const sy = ty(stair.start.z + i * stepDz);
             out += `<line x1="${tx(x1)}" y1="${sy}" x2="${tx(x2)}" y2="${sy}" stroke="#64748b" stroke-width="1.3"/>`;
           }
         } else {
-          const stepDx = stair.steps > 1 ? (stair.end.x - stair.start.x) / (stair.steps - 1) : 0;
+          const stepDx = stepCount > 1 ? (stair.end.x - stair.start.x) / (stepCount - 1) : 0;
           const z1 = stair.start.z - halfW;
           const z2 = stair.start.z + halfW;
-          for (let i = 0; i < stair.steps; i++) {
+          for (let i = 0; i < stepCount; i++) {
             const sx = tx(stair.start.x + i * stepDx);
             out += `<line x1="${sx}" y1="${ty(z1)}" x2="${sx}" y2="${ty(z2)}" stroke="#64748b" stroke-width="1.3"/>`;
           }
@@ -138,8 +154,8 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
       }
       if (stair.upperPreview?.floor === fid) {
         const up = stair.upperPreview;
-        const halfW = (up.width || stair.width || 0.85) / 2;
-        const count = up.count || 0;
+        const halfW = safePosNum(up.width || stair.width, 0.85) / 2;
+        const count = Math.max(0, Math.min(100, Math.floor(safeNum(up.count))));
         const z1 = up.z - halfW;
         const z2 = up.z + halfW;
         for (let i = 0; i < count; i++) {
@@ -157,10 +173,11 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
       if (stair.fromFloor === fid && stair.runs) {
         const ls = stair.runs.lowerStraight;
         if (ls && ls.count) {
-          const halfW = (ls.width || stair.width || 0.82) / 2;
+          const lsCount = Math.max(0, Math.min(100, Math.floor(safeNum(ls.count))));
+          const halfW = safePosNum(ls.width || stair.width, 0.82) / 2;
           const x1 = ls.x - halfW;
           const x2 = ls.x + halfW;
-          for (let i = 0; i < ls.count; i++) {
+          for (let i = 0; i < lsCount; i++) {
             const sy = ty(ls.startZ + i * ls.stepDz);
             out += `<line x1="${tx(x1)}" y1="${sy}" x2="${tx(x2)}" y2="${sy}" stroke="#64748b" stroke-width="1.2"/>`;
           }
@@ -186,10 +203,11 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
         }
         const ps = well.previewSteps;
         if (ps && ps.count) {
-          const halfW = (ps.width || 0.96) / 2;
+          const psCount = Math.max(0, Math.min(100, Math.floor(safeNum(ps.count))));
+          const halfW = safePosNum(ps.width, 0.96) / 2;
           const z1 = ps.z - halfW;
           const z2 = ps.z + halfW;
-          for (let i = 0; i < ps.count; i++) {
+          for (let i = 0; i < psCount; i++) {
             const sx = tx(ps.startX + i * ps.stepDx);
             out += `<line x1="${sx}" y1="${ty(z1)}" x2="${sx}" y2="${ty(z2)}" stroke="#64748b" stroke-width="1.2"/>`;
           }
@@ -240,10 +258,10 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
     if (!plan || !plan.show || plan.show === 'none') continue;
     if (plan.show === 'furniture' && !showFurniture) continue;
 
-    const px = plan.pos ? plan.pos[0] : f.pos?.[0] ?? 0;
-    const pz = plan.pos ? plan.pos[1] : f.pos?.[1] ?? 0;
-    const pw = plan.size ? plan.size[0] : f.size?.[0] ?? 0;
-    const pd = plan.size ? plan.size[1] : f.size?.[2] ?? 0;
+    const px = safeNum(plan.pos ? plan.pos[0] : f.pos?.[0], 0);
+    const pz = safeNum(plan.pos ? plan.pos[1] : f.pos?.[1], 0);
+    const pw = safePosNum(plan.size ? plan.size[0] : f.size?.[0], 0);
+    const pd = safePosNum(plan.size ? plan.size[1] : f.size?.[2], 0);
     const x0 = px - pw / 2;
     const z0 = pz - pd / 2;
 
@@ -255,7 +273,7 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
         const rxVal = Number(plan.rx !== undefined ? plan.rx : plan.icon === 'rounded_rect' ? 2 : 0) || 0;
         const rxAttr = rxVal ? ` rx="${rxVal}"` : '';
-        const dashAttr = plan.dash ? ` stroke-dasharray="${escapeXml(plan.dash)}"` : '';
+        const dashAttr = plan.dash ? ` stroke-dasharray="${sanitizeSvgDash(plan.dash)}"` : '';
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}"${rxAttr} fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dashAttr}/>`;
         if (plan.label) {
           const fs = Number(plan.labelSize || 8.5) || 8.5;
@@ -388,7 +406,7 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
       case 'dashed_hatch': {
         const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.5) || 1.5;
-        const dash = escapeXml(plan.dash || '6 4');
+        const dash = sanitizeSvgDash(plan.dash, '6 4');
         out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
         if (plan.label) {
           out += `<text x="${tx(px)}" y="${ty(pz) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${escapeXml(plan.label)}</text>`;

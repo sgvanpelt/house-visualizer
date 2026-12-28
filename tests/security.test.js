@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { composeEstate } from '../src/data/composeEstate.js';
+import { getMaterial, normalizeMaterialKey } from '../src/materials/proceduralMaterials.js';
 import { escapeHtml, parseSafeJson, validateHouseSnapshot } from '../src/utils/houseValidation.js';
 
 describe('security helpers: escapeHtml', () => {
@@ -152,5 +153,132 @@ describe('security helpers: parseSafeJson & validateHouseSnapshot', () => {
     expect(mockSvg.innerHTML).not.toContain('evil.example');
     expect(mockSvg.innerHTML).not.toContain('<script>');
     expect(mockSvg.innerHTML).toContain('fill="#faf8f3"');
+  });
+
+  it('rejects infinite-loop balustrade spindleStep and huge stair/exterior loop counts (AUD-01)', () => {
+    const zeroStep = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      stairs: [
+        {
+          id: 's1',
+          kind: 'quarter_turn_winder',
+          fromFloor: '1F',
+          toFloor: '1F',
+          steps: 14,
+          upperWell: {
+            balustrade: { spindleStep: 0, spindleStartX: 0, spindleEndX: 2 }
+          }
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(zeroStep).ok).toBe(false);
+
+    const hugeSteps = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      stairs: [{ id: 's1', kind: 'straight', fromFloor: '1F', toFloor: '1F', steps: 1e9 }]
+    };
+    expect(validateHouseSnapshot(hugeSteps).ok).toBe(false);
+
+    const hugePlanter = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      exterior: { planters: [{ pos: [0, 0], size: [1e9, 1] }] }
+    };
+    expect(validateHouseSnapshot(hugePlanter).ok).toBe(false);
+
+    const hugeStones = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      exterior: { courtyard: { steppingStones: { count: 99999 } } }
+    };
+    expect(validateHouseSnapshot(hugeStones).ok).toBe(false);
+
+    const hugeBrackets = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      exterior: { streetFacade: { cornice: { bracketCount: 99999 } } }
+    };
+    expect(validateHouseSnapshot(hugeBrackets).ok).toBe(false);
+  });
+
+  it('rejects malicious Desired-preset opening overrides (AUD-02)', () => {
+    const badDesired = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [
+        {
+          id: 'w1',
+          floor: '1F',
+          x1: 0,
+          z1: 0,
+          x2: 3,
+          z2: 0,
+          openings: [
+            {
+              id: 'op1',
+              type: 'passage',
+              offset: 0.5,
+              width: 0.9,
+              height: 2.0,
+              desiredWidth: 1e8
+            }
+          ]
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(badDesired).ok).toBe(false);
+  });
+
+  it('prevents Object.prototype alias lookups and unbounded materialCache growth (AUD-05)', () => {
+    expect(normalizeMaterialKey('toString')).toBe('toString');
+    expect(typeof normalizeMaterialKey('toString')).toBe('string');
+    expect(normalizeMaterialKey('valueOf')).toBe('valueOf');
+    expect(normalizeMaterialKey(123)).toBe('white_plaster');
+
+    const m1 = getMaterial('unknown_attacker_key_1');
+    const m2 = getMaterial('unknown_attacker_key_2');
+    expect(m1).toBe(m2);
+  });
+
+  it('caps stair loops and allowlists SVG anchor/dash attributes in renderPlanSVG (AUD-01/AUD-06)', async () => {
+    const { renderPlanSVG } = await import('../src/plan/svgRenderer.js');
+    const mockSvg = { attrs: {}, innerHTML: '', setAttribute(k, v) { this.attrs[k] = v; } };
+    renderPlanSVG(mockSvg, {
+      house: {
+        floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7, rooms: [] }],
+        walls: [],
+        stairs: [
+          {
+            id: 's1',
+            kind: 'straight',
+            fromFloor: '1F',
+            toFloor: '1F',
+            start: { x: 0, z: 0 },
+            end: { x: 2, z: 0 },
+            steps: 1e9
+          }
+        ],
+        fixtures: [],
+        planOverlays: {
+          '1F': {
+            dashedLines: [{ from: [0, 0], to: [1, 1], dash: 'evil-dash' }],
+            annotations: [{ pos: [1, 1], text: 'hi', anchor: 'invalid-anchor' }]
+          }
+        }
+      },
+      floor: '1F',
+      preset: 'current',
+      activeUnit: 'all',
+      selectedWallId: null,
+      planPan: { x: 0, y: 0, zoom: 1 },
+      showFurniture: false,
+      showDimensions: false,
+      showLabels: false
+    });
+    const lineCount = (mockSvg.innerHTML.match(/<line /g) || []).length;
+    expect(lineCount).toBeLessThanOrEqual(105);
+    expect(mockSvg.innerHTML).toContain('stroke-dasharray="4 3"');
+    expect(mockSvg.innerHTML).toContain('text-anchor="middle"');
   });
 });

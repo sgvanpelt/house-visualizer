@@ -12,7 +12,6 @@ import { createEnvironmentSystem } from './scene/environment.js';
 import { renderPlanSVG } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
 import { RenovationStudio } from './editor/renovationStudio.js';
-import { escapeHtml } from './utils/houseValidation.js';
 
 const houseDataBaseline = composeEstate();
 
@@ -383,10 +382,13 @@ function setMode(newMode) {
       orbit.enabled = true;
       camera.fov = 46;
       camera.updateProjectionMatrix();
-      const ep = state.house.exteriorPresets[state.exteriorIdx];
-      camera.position.set(...ep.pos);
-      orbit.target.set(...ep.target);
-      orbit.update();
+      const presets = state.house.exteriorPresets || [];
+      const ep = presets[state.exteriorIdx] || presets[0];
+      if (ep) {
+        camera.position.set(...ep.pos);
+        orbit.target.set(...ep.target);
+        orbit.update();
+      }
     } else if (newMode === 'interior' || newMode === 'walk') {
       orbit.enabled = false;
       camera.fov = 66;
@@ -415,161 +417,167 @@ function formatHour(h) {
   return `${h12}:${mn < 10 ? '0' : ''}${mn} ${suffix}`;
 }
 
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function makeDivider() {
+  return el('div', 'divider');
+}
+
+function makeToggleChip(label, isOn, onClick) {
+  const btn = el('button', isOn ? 'toggle-chip on' : 'toggle-chip', label);
+  btn.onclick = onClick;
+  return btn;
+}
+
+function makeBtn(label, className, onClick) {
+  const btn = el('button', className, label);
+  btn.onclick = onClick;
+  return btn;
+}
+
+function makeTimeControl() {
+  const label = el('span', 'ctrl-label', formatHour(state.hour));
+  const slider = el('input', 'time-slider');
+  slider.type = 'range';
+  slider.min = '6';
+  slider.max = '22';
+  slider.step = '0.5';
+  slider.value = String(state.hour);
+  slider.oninput = e => {
+    state.hour = parseFloat(e.target.value);
+    applyVisibilityAndLighting();
+    label.textContent = formatHour(state.hour);
+  };
+  return [label, slider];
+}
+
 function renderBottomBar() {
   const bar = document.getElementById('bottombar');
+  bar.replaceChildren();
 
   if (state.mode === 'plan') {
-    bar.innerHTML = `
-      <div class="ctrl-group">
-        <button class="toggle-chip ${state.showFurniture ? 'on' : ''}" id="t-furn">Furniture</button>
-        <button class="toggle-chip ${state.showDimensions ? 'on' : ''}" id="t-dim">Dimensions</button>
-        <button class="toggle-chip ${state.showLabels ? 'on' : ''}" id="t-lbl">Labels</button>
-      </div>
-      <div class="divider"></div>
-      <div class="ctrl-group">
-        <button class="btn btn-sm outline" id="z-out">&minus;</button>
-        <span class="ctrl-label">${Math.round(state.planPan.zoom * 100)}%</span>
-        <button class="btn btn-sm outline" id="z-in">+</button>
-        <button class="btn btn-sm outline" id="z-rst">Reset</button>
-      </div>
-      <span class="hint-badge">Click any wall to edit</span>
-    `;
     const svgEl = document.getElementById('plan-svg');
-    bar.querySelector('#t-furn').onclick = () => {
-      state.showFurniture = !state.showFurniture;
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
-    bar.querySelector('#t-dim').onclick = () => {
-      state.showDimensions = !state.showDimensions;
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
-    bar.querySelector('#t-lbl').onclick = () => {
-      state.showLabels = !state.showLabels;
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
-    bar.querySelector('#z-out').onclick = () => {
-      state.planPan.zoom = Math.max(0.5, state.planPan.zoom - 0.15);
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
-    bar.querySelector('#z-in').onclick = () => {
-      state.planPan.zoom = Math.min(2.6, state.planPan.zoom + 0.15);
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
-    bar.querySelector('#z-rst').onclick = () => {
-      state.planPan = { x: 0, y: 0, zoom: 1.0 };
-      renderPlanSVG(svgEl, state);
-      renderBottomBar();
-    };
+    const g1 = el('div', 'ctrl-group');
+    g1.append(
+      makeToggleChip('Furniture', state.showFurniture, () => {
+        state.showFurniture = !state.showFurniture;
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      }),
+      makeToggleChip('Dimensions', state.showDimensions, () => {
+        state.showDimensions = !state.showDimensions;
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      }),
+      makeToggleChip('Labels', state.showLabels, () => {
+        state.showLabels = !state.showLabels;
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      })
+    );
+
+    const g2 = el('div', 'ctrl-group');
+    g2.append(
+      makeBtn('−', 'btn btn-sm outline', () => {
+        state.planPan.zoom = Math.max(0.5, state.planPan.zoom - 0.15);
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      }),
+      el('span', 'ctrl-label', `${Math.round(state.planPan.zoom * 100)}%`),
+      makeBtn('+', 'btn btn-sm outline', () => {
+        state.planPan.zoom = Math.min(2.6, state.planPan.zoom + 0.15);
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      }),
+      makeBtn('Reset', 'btn btn-sm outline', () => {
+        state.planPan = { x: 0, y: 0, zoom: 1.0 };
+        renderPlanSVG(svgEl, state);
+        renderBottomBar();
+      })
+    );
+
+    bar.append(g1, makeDivider(), g2, el('span', 'hint-badge', 'Click any wall to edit'));
   } else if (state.mode === '3d') {
-    bar.innerHTML = `
-      <div class="ctrl-group">
-        <button class="toggle-chip ${state.showFurniture ? 'on' : ''}" id="t-furn">Furniture</button>
-        <button class="toggle-chip ${state.showBothFloors ? 'on' : ''}" id="t-both">All Floors</button>
-        <button class="toggle-chip ${state.showCeilings ? 'on' : ''}" id="t-ceil">Ceilings</button>
-        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
-      </div>
-      <div class="divider"></div>
-      <div class="ctrl-group">
-        <span class="ctrl-label">${formatHour(state.hour)}</span>
-        <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
-      </div>
-      <span class="hint-badge">Drag to orbit &middot; WASD to pan &middot; Click wall to edit</span>
-    `;
-    bar.querySelector('#t-furn').onclick = () => {
-      state.showFurniture = !state.showFurniture;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-both').onclick = () => {
-      state.showBothFloors = !state.showBothFloors;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-ceil').onclick = () => {
-      state.showCeilings = !state.showCeilings;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-comp').onclick = () => {
-      state.showCompass = !state.showCompass;
-      updateCompassHUD();
-      renderBottomBar();
-    };
-    bar.querySelector('#s-time').oninput = e => {
-      state.hour = parseFloat(e.target.value);
-      applyVisibilityAndLighting();
-      e.target.previousElementSibling.textContent = formatHour(state.hour);
-    };
+    const g1 = el('div', 'ctrl-group');
+    g1.append(
+      makeToggleChip('Furniture', state.showFurniture, () => {
+        state.showFurniture = !state.showFurniture;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('All Floors', state.showBothFloors, () => {
+        state.showBothFloors = !state.showBothFloors;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('Ceilings', state.showCeilings, () => {
+        state.showCeilings = !state.showCeilings;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('Compass', state.showCompass, () => {
+        state.showCompass = !state.showCompass;
+        updateCompassHUD();
+        renderBottomBar();
+      })
+    );
+
+    const g2 = el('div', 'ctrl-group');
+    g2.append(...makeTimeControl());
+
+    bar.append(g1, makeDivider(), g2, el('span', 'hint-badge', 'Drag to orbit · WASD to pan · Click wall to edit'));
   } else if (state.mode === 'interior' || state.mode === 'walk') {
     const visible = getVisibleCameraPresets();
-    const opts = visible
-      .map(({ p, idx }) => {
-        const prefix = state.activeUnit === 'all' ? `[${escapeHtml(p.unitId || '1b')}] ` : '';
-        return `<option value="${Number(idx)}" ${idx === state.interiorIdx ? 'selected' : ''}>${prefix}${escapeHtml(p.label)}</option>`;
-      })
-      .join('');
-    bar.innerHTML = `
-      <div class="ctrl-group">
-        <button class="btn btn-sm outline" id="p-prev">&lsaquo;</button>
-        <select class="hud-select" id="p-sel">${opts}</select>
-        <button class="btn btn-sm outline" id="p-next">&rsaquo;</button>
-      </div>
-      <div class="divider"></div>
-      <div class="ctrl-group">
-        <button class="toggle-chip ${state.showFurniture ? 'on' : ''}" id="t-furn">Furniture</button>
-        <button class="toggle-chip ${state.showFog ? 'on' : ''}" id="t-fog">Fog</button>
-        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
-        <span class="ctrl-label">${formatHour(state.hour)}</span>
-        <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
-      </div>
-      <span class="hint-badge">${state.mode === 'walk' ? 'WASD / Joystick + Drag to look' : 'Drag to look 360°'}</span>
-    `;
-    bar.querySelector('#p-prev').onclick = () => stepVisibleInteriorPreset(-1);
-    bar.querySelector('#p-next').onclick = () => stepVisibleInteriorPreset(1);
-    bar.querySelector('#p-sel').onchange = e => applyInteriorPreset(parseInt(e.target.value, 10));
-    bar.querySelector('#t-furn').onclick = () => {
-      state.showFurniture = !state.showFurniture;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-fog').onclick = () => {
-      state.showFog = !state.showFog;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-comp').onclick = () => {
-      state.showCompass = !state.showCompass;
-      updateCompassHUD();
-      renderBottomBar();
-    };
-    bar.querySelector('#s-time').oninput = e => {
-      state.hour = parseFloat(e.target.value);
-      applyVisibilityAndLighting();
-      e.target.previousElementSibling.textContent = formatHour(state.hour);
-    };
+    const sel = el('select', 'hud-select');
+    for (const { p, idx } of visible) {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      const prefix = state.activeUnit === 'all' ? `[${p.unitId || '1b'}] ` : '';
+      opt.textContent = `${prefix}${p.label}`;
+      if (idx === state.interiorIdx) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = e => applyInteriorPreset(parseInt(e.target.value, 10));
+
+    const g1 = el('div', 'ctrl-group');
+    g1.append(
+      makeBtn('‹', 'btn btn-sm outline', () => stepVisibleInteriorPreset(-1)),
+      sel,
+      makeBtn('›', 'btn btn-sm outline', () => stepVisibleInteriorPreset(1))
+    );
+
+    const g2 = el('div', 'ctrl-group');
+    g2.append(
+      makeToggleChip('Furniture', state.showFurniture, () => {
+        state.showFurniture = !state.showFurniture;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('Fog', state.showFog, () => {
+        state.showFog = !state.showFog;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('Compass', state.showCompass, () => {
+        state.showCompass = !state.showCompass;
+        updateCompassHUD();
+        renderBottomBar();
+      }),
+      ...makeTimeControl()
+    );
+
+    const hint = state.mode === 'walk' ? 'WASD / Joystick + Drag to look' : 'Drag to look 360°';
+    bar.append(g1, makeDivider(), g2, el('span', 'hint-badge', hint));
   } else if (state.mode === 'exterior') {
     const presets = state.house.exteriorPresets || [];
     const ep = presets[state.exteriorIdx] || { label: 'Exterior' };
-    bar.innerHTML = `
-      <div class="ctrl-group">
-        <button class="btn btn-sm outline" id="e-prev">&lsaquo;</button>
-        <span class="ctrl-label ext-preset-label">${escapeHtml(ep.label)}</span>
-        <button class="btn btn-sm outline" id="e-next">&rsaquo;</button>
-      </div>
-      <div class="divider"></div>
-      <div class="ctrl-group">
-        <button class="toggle-chip ${state.showFog ? 'on' : ''}" id="t-fog">Fog</button>
-        <button class="toggle-chip ${state.showCompass ? 'on' : ''}" id="t-comp">Compass</button>
-        <span class="ctrl-label">${formatHour(state.hour)}</span>
-        <input type="range" class="time-slider" id="s-time" min="6" max="22" step="0.5" value="${state.hour}" />
-      </div>
-    `;
     const jumpExt = idx => {
+      if (!presets.length) return;
       state.exteriorIdx = ((idx % presets.length) + presets.length) % presets.length;
       const p = presets[state.exteriorIdx];
       camera.position.set(...p.pos);
@@ -577,23 +585,30 @@ function renderBottomBar() {
       orbit.update();
       renderBottomBar();
     };
-    bar.querySelector('#e-prev').onclick = () => jumpExt(state.exteriorIdx - 1);
-    bar.querySelector('#e-next').onclick = () => jumpExt(state.exteriorIdx + 1);
-    bar.querySelector('#t-fog').onclick = () => {
-      state.showFog = !state.showFog;
-      applyVisibilityAndLighting();
-      renderBottomBar();
-    };
-    bar.querySelector('#t-comp').onclick = () => {
-      state.showCompass = !state.showCompass;
-      updateCompassHUD();
-      renderBottomBar();
-    };
-    bar.querySelector('#s-time').oninput = e => {
-      state.hour = parseFloat(e.target.value);
-      applyVisibilityAndLighting();
-      e.target.previousElementSibling.textContent = formatHour(state.hour);
-    };
+
+    const g1 = el('div', 'ctrl-group');
+    g1.append(
+      makeBtn('‹', 'btn btn-sm outline', () => jumpExt(state.exteriorIdx - 1)),
+      el('span', 'ctrl-label ext-preset-label', ep.label),
+      makeBtn('›', 'btn btn-sm outline', () => jumpExt(state.exteriorIdx + 1))
+    );
+
+    const g2 = el('div', 'ctrl-group');
+    g2.append(
+      makeToggleChip('Fog', state.showFog, () => {
+        state.showFog = !state.showFog;
+        applyVisibilityAndLighting();
+        renderBottomBar();
+      }),
+      makeToggleChip('Compass', state.showCompass, () => {
+        state.showCompass = !state.showCompass;
+        updateCompassHUD();
+        renderBottomBar();
+      }),
+      ...makeTimeControl()
+    );
+
+    bar.append(g1, makeDivider(), g2);
   }
 }
 

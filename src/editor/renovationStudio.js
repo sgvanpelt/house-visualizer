@@ -280,9 +280,9 @@ export class RenovationStudio {
       document.getElementById(`inp-wall-${coord}`).onchange = e => {
         const wall = this.getSelectedWall();
         const val = parseFloat(e.target.value);
-        if (!wall || Number.isNaN(val)) return;
+        if (!wall || !Number.isFinite(val)) return;
         this.pushHistory();
-        wall[coord] = Number(val.toFixed(3));
+        wall[coord] = Number(Math.max(-500, Math.min(500, val)).toFixed(3));
         this.onChange();
       };
     });
@@ -367,6 +367,15 @@ export class RenovationStudio {
           }
           if (!validated.exterior) {
             validated.exterior = deepClone(this.baselineHouse.exterior || {});
+          }
+          if (!Array.isArray(validated.exteriorPresets) || validated.exteriorPresets.length === 0) {
+            validated.exteriorPresets = deepClone(this.baselineHouse.exteriorPresets || []);
+          }
+          if (!Array.isArray(validated.cameraPresets) || validated.cameraPresets.length === 0) {
+            validated.cameraPresets = deepClone(this.baselineHouse.cameraPresets || []);
+          }
+          if (!validated.renovationPresets) {
+            validated.renovationPresets = deepClone(this.baselineHouse.renovationPresets || {});
           }
           // Backfill v1.2 per-room metadata when importing legacy v1.1.0 snapshots
           const baseRooms = new Map();
