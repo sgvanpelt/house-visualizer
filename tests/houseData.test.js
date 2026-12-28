@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { composeEstate, getUnitMeta, estateManifest, UNIT_DATA } from '../src/data/composeEstate.js';
+import {
+  composeEstate,
+  composeFullEstate,
+  ensureUnitLoaded,
+  getUnitMeta,
+  mergeLoadedUnitIntoBaseline,
+  estateManifest,
+  UNIT_DATA
+} from '../src/data/composeEstate.js';
 
-const houseData = composeEstate();
+const initialHouseData = composeEstate();
+const houseData = await composeFullEstate();
 
 const VALID_OPENING_TYPES = new Set(['door', 'window', 'passage']);
 const VALID_PRESETS = new Set(Object.keys(houseData.renovationPresets || {}));
@@ -43,6 +52,28 @@ function expectMaterialStrings(obj) {
 }
 
 describe('composed estate structural & referential integrity', () => {
+  it('boots synchronously with 1b only and lazy-loads additional units idempotently', async () => {
+    expect(initialHouseData.loadedUnits).toBeInstanceOf(Set);
+    expect([...initialHouseData.loadedUnits]).toEqual(['1b']);
+    expect(initialHouseData.unitsMeta.map(u => u.id)).toEqual(['1b']);
+
+    const wallCountBefore = initialHouseData.walls.length;
+    await ensureUnitLoaded(initialHouseData, '1a');
+    expect(initialHouseData.loadedUnits.has('1a')).toBe(true);
+    expect(initialHouseData.unitsMeta.map(u => u.id).sort()).toEqual(['1a', '1b']);
+    const wallCountWith1a = initialHouseData.walls.length;
+    expect(wallCountWith1a).toBeGreaterThan(wallCountBefore);
+
+    // Idempotent re-load should not duplicate walls/rooms/fixtures
+    await ensureUnitLoaded(initialHouseData, '1a');
+    expect(initialHouseData.walls.length).toBe(wallCountWith1a);
+
+    const baselineClone = composeEstate(estateManifest, { '1b': UNIT_DATA['1b'] });
+    await mergeLoadedUnitIntoBaseline(baselineClone, '1c');
+    expect(baselineClone.loadedUnits.has('1c')).toBe(true);
+    expect(baselineClone.unitsMeta.map(u => u.id).sort()).toEqual(['1b', '1c']);
+  });
+
   it('defines schemaVersion 2.0.0, all 4 real-life units, and positive footprint dimensions', () => {
     expect(houseData.schemaVersion).toBe('2.0.0');
     expect(houseData.units).toBe('meters');

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { getMaterial } from '../materials/proceduralMaterials.js';
+import { getCachedStandardMaterial, getMaterial } from '../materials/proceduralMaterials.js';
 import { buildWallMesh, resolveWallMaterials } from './wallBuilder.js';
+import { batchFloorLayerGroups, createInstancedGroup } from './geometryBatcher.js';
 import {
   addRounded,
   addContactShadow,
@@ -244,16 +245,28 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
     const isZ = stair.direction === 'z' || Math.abs(ez0 - sz0) > Math.abs(ex0 - sx0);
     const treadD = stair.treadDepth ?? (isZ ? Math.abs(ez0 - sz0) / Math.max(1, steps - 1) : 0.19);
 
+    const treadMatrices = [];
     for (let i = 0; i < steps; i++) {
       const t = i / Math.max(1, steps - 1);
       const sx = sx0 + t * (ex0 - sx0);
       const sz = sz0 + t * (ez0 - sz0);
       const sy = yFrom + (i + 0.5) * rise;
-      if (isZ) {
-        addBox(fixFrom, sw0, rise, treadD, sx, sy, sz, stairMatKey);
-      } else {
-        addBox(fixFrom, treadD, rise, sw0, sx, sy, sz, stairMatKey);
+      treadMatrices.push(new THREE.Matrix4().makeTranslation(sx, sy, sz));
+    }
+    if (treadMatrices.length > 0) {
+      const treadW = isZ ? sw0 : treadD;
+      const treadDVal = isZ ? treadD : sw0;
+      const treadGeo = new THREE.BoxGeometry(treadW, rise, treadDVal);
+      if (WORLD_TILED_MATS.has(stairMatKey)) {
+        applyWorldUVs(treadGeo, treadW, rise, treadDVal, 1.0);
       }
+      fixFrom.add(
+        createInstancedGroup(treadGeo, getMaterial(stairMatKey), treadMatrices, {
+          castShadow: true,
+          receiveShadow: true,
+          name: `stair_treads_${stair.id || 'straight'}`
+        })
+      );
     }
 
     const tl = stair.topLanding;
@@ -292,18 +305,20 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
     if (up) {
       const upLayer = layers[up.floor || stair.toFloor]?.fixtures || fixFrom;
       const count = Math.max(0, Math.min(100, Math.floor(Number(up.count) || 0)));
+      const upMatrices = [];
       for (let i = 0; i < count; i++) {
         const sx = up.startX + i * up.stepDx;
         const stepTop = yTo - (i + 1) * rise;
-        addBox(
-          upLayer,
-          up.treadDepth,
-          rise,
-          up.width,
-          sx,
-          stepTop + rise / 2 - 0.002,
-          up.z,
-          up.material || stairMatKey
+        upMatrices.push(new THREE.Matrix4().makeTranslation(sx, stepTop + rise / 2 - 0.002, up.z));
+      }
+      if (upMatrices.length > 0) {
+        upLayer.add(
+          createInstancedGroup(
+            new THREE.BoxGeometry(up.treadDepth, rise, up.width),
+            getMaterial(up.material || stairMatKey),
+            upMatrices,
+            { castShadow: true, receiveShadow: true, name: `stair_upper_preview_${stair.id || 'straight'}` }
+          )
         );
       }
       if (up.northLedge) {
@@ -532,9 +547,20 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
         addBox(uwFix, railLen, 0.04, 0.06, railCx, yTo + bal.bottomRailY, bal.z, bMat);
         const spindleStep = Math.max(0.02, Number(bal.spindleStep) || 0.12);
         let spindleIter = 0;
+        const spindleMatrices = [];
         for (let sx = bal.spindleStartX; sx <= bal.spindleEndX + 1e-4 && spindleIter < 200; sx += spindleStep) {
-          addBox(uwFix, 0.028, 0.86, 0.028, sx, yTo + 0.48, bal.z, bMat);
+          spindleMatrices.push(new THREE.Matrix4().makeTranslation(sx, yTo + 0.48, bal.z));
           spindleIter++;
+        }
+        if (spindleMatrices.length > 0) {
+          uwFix.add(
+            createInstancedGroup(
+              new THREE.BoxGeometry(0.028, 0.86, 0.028),
+              getMaterial(bMat),
+              spindleMatrices,
+              { castShadow: true, receiveShadow: true, name: `stair_spindles_${stair.id || 'winder'}` }
+            )
+          );
         }
       }
     }
@@ -615,7 +641,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       );
       mesh.position.set(x, baseY + ch / 2, z);
       mesh.castShadow = p.castShadow ?? true;
-      mesh.receiveShadow = p.receiveShadow ?? false;
+      mesh.receiveShadow = p.receiveShadow ?? true;
       target.add(mesh);
       break;
     }
@@ -630,6 +656,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       if (p.axis === 'x') mesh.rotation.z = Math.PI / 2;
       else if (p.axis === 'z') mesh.rotation.x = Math.PI / 2;
       mesh.position.set(x, baseY, z);
+      mesh.receiveShadow = true;
       target.add(mesh);
       break;
     }
@@ -659,9 +686,21 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     case 'pipe_group': {
       const pipeH = fx.heightMode === 'full_height' ? unitCeil : h || unitCeil;
       const t = p.thickness ?? 0.03;
-      (Array.isArray(p.positionsZ) ? p.positionsZ.slice(0, 100) : [z]).forEach(pz => {
-        addBox(target, t, pipeH, t, x, baseY + pipeH / 2, pz, matKey, false);
-      });
+      const zs = Array.isArray(p.positionsZ) ? p.positionsZ.slice(0, 100) : [z];
+      if (zs.length > 1) {
+        const matrices = zs.map(pz => new THREE.Matrix4().makeTranslation(x, baseY + pipeH / 2, pz));
+        target.add(
+          createInstancedGroup(new THREE.BoxGeometry(t, pipeH, t), getMaterial(matKey), matrices, {
+            castShadow: false,
+            receiveShadow: true,
+            name: `pipe_group_${fx.id || 'pipes'}`
+          })
+        );
+      } else {
+        zs.forEach(pz => {
+          addBox(target, t, pipeH, t, x, baseY + pipeH / 2, pz, matKey, false);
+        });
+      }
       break;
     }
 
@@ -990,18 +1029,29 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       const h2 = unitCeil;
       const gapH = Math.max(0.12, h2 - 1.78);
       const gapY = y2 + 1.78 + gapH / 2;
-      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 0.12, matKey);
-      addBox(target, 0.07, gapH, 0.07, 5.16, gapY, 0.12, matKey);
-      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 1.35, matKey);
-      addBox(target, 1.9, 0.06, 0.08, 5.16, y2 + h2 - 0.03, 0.12, matKey, false);
-      addBox(target, 0.08, 0.06, 2.52, 6.08, y2 + h2 - 0.03, 1.35, matKey, false);
+      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 0.12, matKey, true);
+      addBox(target, 0.07, gapH, 0.07, 5.16, gapY, 0.12, matKey, true);
+      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 1.35, matKey, true);
+      addBox(target, 1.9, 0.06, 0.08, 5.16, y2 + h2 - 0.03, 0.12, matKey, true);
+      addBox(target, 0.08, 0.06, 2.52, 6.08, y2 + h2 - 0.03, 1.35, matKey, true);
       break;
     }
 
     case 'sunroom_pergola_roof': {
       const yTop = baseY;
+      const rafterMatrices = [];
       for (let pz = 0.36; pz <= 4.18 + 1e-4; pz += 0.64) {
-        addBox(target, 1.84, 0.08, 0.07, 5.14, yTop - 0.04, pz, 'oak_wood', false);
+        rafterMatrices.push(new THREE.Matrix4().makeTranslation(5.14, yTop - 0.04, pz));
+      }
+      if (rafterMatrices.length > 0) {
+        target.add(
+          createInstancedGroup(
+            new THREE.BoxGeometry(1.84, 0.08, 0.07),
+            getMaterial('oak_wood'),
+            rafterMatrices,
+            { castShadow: false, receiveShadow: true, name: 'sunroom_pergola_rafters' }
+          )
+        );
       }
       const sunGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.03, 4.2), getMaterial('glass'));
       sunGlass.position.set(5.15, yTop + 0.02, 2.2);
@@ -1031,19 +1081,50 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'beam_array': {
+      const beamMatrices = [];
       for (let bz = p.startZ; bz <= p.endZ + 1e-4; bz += p.stepZ) {
-        addBox(target, w, h, d, x, baseY, bz, matKey, false);
+        beamMatrices.push(new THREE.Matrix4().makeTranslation(x, baseY, bz));
+      }
+      if (beamMatrices.length > 0) {
+        target.add(
+          createInstancedGroup(new THREE.BoxGeometry(w, h, d), getMaterial(matKey), beamMatrices, {
+            castShadow: false,
+            receiveShadow: true,
+            name: `beam_array_${fx.id || 'beams'}`
+          })
+        );
       }
       break;
     }
 
     case 'beam_grid': {
       const bs = p.beamSize ?? 0.08;
+      const mat = getMaterial(matKey);
+      const xMatrices = [];
       for (let bx = p.xStart; bx <= p.xEnd + 1e-4; bx += p.xStep) {
-        addBox(target, bs, bs, p.xLen, bx, baseY, p.xCenterZ, matKey, false);
+        xMatrices.push(new THREE.Matrix4().makeTranslation(bx, baseY, p.xCenterZ));
       }
+      if (xMatrices.length > 0) {
+        target.add(
+          createInstancedGroup(new THREE.BoxGeometry(bs, bs, p.xLen), mat, xMatrices, {
+            castShadow: false,
+            receiveShadow: true,
+            name: `beam_grid_x_${fx.id || 'grid'}`
+          })
+        );
+      }
+      const zMatrices = [];
       for (let bz = p.zStart; bz <= p.zEnd + 1e-4; bz += p.zStep) {
-        addBox(target, p.zLen, bs, bs, p.zCenterX, baseY, bz, matKey, false);
+        zMatrices.push(new THREE.Matrix4().makeTranslation(p.zCenterX, baseY, bz));
+      }
+      if (zMatrices.length > 0) {
+        target.add(
+          createInstancedGroup(new THREE.BoxGeometry(p.zLen, bs, bs), mat, zMatrices, {
+            castShadow: false,
+            receiveShadow: true,
+            name: `beam_grid_z_${fx.id || 'grid'}`
+          })
+        );
       }
       break;
     }
@@ -1318,6 +1399,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.09), getMaterial('dark_metal'));
   body.position.set(x, y, z);
+  body.receiveShadow = true;
   parent.add(body);
   const topGlow = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.016, 0.065), getMaterial('led_warm'));
   topGlow.position.set(x, y + 0.125, z);
@@ -1334,9 +1416,8 @@ function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
 
 function buildStreetTree(parent, x, z, scale = 1.0) {
   const g = new THREE.Group();
-  const barkMat = new THREE.MeshStandardMaterial({ color: 0x4e3c2e, roughness: 0.94 });
-  barkMat.userData = { disposable: true };
-  const greens = [0x3b5e36, 0x4a6f3f, 0x2f4d2c, 0x567a47];
+  const barkMat = getCachedStandardMaterial(0x4e3c2e, { roughness: 0.94 });
+  const greens = [0x3b5e36, 0x4a6f3f];
 
   const trunk = new THREE.Mesh(
     new THREE.CylinderGeometry(0.11 * scale, 0.18 * scale, 2.6 * scale, 10),
@@ -1360,6 +1441,7 @@ function buildStreetTree(parent, x, z, scale = 1.0) {
     b.position.set(bx * scale, by * scale, bz * scale);
     b.rotation.set(rx, 0, rz);
     b.castShadow = true;
+    b.receiveShadow = true;
     g.add(b);
   });
 
@@ -1374,12 +1456,10 @@ function buildStreetTree(parent, x, z, scale = 1.0) {
   ];
   puffs.forEach(([px, py, pz, r], idx) => {
     const geo = new THREE.DodecahedronGeometry(r * scale, 1);
-    const mat = new THREE.MeshStandardMaterial({
-      color: greens[idx % greens.length],
+    const mat = getCachedStandardMaterial(greens[idx % greens.length], {
       roughness: 0.86,
       flatShading: true
     });
-    mat.userData = { disposable: true };
     const puff = new THREE.Mesh(geo, mat);
     puff.position.set(px * scale, py * scale, pz * scale);
     puff.scale.set(1.08, 0.86, 1.02);
@@ -1403,12 +1483,10 @@ function addPlanterBed(
 ) {
   addBox(parent, w, 0.32, d, x, 0.14, z, boxMaterial, true);
   addBox(parent, w - 0.12, 0.08, d - 0.12, x, 0.28, z, soilMaterial, false);
-  const shrubMat = new THREE.MeshStandardMaterial({
-    color: 0x3f6838,
-    roughness: 0.88,
+  const shrubMat = getCachedStandardMaterial(0x3b5e36, {
+    roughness: 0.86,
     flatShading: true
   });
-  shrubMat.userData = { disposable: true };
   const count = Math.max(2, Math.min(50, Math.round(Math.max(w, d) / 0.62)));
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0 : i / (count - 1) - 0.5;
@@ -1418,6 +1496,7 @@ function addPlanterBed(
     s.position.set(sx, 0.42, sz);
     s.scale.set(1.15, 0.78, 1.05);
     s.castShadow = true;
+    s.receiveShadow = true;
     parent.add(s);
   }
 }
@@ -1429,6 +1508,7 @@ function addBollardLight(parent, exteriorLights, x, z) {
   );
   post.position.set(x, 0.32, z);
   post.castShadow = true;
+  post.receiveShadow = true;
   const glow = new THREE.Mesh(
     new THREE.CylinderGeometry(0.056, 0.056, 0.1, 10),
     getMaterial('led_warm')
@@ -1538,17 +1618,17 @@ function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, exterior = {
       const ss = steppingStones;
       const [w, h, d] = ss.size;
       const ssCount = Math.max(0, Math.min(200, Math.floor(Number(ss.count) || 0)));
+      const stoneMatrices = [];
       for (let i = 0; i < ssCount; i++) {
-        addBox(
-          exteriorEnvGroup,
-          w,
-          h,
-          d,
-          ss.startX + i * ss.stepX,
-          ss.y,
-          ss.z,
-          ss.material,
-          ss.castShadow ?? false
+        stoneMatrices.push(new THREE.Matrix4().makeTranslation(ss.startX + i * ss.stepX, ss.y, ss.z));
+      }
+      if (stoneMatrices.length > 0) {
+        exteriorEnvGroup.add(
+          createInstancedGroup(new THREE.BoxGeometry(w, h, d), getMaterial(ss.material), stoneMatrices, {
+            castShadow: ss.castShadow ?? false,
+            receiveShadow: true,
+            name: 'courtyard_stepping_stones'
+          })
         );
       }
     }
@@ -1600,9 +1680,12 @@ function addStreetLantern(parent, exteriorLights, x, y, z) {
   cap.position.set(x, y + 0.22, z);
   cap.rotation.y = Math.PI / 4;
   cap.castShadow = true;
+  cap.receiveShadow = true;
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 4), ironMat);
   collar.position.set(x, y + 0.15, z);
   collar.rotation.y = Math.PI / 4;
+  collar.castShadow = true;
+  collar.receiveShadow = true;
   parent.add(cap, collar);
   const pl = new THREE.PointLight(0xffcf94, 1.3, 6.2, 1.7);
   pl.position.set(x - 0.08, y - 0.05, z);
@@ -1624,9 +1707,19 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
     addBox(parent, 0.32, 0.22, c.depth, c.x, c.y, c.z, trimMat, true);
     addBox(parent, 0.4, 0.08, c.depth + 0.04, c.x - 0.03, c.y + 0.14, c.z, trimMat, true);
     const n = Math.max(0, Math.min(100, Math.floor(Number(c.bracketCount ?? 6) || 0)));
+    const bracketMatrices = [];
     for (let i = 0; i < n; i++) {
       const bz = c.z - c.depth / 2 + 0.32 + (i / Math.max(1, n - 1)) * (c.depth - 0.64);
-      addBox(parent, 0.22, 0.18, 0.09, c.x + 0.06, c.y - 0.16, bz, trimMat, true);
+      bracketMatrices.push(new THREE.Matrix4().makeTranslation(c.x + 0.06, c.y - 0.16, bz));
+    }
+    if (bracketMatrices.length > 0) {
+      parent.add(
+        createInstancedGroup(new THREE.BoxGeometry(0.22, 0.18, 0.09), trimMat, bracketMatrices, {
+          castShadow: true,
+          receiveShadow: true,
+          name: 'street_cornice_brackets'
+        })
+      );
     }
   }
 
@@ -1714,6 +1807,7 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, dp.height, 10), zincMat);
     pipe.position.set(dp.x, dp.height / 2, dp.z);
     pipe.castShadow = true;
+    pipe.receiveShadow = true;
     parent.add(pipe);
   }
 
@@ -1755,6 +1849,7 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   const cornerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 4.95, 10), zincMat);
   cornerPipe.position.set(-0.06, 2.475, 15.25);
   cornerPipe.castShadow = true;
+  cornerPipe.receiveShadow = true;
   parent.add(cornerPipe);
   addStreetLantern(parent, exteriorLights, -0.44, 4.72, 15.42);
   // Cream ashlar SW corner pilaster / stepped gable trim
@@ -1771,14 +1866,14 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   // Small galvanized roof vent pipe on 1c South-West edge
   const vent1c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 10), zincMat);
   vent1c.position.set(-0.05, 6.08, -2.55);
+  vent1c.receiveShadow = true;
   parent.add(vent1c);
   // Dark forest-green wooden flanking shutters on 1c 1F South tall glass door (world z = -6.39..-5.45)
   addBox(parent, 0.05, 2.28, 0.36, -0.035, 4.13, -6.61, doorGreen, true);
   addBox(parent, 0.05, 2.28, 0.36, -0.035, 4.13, -5.23, doorGreen, true);
 
   // 9. Low brick-edged street planting strips + ornamental grass tufts + slender arching sapling (Photo 2 & 1c Photo 1)
-  const grassMat = new THREE.MeshStandardMaterial({ color: 0x2f4d2c, roughness: 0.9, flatShading: true });
-  grassMat.userData = { disposable: true };
+  const grassMat = getCachedStandardMaterial(0x3b5e36, { roughness: 0.86, flatShading: true });
   [
     [-0.24, -1.25, 0.44, 0.8],
     [-0.24, 0.02, 0.42, 0.62],
@@ -1798,10 +1893,8 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   });
 
   if (sf.sapling) {
-    const barkMat = new THREE.MeshStandardMaterial({ color: 0x6b6355, roughness: 0.94 });
-    barkMat.userData = { disposable: true };
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x456235, roughness: 0.82, side: THREE.DoubleSide });
-    leafMat.userData = { disposable: true };
+    const barkMat = getCachedStandardMaterial(0x6b6355, { roughness: 0.94 });
+    const leafMat = getCachedStandardMaterial(0x456235, { roughness: 0.82, side: THREE.DoubleSide });
     const sx = sf.sapling.x;
     const sz = sf.sapling.z;
     // Slender curving trunk + arching upper twig spanning gently across the front door transom
@@ -1867,10 +1960,13 @@ export function buildHouseScene({
   const interiorLights = [];
   const exteriorLights = [];
   const unitObjects = [];
+  const skipObjects = new WeakSet();
 
-  const tagUnit = (obj, unitId) => {
+  const tagUnit = (obj, unitId, presetTag = 'both') => {
     const uid = unitId || '1b';
     obj.userData.unitId = uid;
+    if (!obj.userData.presetTag) obj.userData.presetTag = presetTag;
+    if (!obj.userData.presetScope) obj.userData.presetScope = presetTag;
     unitObjects.push({ obj, unitId: uid });
     return obj;
   };
@@ -1984,10 +2080,18 @@ export function buildHouseScene({
     if (!floorData || !layers[wall.floor]) continue;
     const beforeHitIdx = wallHitMeshes.length;
     const wallGroup = buildWallMesh(wall, floorData, wallContext);
-    tagUnit(wallGroup, wall.unitId);
+    tagUnit(wallGroup, wall.unitId, wall.presetOnly || 'both');
     layers[wall.floor].walls.add(wallGroup);
 
     const meshes = wallHitMeshes.slice(beforeHitIdx);
+    for (const mesh of meshes) {
+      skipObjects.add(mesh);
+    }
+    wallGroup.traverse(child => {
+      if (child.userData?.isInteractiveDoor || child.userData?.interactiveDoor) {
+        skipObjects.add(child);
+      }
+    });
     const isRemoved = !!wall.removed;
     const { matA: matAKey, matB: matBKey } = resolveWallMaterials(wall, house, preset);
     const origMats = meshes.map((mesh, idx) => {
@@ -2039,12 +2143,35 @@ export function buildHouseScene({
     }
     return counts;
   };
-  const tagNewLayerChildren = (before, unitId) => {
+  const tagNewLayerChildren = (before, unitId, presetTag = 'both', fixtureId = null) => {
     for (const [fid, gs] of Object.entries(layers)) {
       for (const lk of ['floors', 'walls', 'ceilings', 'fixtures', 'furniture', 'lights']) {
-        const arr = gs[lk].children;
-        for (let i = before[fid][lk]; i < arr.length; i++) {
-          tagUnit(arr[i], unitId);
+        const layerGrp = gs[lk];
+        const arr = layerGrp.children;
+        const startIdx = before[fid][lk];
+        const addedCount = arr.length - startIdx;
+        if (addedCount <= 0) continue;
+
+        if (fixtureId && addedCount > 1 && lk !== 'lights') {
+          const fxGroup = new THREE.Group();
+          fxGroup.name = `fixture_${fixtureId}`;
+          const moved = arr.slice(startIdx);
+          for (const child of moved) {
+            layerGrp.remove(child);
+            fxGroup.add(child);
+          }
+          layerGrp.add(fxGroup);
+          tagUnit(fxGroup, unitId, presetTag);
+          fxGroup.userData.fixtureId = fixtureId;
+          continue;
+        }
+
+        for (let i = startIdx; i < arr.length; i++) {
+          const obj = arr[i];
+          tagUnit(obj, unitId, presetTag);
+          if (fixtureId) {
+            obj.userData.fixtureId = fixtureId;
+          }
         }
       }
     }
@@ -2054,14 +2181,27 @@ export function buildHouseScene({
   for (const stair of house.stairs || []) {
     const before = snapshotLayerCounts();
     buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
-    tagNewLayerChildren(before, stair.unitId);
+    tagNewLayerChildren(before, stair.unitId, stair.presetOnly || 'both');
   }
   for (const fx of house.fixtures || []) {
     const before = snapshotLayerCounts();
     buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset);
-    tagNewLayerChildren(before, fx.unitId);
+    const isEditableFurniture = (fx.params?.mountLayer || fx.layer) === 'furniture' || fx.editable === true;
+    tagNewLayerChildren(
+      before,
+      fx.unitId,
+      fx.presetOnly || 'both',
+      isEditableFurniture ? fx.id : null
+    );
   }
   buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, house.exterior || {}, floorsById);
+
+  batchFloorLayerGroups({
+    layers,
+    unitObjects,
+    skipObjects,
+    exteriorEnvGroup
+  });
 
   return {
     layers,

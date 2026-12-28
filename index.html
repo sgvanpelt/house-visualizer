@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>Dutch Bovenwoning — Architectural Visualizer &amp; Renovation Studio</title>
 </head>
 <body>
@@ -12,25 +18,42 @@
   </div>
 
   <!-- Top Navigation Bar -->
-  <header class="topbar">
-    <div class="pill brand">
-      <div>
-        <div class="brand-title">Townhouse Row</div>
-        <div class="brand-sub" id="brand-sub">1b &middot; 6.20 &times; 6.40 m</div>
+  <header id="topbar" class="topbar">
+    <div class="pill brand-group">
+      <div class="brand">
+        <div>
+          <div class="brand-title">Townhouse Row</div>
+          <div class="brand-sub" id="brand-sub">1b &middot; 6.20 &times; 6.40 m</div>
+        </div>
+        <div class="divider"></div>
+        <div class="seg" id="unit-seg" title="Switch active house/unit">
+          <button class="btn btn-sm" data-unit="all" title="Show all 4 units side by side">All</button>
+          <button class="btn btn-sm" data-unit="1c" title="1c — North House (connected via terrace)">1c</button>
+          <button class="btn btn-sm active" data-unit="1b" title="1b — Main House (between 1a & 1c)">1b</button>
+          <button class="btn btn-sm" data-unit="1a" title="1a — House above 135 (1F/2F)">1a</button>
+          <button class="btn btn-sm" data-unit="135" title="135 — Store (0F, under 1a)">135</button>
+        </div>
+        <div class="divider"></div>
       </div>
-      <div class="divider"></div>
-      <div class="seg" id="unit-seg" title="Switch active house/unit">
-        <button class="btn btn-sm" data-unit="all" title="Show all 4 units side by side">All</button>
-        <button class="btn btn-sm" data-unit="1c" title="1c — North House (connected via terrace)">1c</button>
-        <button class="btn btn-sm active" data-unit="1b" title="1b — Main House (between 1a & 1c)">1b</button>
-        <button class="btn btn-sm" data-unit="1a" title="1a — House above 135 (1F/2F)">1a</button>
-        <button class="btn btn-sm" data-unit="135" title="135 — Store (0F, under 1a)">135</button>
-      </div>
-      <div class="divider"></div>
+
+      <select id="mobile-unit-select" class="mobile-select" aria-label="Select Unit">
+        <option value="1b" selected>1b</option>
+        <option value="1a">1a</option>
+        <option value="1c">1c</option>
+        <option value="135">135</option>
+        <option value="all">All</option>
+      </select>
+
       <div class="seg" id="preset-seg" title="Switch between Current Reality and Desired Renovation">
         <button class="btn btn-sm active" data-preset="current">Current</button>
         <button class="btn btn-sm" data-preset="desired">Desired</button>
       </div>
+
+      <select id="mobile-floor-select" class="mobile-select" aria-label="Select Floor">
+        <option value="0F">0F Entry</option>
+        <option value="1F" selected>1st Floor</option>
+        <option value="2F">2nd Floor</option>
+      </select>
     </div>
 
     <div class="pill seg" id="floor-seg">
@@ -52,8 +75,114 @@
     </div>
   </header>
 
+  <!-- One-Tap Recenter Camera Button -->
+  <button id="btn-recenter-cam" class="btn-recenter-cam" type="button" title="Recenter Camera" aria-label="Recenter Camera">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2" />
+      <line x1="12" y1="2" x2="12" y2="5" />
+      <line x1="12" y1="19" x2="12" y2="22" />
+      <line x1="2" y1="12" x2="5" y2="12" />
+      <line x1="19" y1="12" x2="22" y2="12" />
+    </svg>
+  </button>
+
   <!-- Bottom Context Bar -->
   <footer class="bottombar" id="bottombar"></footer>
+
+  <!-- Mobile Bottom 5-Tab Bar + Tools Trigger -->
+  <nav id="mobile-tabbar" class="mobile-tabbar" aria-label="View Modes">
+    <button class="mobile-tab-btn" type="button" data-mode="plan">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <line x1="3" y1="11" x2="13" y2="11" />
+        <line x1="13" y1="3" x2="13" y2="21" />
+      </svg>
+      <span>Plan</span>
+    </button>
+    <button class="mobile-tab-btn active" type="button" data-mode="3d">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2L3 7l9 5 9-5-9-5z" />
+        <path d="M3 12l9 5 9-5" />
+        <path d="M3 17l9 5 9-5" />
+      </svg>
+      <span>3D</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-mode="interior">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+      <span>Interior</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-mode="walk">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="5" r="2" />
+        <path d="M10 21l1-6-3-3 3-4 4 2 2 3" />
+        <path d="M14 15l2 6" />
+      </svg>
+      <span>Walk</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-mode="exterior">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11l9-7 9 7" />
+        <path d="M5 10v10h14V10" />
+        <path d="M10 20v-6h4v6" />
+      </svg>
+      <span>Exterior</span>
+    </button>
+    <button id="btn-tools-sheet" class="mobile-tab-btn" type="button" aria-haspopup="dialog" aria-controls="tools-sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="18" x2="20" y2="18" />
+        <circle cx="9" cy="6" r="2" fill="currentColor" />
+        <circle cx="15" cy="12" r="2" fill="currentColor" />
+        <circle cx="10" cy="18" r="2" fill="currentColor" />
+      </svg>
+      <span>Tools</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Swipe-Up Tools Bottom Sheet -->
+  <div id="tools-sheet-backdrop" class="tools-sheet-backdrop hidden" aria-hidden="true"></div>
+  <section id="tools-sheet" class="tools-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="tools-sheet-title" aria-hidden="true">
+    <div class="tools-sheet-handle" aria-hidden="true"></div>
+    <div class="tools-sheet-header">
+      <h3 id="tools-sheet-title">Tools &amp; Environment</h3>
+      <button id="btn-close-tools-sheet" class="btn btn-sm outline" type="button" aria-label="Close Tools">Close</button>
+    </div>
+    <div class="tools-sheet-body">
+      <div class="sheet-section">
+        <div class="section-title">Layers &amp; HUD</div>
+        <div class="sheet-toggle-grid">
+          <button id="sheet-toggle-furniture" class="sheet-chip on" type="button" aria-pressed="true">Furniture</button>
+          <button id="sheet-toggle-ceilings" class="sheet-chip" type="button" aria-pressed="false">Ceilings</button>
+          <button id="sheet-toggle-fog" class="sheet-chip on" type="button" aria-pressed="true">Fog</button>
+          <button id="sheet-toggle-compass" class="sheet-chip on" type="button" aria-pressed="true">Compass</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-sun-row">
+          <label for="sheet-sun-slider" class="section-title">Sun Time</label>
+          <span id="sheet-sun-val" class="sheet-sun-val">4:30 PM</span>
+        </div>
+        <input id="sheet-sun-slider" class="sheet-sun-slider" type="range" min="6" max="22" step="0.5" value="16.5" aria-label="Sun Time" />
+      </div>
+
+      <div class="sheet-section">
+        <div class="section-title">Studio &amp; Showcase</div>
+        <div class="sheet-action-grid">
+          <button id="sheet-btn-before-after" class="sheet-action-btn" type="button">Before/After</button>
+          <button id="sheet-btn-measure" class="sheet-action-btn" type="button">Measure</button>
+          <button id="sheet-btn-tour" class="sheet-action-btn" type="button">Tour</button>
+          <button id="sheet-btn-pin-notes" class="sheet-action-btn" type="button">Pin Notes</button>
+          <button id="sheet-btn-renovate" class="sheet-action-btn accent" type="button">Renovate</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Walk Virtual Joystick -->
   <div id="joystick-zone"><div id="joystick-knob"></div></div>

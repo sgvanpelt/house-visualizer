@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { getMaterial } from '../materials/proceduralMaterials.js';
+import { createInstancedGroup } from './geometryBatcher.js';
 
 /**
  * Resolve effective Side A / Side B material keys taking active renovation preset into account.
@@ -249,33 +250,49 @@ export function buildWallMesh(wall, floorData, context) {
       : getMaterial(matBKey);
 
   const hasSideSpecificNiches = niches.length > 0;
-  const extrudeGeoA = new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorA, winA), {
-    depth: halfT,
-    bevelEnabled: false
-  });
-  const extrudeGeoB = hasSideSpecificNiches
-    ? new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorB, winB), {
-        depth: halfT,
-        bevelEnabled: false
-      })
-    : extrudeGeoA;
+  const canMergeBothSides = !hasSideSpecificNiches && !isRemoved && !isSelected && mA === mB;
 
-  // Side A slab (-halfT to 0 in local Z)
-  const meshA = new THREE.Mesh(extrudeGeoA, mA);
-  meshA.position.z = -halfT;
-  meshA.castShadow = !isRemoved;
-  meshA.receiveShadow = !isRemoved;
-  meshA.userData.wallId = wall.id;
+  if (canMergeBothSides) {
+    const extrudeGeo = new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorA, winA), {
+      depth: thickness,
+      bevelEnabled: false
+    });
+    const mesh = new THREE.Mesh(extrudeGeo, mA);
+    mesh.position.z = -halfT;
+    mesh.castShadow = !isRemoved;
+    mesh.receiveShadow = !isRemoved;
+    mesh.userData.wallId = wall.id;
+    group.add(mesh);
+    wallHitMeshes.push(mesh);
+  } else {
+    const extrudeGeoA = new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorA, winA), {
+      depth: halfT,
+      bevelEnabled: false
+    });
+    const extrudeGeoB = hasSideSpecificNiches
+      ? new THREE.ExtrudeGeometry(buildSlabShape(len, h, floorB, winB), {
+          depth: halfT,
+          bevelEnabled: false
+        })
+      : extrudeGeoA;
 
-  // Side B slab (0 to +halfT in local Z)
-  const meshB = new THREE.Mesh(extrudeGeoB, mB);
-  meshB.position.z = 0;
-  meshB.castShadow = !isRemoved;
-  meshB.receiveShadow = !isRemoved;
-  meshB.userData.wallId = wall.id;
+    // Side A slab (-halfT to 0 in local Z)
+    const meshA = new THREE.Mesh(extrudeGeoA, mA);
+    meshA.position.z = -halfT;
+    meshA.castShadow = !isRemoved;
+    meshA.receiveShadow = !isRemoved;
+    meshA.userData.wallId = wall.id;
 
-  group.add(meshA, meshB);
-  wallHitMeshes.push(meshA, meshB);
+    // Side B slab (0 to +halfT in local Z)
+    const meshB = new THREE.Mesh(extrudeGeoB, mB);
+    meshB.position.z = 0;
+    meshB.castShadow = !isRemoved;
+    meshB.receiveShadow = !isRemoved;
+    meshB.userData.wallId = wall.id;
+
+    group.add(meshA, meshB);
+    wallHitMeshes.push(meshA, meshB);
+  }
 
   // Back wall plaster finish inside recessed niches so opposite-side finish (e.g. bathroom tile) never shows through
   if (!isRemoved && niches.length > 0) {
@@ -475,10 +492,18 @@ export function buildWallMesh(wall, floorData, context) {
         } else if (op.blinds === 'black_venetian' || style === 'venetian_black' || style === 'dutch_street_transom') {
           const blindMat = getMaterial('black_blind');
           const upperLimit = style === 'dutch_street_transom' ? oh * 0.68 : oh - 0.06;
+          const slatMatrices = [];
           for (let s = 0.08; s < upperLimit; s += 0.09) {
-            const slat = new THREE.Mesh(new THREE.BoxGeometry(ow - 0.06, 0.028, 0.03), blindMat);
-            slat.position.set(cx, oy + s, -0.03);
-            group.add(slat);
+            slatMatrices.push(new THREE.Matrix4().makeTranslation(cx, oy + s, -0.03));
+          }
+          if (slatMatrices.length > 0) {
+            const slats = createInstancedGroup(
+              new THREE.BoxGeometry(ow - 0.06, 0.028, 0.03),
+              blindMat,
+              slatMatrices,
+              { castShadow: false, receiveShadow: false, name: 'venetian_blind_slats' }
+            );
+            group.add(slats);
           }
           if (style === 'dutch_street_transom') {
             // Classic Dutch horizontal upper transom bar + vertical mullion in upper transom pane
@@ -744,6 +769,7 @@ export function buildWallMesh(wall, floorData, context) {
         } else if (style === 'solid_white_open_west' || style === 'solid_white_open_south') {
           // Solid white interior door swung open ~96° toward local +Z (into sideB room: West into 2.04, South into 2.03)
           const pivot = new THREE.Group();
+          pivot.userData.isInteractiveDoor = true;
           pivot.position.set(dims.offset + 0.02, 0, halfT);
           pivot.rotation.y = style === 'solid_white_open_south' ? -Math.PI * 0.49 : -Math.PI * 0.54;
           const lw = ow - 0.04;
@@ -756,6 +782,7 @@ export function buildWallMesh(wall, floorData, context) {
         } else if (style === 'white_catflap_open') {
           // White interior door with lower cat flap swung open ~105° NW into 1.05 Living Room
           const pivot = new THREE.Group();
+          pivot.userData.isInteractiveDoor = true;
           pivot.position.set(op.offset + 0.02, 0, 0);
           pivot.rotation.y = -Math.PI * 0.58;
           const lw = ow - 0.04;
@@ -1151,11 +1178,19 @@ export function buildWallMesh(wall, floorData, context) {
         const strMat = getMaterial('black_string');
         const safeW = Math.min(50, Math.max(0.1, Number(ow) || 0.9));
         let strandIter = 0;
+        const strandMatrices = [];
         for (let sx = 0.06; sx < safeW - 0.04 && strandIter < 200; sx += 0.075) {
-          const strand = new THREE.Mesh(new THREE.BoxGeometry(0.012, oh - 0.08, 0.012), strMat);
-          strand.position.set(dims.offset + sx, oh / 2, halfT - 0.015);
-          group.add(strand);
+          strandMatrices.push(new THREE.Matrix4().makeTranslation(dims.offset + sx, oh / 2, halfT - 0.015));
           strandIter++;
+        }
+        if (strandMatrices.length > 0) {
+          const strands = createInstancedGroup(
+            new THREE.BoxGeometry(0.012, oh - 0.08, 0.012),
+            strMat,
+            strandMatrices,
+            { castShadow: false, receiveShadow: false, name: 'string_curtain_strands' }
+          );
+          group.add(strands);
         }
         // White double French glass doors into 1.08 Sunroom (North/left leaf swung open inward into 1.08, South/right leaf closed)
         const leafW = (ow - 0.08) / 2;
@@ -1181,10 +1216,12 @@ export function buildWallMesh(wall, floorData, context) {
         };
         // Left/North leaf swung open ~75° inward (-Z = East into 1.08)
         const leftLeaf = buildGlassLeaf();
+        leftLeaf.userData.isInteractiveDoor = true;
         leftLeaf.position.set(op.offset + 0.04, 0, -halfT + 0.025);
         leftLeaf.rotation.y = Math.PI * 0.42;
         // Right/South leaf closed in frame
         const rightLeaf = buildGlassLeaf();
+        rightLeaf.userData.isInteractiveDoor = true;
         rightLeaf.position.set(op.offset + 0.04 + leafW, 0, -halfT + 0.025);
         group.add(leftLeaf, rightLeaf);
       } else if (style === 'pvc_strip_curtain') {
@@ -1197,11 +1234,21 @@ export function buildWallMesh(wall, floorData, context) {
         const stripW = (ow - 0.02) / stripCount;
         const stripBot = 0.35;
         const stripH = Math.max(0.4, oh - 0.04 - stripBot);
+        const stripMatrices = [];
         for (let i = 0; i < stripCount; i++) {
           const sx = dims.offset + 0.01 + (i + 0.5) * stripW;
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(stripW * 1.12, stripH, 0.008), pvcMat);
-          strip.position.set(sx, stripBot + stripH / 2, (i % 2 === 0 ? -0.006 : 0.006));
-          group.add(strip);
+          stripMatrices.push(
+            new THREE.Matrix4().makeTranslation(sx, stripBot + stripH / 2, i % 2 === 0 ? -0.006 : 0.006)
+          );
+        }
+        if (stripMatrices.length > 0) {
+          const strips = createInstancedGroup(
+            new THREE.BoxGeometry(stripW * 1.12, stripH, 0.008),
+            pvcMat,
+            stripMatrices,
+            { castShadow: false, receiveShadow: false, name: 'pvc_strip_curtain' }
+          );
+          group.add(strips);
         }
       }
     }

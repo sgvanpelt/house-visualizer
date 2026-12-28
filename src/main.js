@@ -1,18 +1,21 @@
 import './styles/main.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-import { composeEstate, getUnitMeta } from './data/composeEstate.js';
-import { getMaterial } from './materials/proceduralMaterials.js';
+import {
+  composeEstate,
+  ensureAllUnitsLoaded,
+  ensureUnitLoaded,
+  getUnitCatalogEntry,
+  getUnitMeta
+} from './data/composeEstate.js';
+import * as proceduralMaterials from './materials/proceduralMaterials.js';
 import { buildHouseScene } from './scene/buildHouse.js';
 import { createEnvironmentSystem } from './scene/environment.js';
 import { computePlanViewBox, renderPlanSVG, updatePlanViewBox } from './plan/svgRenderer.js';
 import { WalkController } from './walk/collision.js';
-import { RenovationStudio } from './editor/renovationStudio.js';
+
+const { getMaterial } = proceduralMaterials;
 
 const houseDataBaseline = composeEstate();
 
@@ -20,15 +23,30 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
+function cloneHouseWithLoadedUnits(source) {
+  const cloned = deepClone(source);
+  const loadedIds =
+    source?.loadedUnits instanceof Set
+      ? [...source.loadedUnits]
+      : (source?.unitsMeta || []).map(u => u.id);
+  Object.defineProperty(cloned, 'loadedUnits', {
+    value: new Set(loadedIds),
+    writable: true,
+    enumerable: false,
+    configurable: true
+  });
+  return cloned;
+}
+
 // =========================================================================
 // 1. APPLICATION STATE
 // =========================================================================
 const state = {
-  house: deepClone(houseDataBaseline),
+  house: cloneHouseWithLoadedUnits(houseDataBaseline),
   activeUnit: houseDataBaseline.defaultUnit || '1b', // 'all' | '1c' | '1b' | '1a' | '135'
   preset: houseDataBaseline.activePreset || 'current', // 'current' | 'desired'
   mode: '3d', // 'plan' | '3d' | 'interior' | 'walk' | 'exterior'
-  floor: '1F', // '0F' | '1F' | '2F'
+  floor: '1F', // '-1F' | '0F' | '1F' | '2F' | '3F'
   showFurniture: true,
   showDimensions: true,
   showLabels: true,
@@ -79,10 +97,15 @@ renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 container3d.appendChild(renderer.domElement);
 
+proceduralMaterials.setRendererCapabilities?.(
+  renderer.capabilities.getMaxAnisotropy(),
+  isMobileDevice
+);
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf4f6f9);
 
-const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.08, 140);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.08, 140);
 camera.position.set(11.2, 12.2, 11.2);
 
 const orbit = new OrbitControls(camera, renderer.domElement);
@@ -91,8 +114,75 @@ orbit.dampingFactor = 0.08;
 orbit.target.set(3.1, 3.8, 3.1);
 orbit.maxPolarAngle = Math.PI * 0.49;
 
+// Smooth eased camera transition state (zero per-frame allocations)
+const camAnim = {
+  active: false,
+  elapsed: 0,
+  duration: 0.35,
+  fromPos: new THREE.Vector3(),
+  toPos: new THREE.Vector3(),
+  fromTarget: new THREE.Vector3(),
+  toTarget: new THREE.Vector3(),
+  fromFov: 48,
+  toFov: 48,
+  hasTarget: true,
+  onComplete: null
+};
+const _animLookDir = new THREE.Vector3();
+
+function cancelCameraAnimation() {
+  camAnim.active = false;
+  camAnim.onComplete = null;
+}
+
+function animateCameraTo(pos, target, fov, durationMs = 350, onComplete = null) {
+  if (!Array.isArray(pos) || pos.length < 3) return;
+  if (durationMs <= 0) {
+    cancelCameraAnimation();
+    camera.position.set(pos[0], pos[1], pos[2]);
+    if (Array.isArray(target) && target.length >= 3) {
+      if (orbit.enabled) {
+        orbit.target.set(target[0], target[1], target[2]);
+      } else {
+        walkController.setLookAt(pos, target);
+      }
+    }
+    if (Number.isFinite(fov) && Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    if (orbit.enabled) orbit.update();
+    if (onComplete) onComplete();
+    requestRender();
+    return;
+  }
+
+  camAnim.fromPos.copy(camera.position);
+  camAnim.toPos.set(pos[0], pos[1], pos[2]);
+  if (Array.isArray(target) && target.length >= 3) {
+    if (orbit.enabled) {
+      camAnim.fromTarget.copy(orbit.target);
+    } else {
+      camera.getWorldDirection(_animLookDir);
+      camAnim.fromTarget.copy(camera.position).addScaledVector(_animLookDir, 3.0);
+    }
+    camAnim.toTarget.set(target[0], target[1], target[2]);
+    camAnim.hasTarget = true;
+  } else {
+    camAnim.hasTarget = false;
+  }
+  camAnim.fromFov = camera.fov;
+  camAnim.toFov = Number.isFinite(fov) ? fov : camera.fov;
+  camAnim.elapsed = 0;
+  camAnim.duration = Math.max(0.05, durationMs / 1000);
+  camAnim.onComplete = onComplete;
+  camAnim.active = true;
+  requestRender();
+}
+
 orbit.addEventListener('start', () => {
   orbitActive = true;
+  cancelCameraAnimation();
   requestRender();
 });
 orbit.addEventListener('end', () => {
@@ -106,20 +196,41 @@ orbit.addEventListener('change', () => {
 // Phase 1 atmospheric sky dome, PMREM reflections & calibrated lighting rig
 const envSystem = createEnvironmentSystem(renderer, scene);
 
-// Phase 4 selective HDR bloom post-processing (tuned for mobile & desktop)
-const composer = new EffectComposer(renderer);
-composer.setPixelRatio(getTargetPixelRatio());
-const renderPass = new RenderPass(scene, camera);
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.16,
-  0.34,
-  0.96
-);
-const outputPass = new OutputPass();
-composer.addPass(renderPass);
-composer.addPass(bloomPass);
-composer.addPass(outputPass);
+// Lazy-loaded HDR bloom post-processing (bypassed on mobile or when bloom <= 0.01)
+let postProcessor = null;
+let postProcessorPromise = null;
+let targetBloomStrength = 0;
+
+function shouldRenderBloom() {
+  return targetBloomStrength > 0.01 && !(isMobileDevice && targetBloomStrength < 0.16);
+}
+
+function ensurePostProcessor() {
+  if (postProcessor) return Promise.resolve(postProcessor);
+  if (postProcessorPromise) return postProcessorPromise;
+  postProcessorPromise = import('./scene/postProcessing.js')
+    .then(({ createPostProcessor }) =>
+      createPostProcessor(
+        renderer,
+        scene,
+        camera,
+        window.innerWidth,
+        window.innerHeight,
+        getTargetPixelRatio()
+      )
+    )
+    .then(pp => {
+      postProcessor = pp;
+      pp.setStrength(targetBloomStrength);
+      requestRender();
+      return pp;
+    })
+    .catch(err => {
+      postProcessorPromise = null;
+      throw err;
+    });
+  return postProcessorPromise;
+}
 
 const houseRoot = new THREE.Group();
 scene.add(houseRoot);
@@ -140,14 +251,17 @@ let builtScene = {
 };
 
 // =========================================================================
-// 3. WALK CONTROLLER & RENOVATION STUDIO
+// 3. WALK CONTROLLER & LAZY RENOVATION STUDIO
 // =========================================================================
 const walkController = new WalkController({
   camera,
   getFloor: () => state.floor,
   getMode: () => state.mode,
   getCollisionSegments: () => builtScene.collisionSegments,
-  onActivity: requestRender
+  onActivity: () => {
+    cancelCameraAnimation();
+    requestRender();
+  }
 });
 
 walkController.bindEvents(
@@ -158,28 +272,51 @@ walkController.bindEvents(
 
 function showToast(msg) {
   const t = document.getElementById('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._tid);
   t._tid = setTimeout(() => t.classList.remove('show'), 2300);
 }
 
-const renovationStudio = new RenovationStudio({
-  state,
-  baselineHouse: houseDataBaseline,
-  onChange: reason => {
-    if (reason === 'select') {
-      selectWallInPlace(state.selectedWallId);
-      renovationStudio.refreshUI();
-    } else {
-      syncAllViews();
-    }
-  },
-  onToast: showToast
-});
+let renovationStudio = null;
+let renovationStudioPromise = null;
+
+function ensureRenovationStudio() {
+  if (renovationStudio) return Promise.resolve(renovationStudio);
+  if (renovationStudioPromise) return renovationStudioPromise;
+  renovationStudioPromise = import('./editor/renovationStudio.js')
+    .then(({ RenovationStudio }) => {
+      renovationStudio = new RenovationStudio({
+        state,
+        baselineHouse: houseDataBaseline,
+        onChange: reason => {
+          if (reason === 'select') {
+            selectWallInPlace(state.selectedWallId);
+            renovationStudio.refreshUI();
+          } else {
+            syncAllViews();
+          }
+        },
+        onToast: showToast
+      });
+      return renovationStudio;
+    })
+    .catch(err => {
+      renovationStudioPromise = null;
+      throw err;
+    });
+  return renovationStudioPromise;
+}
+
+function refreshStudioIfLoaded() {
+  if (renovationStudio) {
+    renovationStudio.refreshUI();
+  }
+}
 
 // =========================================================================
-// 4. SCENE REBUILD, VISIBILITY & TIME-OF-DAY LIGHTING
+// 4. SCENE REBUILD, VISIBILITY, LIGHT CULLING & TIME-OF-DAY LIGHTING
 // =========================================================================
 function getFloorData(fid) {
   return state.house.floors.find(f => f.id === fid) || state.house.floors[0];
@@ -215,36 +352,35 @@ function getVisibleCameraPresets() {
     .filter(({ p }) => state.activeUnit === 'all' || (p.unitId || '1b') === state.activeUnit);
 }
 
-function focus3DOnActiveUnit() {
+function focus3DOnActiveUnit(animate = true) {
   const elev = getFloorData(state.floor).elevation;
   const { center, extent } = getActiveCenterAndExtent();
   const isAll = state.activeUnit === 'all';
   const dist = isAll ? Math.max(22.0, extent * 0.95) : Math.max(8.1, extent * 0.78);
-  orbit.target.set(center[0], elev + 1.0, center[1]);
-  camera.position.set(center[0] + dist, elev + (isAll ? 18.0 : Math.max(9.4, dist * 0.85)), center[1] + dist);
-  orbit.update();
-  requestRender();
+  const target = [center[0], elev + 1.0, center[1]];
+  const pos = [
+    center[0] + dist,
+    elev + (isAll ? 18.0 : Math.max(9.4, dist * 0.85)),
+    center[1] + dist
+  ];
+  animateCameraTo(pos, target, 48, animate ? 350 : 0);
 }
 
-function focusExteriorOnActiveUnit() {
+function focusExteriorOnActiveUnit(animate = true) {
   const um = getActiveUnitMeta();
   if (!um) {
     const ep = state.house.exteriorPresets?.[0];
     if (ep) {
-      camera.position.set(...ep.pos);
-      orbit.target.set(...ep.target);
-      orbit.update();
-      requestRender();
+      animateCameraTo(ep.pos, ep.target, 46, animate ? 350 : 0);
     }
     return;
   }
   const [, cz] = um.center;
   const midY = um.id === '135' ? 1.8 : um.id === '1a' ? 5.0 : 4.1;
   const dist = um.id === '135' ? 28.0 : um.id === '1a' ? 18.5 : um.id === '1c' ? 16.5 : 12.2;
-  orbit.target.set(0.1, midY, cz);
-  camera.position.set(-dist, midY + (um.id === '135' ? 3.5 : -0.1), cz + (um.id === '1b' ? -0.9 : 0.8));
-  orbit.update();
-  requestRender();
+  const target = [0.1, midY, cz];
+  const pos = [-dist, midY + (um.id === '135' ? 3.5 : -0.1), cz + (um.id === '1b' ? -0.9 : 0.8)];
+  animateCameraTo(pos, target, 46, animate ? 350 : 0);
 }
 
 let activeSelectedWallId = null;
@@ -321,27 +457,96 @@ function selectWallInPlace(wallId) {
   requestRender();
 }
 
+function isUnitVisibleInMode(uid, isExt, isIntOrWalk) {
+  if (isExt || state.activeUnit === 'all') return true;
+  if (!uid) return true;
+  if (uid === state.activeUnit) return true;
+  if (isIntOrWalk) {
+    if (state.activeUnit === '1b' && uid === '1c' && (state.floor === '1F' || state.floor === '2F')) {
+      return true;
+    }
+    if (state.activeUnit === '1c' && uid === '1b' && (state.floor === '1F' || state.floor === '2F')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const lastLightCullPos = new THREE.Vector3(Infinity, Infinity, Infinity);
+const _lightWorldPos = new THREE.Vector3();
+const _lightCandidates = [];
+
+function cullNearestLights(force = false) {
+  const isIntOrWalk = state.mode === 'interior' || state.mode === 'walk';
+  const lights = builtScene.interiorLights || [];
+  if (!isIntOrWalk) {
+    for (let i = 0; i < lights.length; i++) {
+      lights[i].visible = false;
+    }
+    lastLightCullPos.set(Infinity, Infinity, Infinity);
+    return;
+  }
+
+  if (!force && camera.position.distanceToSquared(lastLightCullPos) <= 0.25) {
+    return;
+  }
+
+  lastLightCullPos.copy(camera.position);
+  const activePreset = (state.house.cameraPresets || [])[state.interiorIdx];
+  const activeRoomId = activePreset?.roomId || null;
+
+  _lightCandidates.length = 0;
+  for (let i = 0; i < lights.length; i++) {
+    const light = lights[i];
+    const parentLayerVisible = light.parent ? light.parent.visible : true;
+    const unitVisible = isUnitVisibleInMode(light.userData?.unitId, false, true);
+    if (!parentLayerVisible || !unitVisible) {
+      light.visible = false;
+      continue;
+    }
+    light.getWorldPosition(_lightWorldPos);
+    const distSq = _lightWorldPos.distanceToSquared(camera.position);
+    _lightCandidates.push({ light, distSq });
+  }
+
+  _lightCandidates.sort((a, b) => a.distSq - b.distSq);
+  for (let i = 0; i < _lightCandidates.length; i++) {
+    const { light } = _lightCandidates[i];
+    const inActiveRoom = Boolean(activeRoomId && light.userData?.roomId === activeRoomId);
+    light.visible = i < 3 || inActiveRoom;
+  }
+}
+
 function applyVisibilityAndLighting() {
   const isExt = state.mode === 'exterior';
   const isIntOrWalk = state.mode === 'interior' || state.mode === 'walk';
   const is3D = state.mode === '3d';
-  const showAllUnits = state.activeUnit === 'all' || isExt || isIntOrWalk;
+  const activeFloorIdx = Math.max(0, state.house.floors.findIndex(f => f.id === state.floor));
 
-  for (const f of state.house.floors) {
+  for (let i = 0; i < state.house.floors.length; i++) {
+    const f = state.house.floors[i];
     const layer = builtScene.layers[f.id];
     if (!layer) continue;
     const isUnderground = f.elevation < -0.1;
-    const showFloor = (isExt && !isUnderground) || isIntOrWalk || (is3D && (state.showBothFloors || state.floor === f.id));
+    const nearActiveFloor = Math.abs(i - activeFloorIdx) <= 1;
+    const showFloor =
+      (isExt && !isUnderground) ||
+      (isIntOrWalk && nearActiveFloor) ||
+      (is3D && (state.showBothFloors || state.floor === f.id));
     layer.root.visible = showFloor;
     layer.ceilings.visible = isExt || isIntOrWalk || state.showCeilings;
-    // Skip occluded indoor furniture & contact shadows in Exterior street mode
-    layer.furniture.visible = isExt ? false : state.showFurniture;
+    // Skip occluded indoor furniture in Exterior mode and on non-active floors in Interior/Walk
+    layer.furniture.visible = isExt
+      ? false
+      : isIntOrWalk
+        ? state.showFurniture && f.id === state.floor
+        : state.showFurniture;
     // Only evaluate indoor PointLights for the active floor in Interior/Walk (0 indoor lights in Exterior/3D!)
     layer.lights.visible = isIntOrWalk && state.floor === f.id;
   }
 
   for (const entry of builtScene.unitObjects || []) {
-    entry.obj.visible = showAllUnits || entry.unitId === state.activeUnit;
+    entry.obj.visible = isUnitVisibleInMode(entry.unitId, isExt, isIntOrWalk);
   }
 
   if (builtScene.roofGroup) {
@@ -364,11 +569,12 @@ function applyVisibilityAndLighting() {
     shadowExtent: focus.extent
   });
 
-  // Warm interior practical lamps (hidden outside Interior/Walk to avoid fragment shader overhead)
+  // Warm interior practical lamps + dynamic 3-nearest light culling in Interior/Walk
   const lampBoost = 1.9 + (1 - dayFactor) * 4.4;
   for (const light of builtScene.interiorLights) {
     light.intensity = isIntOrWalk ? lampBoost : 0.0;
   }
+  cullNearestLights(true);
 
   // Exterior architectural sconces & lanterns: completely toggle .visible off during bright day
   // so Three.js removes them from the compiled PBR light loop (huge mobile GPU speedup!)
@@ -379,11 +585,21 @@ function applyVisibilityAndLighting() {
     light.intensity = enableExtLights ? extBoost : 0.0;
   }
 
-  // Selective bloom intensity: skip full HDR bloom pipeline in daytime on mobile or 3D dollhouse
-  bloomPass.strength = is3D ? 0.0 : isExt && dayFactor > 0.45 ? 0.0 : 0.14 + nightFactor * 0.16;
+  // Selective bloom intensity: lazy-load postProcessing.js only when bloom is actually active
+  targetBloomStrength = is3D ? 0.0 : isExt && dayFactor > 0.45 ? 0.0 : 0.14 + nightFactor * 0.16;
+  if (shouldRenderBloom()) {
+    if (postProcessor) {
+      postProcessor.setStrength(targetBloomStrength);
+    } else {
+      ensurePostProcessor().catch(() => {});
+    }
+  } else if (postProcessor) {
+    postProcessor.setStrength(0);
+  }
 
   // Refresh cached shadow map whenever scene visibility, mode, unit, or sun angle updates
   renderer.shadowMap.needsUpdate = true;
+  syncToolsSheetUI();
   requestRender();
 }
 
@@ -405,6 +621,10 @@ function updateUnitButtons() {
   document.querySelectorAll('#unit-seg .btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.unit === state.activeUnit);
   });
+  const mobUnitSel = document.getElementById('mobile-unit-select');
+  if (mobUnitSel && mobUnitSel.value !== state.activeUnit) {
+    mobUnitSel.value = state.activeUnit;
+  }
   updateBrandSubtitle();
 }
 
@@ -421,6 +641,27 @@ function updateFloorButtons() {
     btn.disabled = !allowed;
     btn.classList.toggle('active', btn.dataset.floor === state.floor);
   });
+
+  const mobFloorSel = document.getElementById('mobile-floor-select');
+  if (mobFloorSel) {
+    const allowedFloors = (state.house.floors || []).filter(
+      f => !um || um.floors.includes(f.id)
+    );
+    const desiredSig = allowedFloors.map(f => f.id).join('|');
+    if (mobFloorSel.dataset.floorsSig !== desiredSig) {
+      mobFloorSel.replaceChildren();
+      for (const f of allowedFloors) {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.label || f.id;
+        mobFloorSel.appendChild(opt);
+      }
+      mobFloorSel.dataset.floorsSig = desiredSig;
+    }
+    if (mobFloorSel.value !== state.floor) {
+      mobFloorSel.value = state.floor;
+    }
+  }
 }
 
 function syncAllViews() {
@@ -431,20 +672,24 @@ function syncAllViews() {
   if (state.mode === 'plan') {
     renderPlanSVG(document.getElementById('plan-svg'), state);
   }
-  renovationStudio.refreshUI();
+  refreshStudioIfLoaded();
 }
 
 // =========================================================================
-// 5. MODE SWITCHING & CAMERA PRESETS
+// 5. MODE SWITCHING, UNIT SWITCHING & CAMERA PRESETS
 // =========================================================================
-function applyInteriorPreset(idx) {
+function applyInteriorPreset(idx, animate = true) {
   const presets = state.house.cameraPresets || [];
   if (!presets.length) return;
   state.interiorIdx = ((idx % presets.length) + presets.length) % presets.length;
   const p = presets[state.interiorIdx];
   state.floor = p.floor;
   updateFloorButtons();
-  walkController.setLookAt(p.pos, p.lookAt);
+  if (animate) {
+    animateCameraTo(p.pos, p.lookAt, 66, 350);
+  } else {
+    walkController.setLookAt(p.pos, p.lookAt);
+  }
   applyVisibilityAndLighting();
   renderBottomBar();
 }
@@ -454,12 +699,108 @@ function stepVisibleInteriorPreset(delta) {
   if (!visible.length) return;
   const curPos = Math.max(0, visible.findIndex(v => v.idx === state.interiorIdx));
   const next = visible[(curPos + delta + visible.length) % visible.length];
-  applyInteriorPreset(next.idx);
+  applyInteriorPreset(next.idx, true);
 }
 
-function setMode(newMode) {
+let unitSwitchSeq = 0;
+
+function hasUnloadedUnits(unitId) {
+  const catalog = state.house.unitCatalog || [];
+  if (unitId === 'all') {
+    return catalog.some(u => !(state.house.unitsMeta || []).some(m => m.id === u.id));
+  }
+  return !(state.house.unitsMeta || []).some(m => m.id === unitId);
+}
+
+async function switchUnit(nextUnit) {
+  if (!nextUnit) return;
+  const seq = ++unitSwitchSeq;
+  if (nextUnit === state.activeUnit) {
+    updateUnitButtons();
+    return;
+  }
+
+  if (hasUnloadedUnits(nextUnit)) {
+    showToast(nextUnit === 'all' ? 'Loading all units…' : `Loading unit ${nextUnit}…`);
+    try {
+      if (nextUnit === 'all') {
+        await ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline });
+      } else {
+        await ensureUnitLoaded(nextUnit, { stateHouse: state.house, baselineHouse: houseDataBaseline });
+      }
+    } catch {
+      if (seq === unitSwitchSeq) {
+        updateUnitButtons();
+        showToast(`Failed to load unit ${nextUnit}`);
+      }
+      return;
+    }
+    if (seq !== unitSwitchSeq) return;
+    rebuild3D();
+  }
+
+  state.activeUnit = nextUnit;
+  state.planPan = { x: 0, y: 0, zoom: 1.0 };
+
+  const um = getActiveUnitMeta();
+  if (um && !um.floors.includes(state.floor)) {
+    state.floor = um.floors[0];
+  }
+
+  if (state.selectedWallId && state.activeUnit !== 'all') {
+    const selWall = (state.house.walls || []).find(w => w.id === state.selectedWallId);
+    if (!selWall || (selWall.unitId || '1b') !== state.activeUnit) {
+      state.selectedWallId = null;
+      selectWallInPlace(null);
+    }
+  }
+
+  updateUnitButtons();
+  updateFloorButtons();
+
+  if (state.mode === 'plan') {
+    renderPlanSVG(document.getElementById('plan-svg'), state);
+  } else if (state.mode === '3d') {
+    focus3DOnActiveUnit(true);
+    applyVisibilityAndLighting();
+  } else if (state.mode === 'exterior') {
+    focusExteriorOnActiveUnit(true);
+    applyVisibilityAndLighting();
+  } else if (state.mode === 'interior' || state.mode === 'walk') {
+    const visible = getVisibleCameraPresets();
+    const match = visible.find(v => v.p.floor === state.floor) || visible[0];
+    if (match) applyInteriorPreset(match.idx, true);
+  }
+  renderBottomBar();
+  refreshStudioIfLoaded();
+  const cat = getUnitCatalogEntry(state.house, nextUnit);
+  showToast(cat ? `Focused ${cat.label} — ${cat.role}` : 'Showing all 4 units (1c · 1b · 1a/135)');
+}
+
+function selectFloor(nextFloor, animate = true) {
+  if (!nextFloor) return;
+  const um = getActiveUnitMeta();
+  if (um && !um.floors.includes(nextFloor)) return;
+  state.floor = nextFloor;
+  updateFloorButtons();
+  if (state.mode === 'plan') {
+    renderPlanSVG(document.getElementById('plan-svg'), state);
+  } else if (state.mode === '3d') {
+    focus3DOnActiveUnit(animate);
+    applyVisibilityAndLighting();
+  } else if (state.mode === 'interior' || state.mode === 'walk') {
+    const visible = getVisibleCameraPresets();
+    const match = visible.find(v => v.p.floor === state.floor);
+    if (match) applyInteriorPreset(match.idx, animate);
+  }
+}
+
+function setMode(newMode, { animate = true } = {}) {
   state.mode = newMode;
   document.querySelectorAll('#mode-seg .btn[data-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === newMode);
+  });
+  document.querySelectorAll('#mobile-tabbar [data-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === newMode);
   });
 
@@ -468,42 +809,51 @@ function setMode(newMode) {
   const joyEl = document.getElementById('joystick-zone');
 
   if (newMode === 'plan') {
-    planEl.classList.remove('hidden');
-    v3dEl.classList.add('hidden');
-    joyEl.classList.remove('visible');
+    cancelCameraAnimation();
+    planEl?.classList.remove('hidden');
+    v3dEl?.classList.add('hidden');
+    joyEl?.classList.remove('visible');
     renderPlanSVG(document.getElementById('plan-svg'), state);
   } else {
-    planEl.classList.add('hidden');
-    v3dEl.classList.remove('hidden');
-    joyEl.classList.toggle('visible', newMode === 'walk');
+    planEl?.classList.add('hidden');
+    v3dEl?.classList.remove('hidden');
+    joyEl?.classList.toggle('visible', newMode === 'walk');
 
     if (newMode === '3d') {
       orbit.enabled = true;
-      camera.fov = 48;
-      camera.updateProjectionMatrix();
-      focus3DOnActiveUnit();
+      focus3DOnActiveUnit(animate);
     } else if (newMode === 'exterior') {
       orbit.enabled = true;
-      camera.fov = 46;
-      camera.updateProjectionMatrix();
       const presets = state.house.exteriorPresets || [];
       const ep = presets[state.exteriorIdx] || presets[0];
       if (ep) {
-        camera.position.set(...ep.pos);
-        orbit.target.set(...ep.target);
-        orbit.update();
+        animateCameraTo(ep.pos, ep.target, 46, animate ? 350 : 0);
+      }
+      if (hasUnloadedUnits('all')) {
+        const seq = unitSwitchSeq;
+        showToast('Loading full townhouse row…');
+        ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline })
+          .then(merged => {
+            if (seq !== unitSwitchSeq) return;
+            if (merged) {
+              rebuild3D();
+              updateFloorButtons();
+              refreshStudioIfLoaded();
+            }
+          })
+          .catch(() => {
+            if (seq === unitSwitchSeq) showToast('Failed to load some units');
+          });
       }
     } else if (newMode === 'interior' || newMode === 'walk') {
       orbit.enabled = false;
-      camera.fov = 66;
-      camera.updateProjectionMatrix();
       if (state.selectedWallId && !state.renovateOpen) {
         state.selectedWallId = null;
         selectWallInPlace(null);
       }
       const visible = getVisibleCameraPresets();
       const match = visible.find(v => v.idx === state.interiorIdx) || visible[0];
-      applyInteriorPreset(match ? match.idx : state.interiorIdx);
+      applyInteriorPreset(match ? match.idx : state.interiorIdx, animate);
     }
     applyVisibilityAndLighting();
   }
@@ -512,7 +862,7 @@ function setMode(newMode) {
 }
 
 // =========================================================================
-// 6. CONTEXTUAL BOTTOM BAR
+// 6. CONTEXTUAL BOTTOM BAR & MOBILE TOOLS SHEET
 // =========================================================================
 function formatHour(h) {
   const hr = Math.floor(h) % 24;
@@ -566,8 +916,46 @@ function updatePlanZoomLabel() {
   if (lbl) lbl.textContent = `${Math.round(state.planPan.zoom * 100)}%`;
 }
 
+function syncToolsSheetUI() {
+  const setChip = (id, on) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.classList.toggle('on', Boolean(on));
+    node.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  setChip('sheet-toggle-furniture', state.showFurniture);
+  setChip('sheet-toggle-ceilings', state.showCeilings);
+  setChip('sheet-toggle-fog', state.showFog);
+  setChip('sheet-toggle-compass', state.showCompass);
+
+  const sunSlider = document.getElementById('sheet-sun-slider');
+  const sunVal = document.getElementById('sheet-sun-val');
+  if (sunSlider && sunSlider.value !== String(state.hour)) {
+    sunSlider.value = String(state.hour);
+  }
+  if (sunVal) {
+    sunVal.textContent = formatHour(state.hour);
+  }
+}
+
+function setToolsSheetOpen(open) {
+  const sheet = document.getElementById('tools-sheet');
+  const backdrop = document.getElementById('tools-sheet-backdrop');
+  const trigger = document.getElementById('btn-tools-sheet');
+  if (!sheet || !backdrop) return;
+  sheet.classList.toggle('hidden', !open);
+  sheet.classList.toggle('open', open);
+  sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+  backdrop.classList.toggle('hidden', !open);
+  backdrop.classList.toggle('open', open);
+  backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+  trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) syncToolsSheetUI();
+}
+
 function renderBottomBar() {
   const bar = document.getElementById('bottombar');
+  if (!bar) return;
   bar.replaceChildren();
 
   if (state.mode === 'plan') {
@@ -578,6 +966,7 @@ function renderBottomBar() {
         state.showFurniture = !state.showFurniture;
         renderPlanSVG(svgEl, state);
         renderBottomBar();
+        syncToolsSheetUI();
       }),
       makeToggleChip('Dimensions', state.showDimensions, () => {
         state.showDimensions = !state.showDimensions;
@@ -638,6 +1027,7 @@ function renderBottomBar() {
         updateCompassHUD();
         requestRender();
         renderBottomBar();
+        syncToolsSheetUI();
       })
     );
 
@@ -656,7 +1046,7 @@ function renderBottomBar() {
       if (idx === state.interiorIdx) opt.selected = true;
       sel.appendChild(opt);
     }
-    sel.onchange = e => applyInteriorPreset(parseInt(e.target.value, 10));
+    sel.onchange = e => applyInteriorPreset(parseInt(e.target.value, 10), true);
 
     const g1 = el('div', 'ctrl-group');
     g1.append(
@@ -682,6 +1072,7 @@ function renderBottomBar() {
         updateCompassHUD();
         requestRender();
         renderBottomBar();
+        syncToolsSheetUI();
       }),
       ...makeTimeControl()
     );
@@ -695,10 +1086,7 @@ function renderBottomBar() {
       if (!presets.length) return;
       state.exteriorIdx = ((idx % presets.length) + presets.length) % presets.length;
       const p = presets[state.exteriorIdx];
-      camera.position.set(...p.pos);
-      orbit.target.set(...p.target);
-      orbit.update();
-      requestRender();
+      animateCameraTo(p.pos, p.target, 46, 350);
       renderBottomBar();
     };
 
@@ -721,6 +1109,7 @@ function renderBottomBar() {
         updateCompassHUD();
         requestRender();
         renderBottomBar();
+        syncToolsSheetUI();
       }),
       ...makeTimeControl()
     );
@@ -730,48 +1119,14 @@ function renderBottomBar() {
 }
 
 // =========================================================================
-// 7. TOPBAR, RAYCAST SELECTION & PLAN PAN/ZOOM LISTENERS
+// 7. TOPBAR, MOBILE HUD, RAYCAST SELECTION & PLAN PAN/ZOOM LISTENERS
 // =========================================================================
 document.querySelectorAll('#unit-seg .btn').forEach(btn => {
-  btn.onclick = () => {
-    const nextUnit = btn.dataset.unit;
-    if (!nextUnit || nextUnit === state.activeUnit) return;
-    state.activeUnit = nextUnit;
-    state.planPan = { x: 0, y: 0, zoom: 1.0 };
+  btn.onclick = () => switchUnit(btn.dataset.unit);
+});
 
-    const um = getActiveUnitMeta();
-    if (um && !um.floors.includes(state.floor)) {
-      state.floor = um.floors[0];
-    }
-
-    if (state.selectedWallId && state.activeUnit !== 'all') {
-      const selWall = (state.house.walls || []).find(w => w.id === state.selectedWallId);
-      if (!selWall || (selWall.unitId || '1b') !== state.activeUnit) {
-        state.selectedWallId = null;
-        selectWallInPlace(null);
-      }
-    }
-
-    updateUnitButtons();
-    updateFloorButtons();
-
-    if (state.mode === 'plan') {
-      renderPlanSVG(document.getElementById('plan-svg'), state);
-    } else if (state.mode === '3d') {
-      focus3DOnActiveUnit();
-      applyVisibilityAndLighting();
-    } else if (state.mode === 'exterior') {
-      focusExteriorOnActiveUnit();
-      applyVisibilityAndLighting();
-    } else if (state.mode === 'interior' || state.mode === 'walk') {
-      const visible = getVisibleCameraPresets();
-      const match = visible.find(v => v.p.floor === state.floor) || visible[0];
-      if (match) applyInteriorPreset(match.idx);
-    }
-    renderBottomBar();
-    renovationStudio.refreshUI();
-    showToast(um ? `Focused ${um.label} — ${um.role}` : 'Showing all 4 units (1c · 1b · 1a/135)');
-  };
+document.getElementById('mobile-unit-select')?.addEventListener('change', e => {
+  switchUnit(e.target.value);
 });
 
 document.querySelectorAll('#preset-seg .btn').forEach(btn => {
@@ -790,23 +1145,142 @@ document.querySelectorAll('#preset-seg .btn').forEach(btn => {
 document.querySelectorAll('#floor-seg .btn').forEach(btn => {
   btn.onclick = () => {
     if (btn.disabled) return;
-    state.floor = btn.dataset.floor;
-    updateFloorButtons();
-    if (state.mode === 'plan') {
-      renderPlanSVG(document.getElementById('plan-svg'), state);
-    } else if (state.mode === '3d') {
-      focus3DOnActiveUnit();
-      applyVisibilityAndLighting();
-    } else if (state.mode === 'interior' || state.mode === 'walk') {
-      const visible = getVisibleCameraPresets();
-      const match = visible.find(v => v.p.floor === state.floor);
-      if (match) applyInteriorPreset(match.idx);
-    }
+    selectFloor(btn.dataset.floor, true);
   };
+});
+
+document.getElementById('mobile-floor-select')?.addEventListener('change', e => {
+  selectFloor(e.target.value, true);
 });
 
 document.querySelectorAll('#mode-seg .btn[data-mode]').forEach(btn => {
   btn.onclick = () => setMode(btn.dataset.mode);
+});
+
+document.querySelectorAll('#mobile-tabbar [data-mode]').forEach(btn => {
+  btn.onclick = () => setMode(btn.dataset.mode);
+});
+
+document.getElementById('btn-renovate')?.addEventListener('click', () => {
+  if (renovationStudio || renovationStudioPromise) return;
+  ensureRenovationStudio()
+    .then(studio => studio.toggleDrawer(true))
+    .catch(() => showToast('Failed to load Renovation Studio'));
+});
+
+document.getElementById('btn-tools-sheet')?.addEventListener('click', () => {
+  const sheet = document.getElementById('tools-sheet');
+  const isOpen = Boolean(sheet && !sheet.classList.contains('hidden'));
+  setToolsSheetOpen(!isOpen);
+});
+document.getElementById('btn-close-tools-sheet')?.addEventListener('click', () => setToolsSheetOpen(false));
+document.getElementById('tools-sheet-backdrop')?.addEventListener('click', () => setToolsSheetOpen(false));
+
+// Swipe-down to dismiss #tools-sheet
+{
+  const sheet = document.getElementById('tools-sheet');
+  let sheetDragY = null;
+  sheet?.addEventListener('pointerdown', e => {
+    if (e.target.closest('input, select, button')) return;
+    sheetDragY = e.clientY;
+  });
+  sheet?.addEventListener('pointermove', e => {
+    if (sheetDragY === null) return;
+    const dy = e.clientY - sheetDragY;
+    if (dy > 52) {
+      sheetDragY = null;
+      setToolsSheetOpen(false);
+    }
+  });
+  sheet?.addEventListener('pointerup', () => {
+    sheetDragY = null;
+  });
+  sheet?.addEventListener('pointercancel', () => {
+    sheetDragY = null;
+  });
+}
+
+document.getElementById('sheet-toggle-furniture')?.addEventListener('click', () => {
+  state.showFurniture = !state.showFurniture;
+  if (state.mode === 'plan') {
+    renderPlanSVG(document.getElementById('plan-svg'), state);
+  } else {
+    applyVisibilityAndLighting();
+  }
+  renderBottomBar();
+  syncToolsSheetUI();
+});
+
+document.getElementById('sheet-toggle-ceilings')?.addEventListener('click', () => {
+  state.showCeilings = !state.showCeilings;
+  applyVisibilityAndLighting();
+  renderBottomBar();
+  syncToolsSheetUI();
+});
+
+document.getElementById('sheet-toggle-fog')?.addEventListener('click', () => {
+  state.showFog = !state.showFog;
+  applyVisibilityAndLighting();
+  renderBottomBar();
+  syncToolsSheetUI();
+});
+
+document.getElementById('sheet-toggle-compass')?.addEventListener('click', () => {
+  state.showCompass = !state.showCompass;
+  updateCompassHUD();
+  requestRender();
+  renderBottomBar();
+  syncToolsSheetUI();
+});
+
+document.getElementById('sheet-sun-slider')?.addEventListener('input', e => {
+  state.hour = parseFloat(e.target.value);
+  applyVisibilityAndLighting();
+  renderBottomBar();
+  syncToolsSheetUI();
+});
+
+document.getElementById('sheet-btn-before-after')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  showToast('Before / After comparison unlocks in Phase 4');
+});
+document.getElementById('sheet-btn-measure')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  showToast('Tape Measure unlocks in Phase 4');
+});
+document.getElementById('sheet-btn-tour')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  showToast('Guided Tour unlocks in Phase 4');
+});
+document.getElementById('sheet-btn-pin-notes')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  showToast('Pin Notes unlocks in Phase 4');
+});
+document.getElementById('sheet-btn-renovate')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  ensureRenovationStudio()
+    .then(studio => studio.toggleDrawer(true))
+    .catch(() => showToast('Failed to load Renovation Studio'));
+});
+
+document.getElementById('btn-recenter-cam')?.addEventListener('click', () => {
+  if (state.mode === 'plan') {
+    state.planPan = { x: 0, y: 0, zoom: 1.0 };
+    updatePlanViewBox(document.getElementById('plan-svg'), state);
+    updatePlanZoomLabel();
+  } else if (state.mode === '3d') {
+    focus3DOnActiveUnit(true);
+  } else if (state.mode === 'exterior') {
+    const presets = state.house.exteriorPresets || [];
+    const ep = presets[state.exteriorIdx] || presets[0];
+    if (ep && state.activeUnit === 'all') {
+      animateCameraTo(ep.pos, ep.target, 46, 350);
+    } else {
+      focusExteriorOnActiveUnit(true);
+    }
+  } else if (state.mode === 'interior' || state.mode === 'walk') {
+    applyInteriorPreset(state.interiorIdx, true);
+  }
 });
 
 // 3D Raycast click to select a wall (distinguish click vs orbit drag)
@@ -837,7 +1311,10 @@ renderer.domElement.addEventListener('pointerup', e => {
 
   const hits = raycaster.intersectObjects(visibleWalls, false);
   if (hits.length > 0 && hits[0].object.userData.wallId) {
-    renovationStudio.selectWall(hits[0].object.userData.wallId);
+    const wallId = hits[0].object.userData.wallId;
+    ensureRenovationStudio()
+      .then(studio => studio.selectWall(wallId))
+      .catch(() => showToast('Failed to load Renovation Studio'));
   }
 });
 
@@ -859,7 +1336,7 @@ function getPlanSvgScale(vb) {
   return { rect, rw, rh, unitsPerPx };
 }
 
-planEl.addEventListener('pointerdown', e => {
+planEl?.addEventListener('pointerdown', e => {
   activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activeTouches.size === 1) {
     planDrag = true;
@@ -879,7 +1356,7 @@ planEl.addEventListener('pointerdown', e => {
   }
 });
 
-planEl.addEventListener('pointermove', e => {
+planEl?.addEventListener('pointermove', e => {
   if (activeTouches.has(e.pointerId)) {
     activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   }
@@ -962,7 +1439,7 @@ const clearTouch = e => {
 window.addEventListener('pointerup', clearTouch);
 window.addEventListener('pointercancel', clearTouch);
 
-planEl.addEventListener(
+planEl?.addEventListener(
   'wheel',
   e => {
     e.preventDefault();
@@ -973,16 +1450,20 @@ planEl.addEventListener(
   { passive: false }
 );
 
-planEl.addEventListener('click', e => {
+planEl?.addEventListener('click', e => {
   if (planMoved) return;
   const target = e.target.closest('.wall-svg');
   if (target && target.dataset.wallId) {
-    renovationStudio.selectWall(target.dataset.wallId);
+    const wallId = target.dataset.wallId;
+    ensureRenovationStudio()
+      .then(studio => studio.selectWall(wallId))
+      .catch(() => showToast('Failed to load Renovation Studio'));
   }
 });
 
 // Resize & orientationchange responsive refresh
 function updateResponsiveMetrics() {
+  const prevMobile = isMobileDevice;
   isMobileDevice = computeIsMobileDevice();
   const pr = getTargetPixelRatio();
   camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -990,10 +1471,19 @@ function updateResponsiveMetrics() {
   renderer.setPixelRatio(pr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.type = isMobileDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-  composer.setPixelRatio(pr);
-  composer.setSize(window.innerWidth, window.innerHeight);
-  bloomPass.setSize(window.innerWidth, window.innerHeight);
-  requestRender();
+  const tierChanged =
+    proceduralMaterials.setRendererCapabilities?.(
+      renderer.capabilities.getMaxAnisotropy(),
+      isMobileDevice
+    ) === true || prevMobile !== isMobileDevice;
+  if (postProcessor) {
+    postProcessor.setSize(window.innerWidth, window.innerHeight, pr);
+  }
+  if (tierChanged && builtScene.floorRoots && Object.keys(builtScene.floorRoots).length > 0) {
+    rebuild3D();
+  } else {
+    requestRender();
+  }
 }
 
 window.addEventListener('resize', updateResponsiveMetrics);
@@ -1013,6 +1503,7 @@ window.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   orbitKeys.add(e.code);
   if (state.mode === '3d' || state.mode === 'exterior') {
+    cancelCameraAnimation();
     requestRender();
   }
 });
@@ -1094,6 +1585,37 @@ function tick() {
   let keepGoing = false;
 
   try {
+    if (camAnim.active) {
+      camAnim.elapsed += dt;
+      const rawT = Math.min(1, camAnim.elapsed / camAnim.duration);
+      const ease = 1 - Math.pow(1 - rawT, 3);
+      camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+      if (camAnim.hasTarget) {
+        _animLookDir.lerpVectors(camAnim.fromTarget, camAnim.toTarget, ease);
+        if (orbit.enabled) {
+          orbit.target.copy(_animLookDir);
+        } else {
+          walkController.setLookAt(
+            [camera.position.x, camera.position.y, camera.position.z],
+            [_animLookDir.x, _animLookDir.y, _animLookDir.z]
+          );
+        }
+      }
+      if (Math.abs(camAnim.toFov - camAnim.fromFov) > 0.05) {
+        camera.fov = camAnim.fromFov + (camAnim.toFov - camAnim.fromFov) * ease;
+        camera.updateProjectionMatrix();
+      }
+      if (rawT >= 1) {
+        camAnim.active = false;
+        if (orbit.enabled) orbit.update();
+        const cb = camAnim.onComplete;
+        camAnim.onComplete = null;
+        if (cb) cb();
+      } else {
+        keepGoing = true;
+      }
+    }
+
     if (state.mode === '3d' || state.mode === 'exterior') {
       if (orbitKeys.size > 0) {
         applyOrbitWASD(dt);
@@ -1113,11 +1635,15 @@ function tick() {
       }
     }
 
+    if (state.mode === 'interior' || state.mode === 'walk') {
+      cullNearestLights(false);
+    }
+
     updateCompassHUD();
 
     if (state.mode !== 'plan') {
-      if (bloomPass.strength > 0.01 && !(isMobileDevice && bloomPass.strength < 0.16)) {
-        composer.render();
+      if (postProcessor && shouldRenderBloom()) {
+        postProcessor.render();
       } else {
         renderer.render(scene, camera);
       }
@@ -1149,6 +1675,13 @@ window.addEventListener('unhandledrejection', () => {
   showToast('Unexpected error — view console for details');
 });
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 syncAllViews();
-setMode('3d');
+setMode('3d', { animate: false });
 requestRender();
+window.__APP_STATE_READY__ = true;

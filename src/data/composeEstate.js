@@ -1,15 +1,17 @@
 import estateManifest from './estate.json';
-import house135 from './houses/135.json';
-import house1a from './houses/1a.json';
 import house1b from './houses/1b.json';
-import house1c from './houses/1c.json';
 
 const UNIT_DATA = {
-  '135': house135,
-  '1a': house1a,
-  '1b': house1b,
-  '1c': house1c
+  '1b': house1b
 };
+
+const UNIT_LOADERS = {
+  '135': () => import('./houses/135.json').then(m => m.default || m),
+  '1a': () => import('./houses/1a.json').then(m => m.default || m),
+  '1c': () => import('./houses/1c.json').then(m => m.default || m)
+};
+
+const inFlightUnitLoads = new Map();
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -168,51 +170,53 @@ function shiftOverlay(ov, ox, oz, unitId) {
   };
 }
 
-/**
- * Compose estate.json + per-unit JSONs (src/data/houses/{135,1a,1b,1c}.json)
- * into a single runtime world object compatible with buildHouseScene, renderPlanSVG,
- * WalkController, and RenovationStudio.
- */
-export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
-  const floorById = new Map();
-  const walls = [];
-  const stairs = [];
-  const fixtures = [];
-  const planOverlays = {};
-  const cameraPresets = [];
-  const roofCaps = [];
-  const renovationPresets = {
-    current: { label: 'Current Reality', roomOverrides: {} },
-    desired: { label: 'Desired Renovation', roomOverrides: {} }
+function ensureLoadedUnitsSet(house) {
+  if (!house) return new Set();
+  if (!(house.loadedUnits instanceof Set)) {
+    const initialIds = Array.isArray(house.unitsMeta) ? house.unitsMeta.map(u => u.id) : [];
+    Object.defineProperty(house, 'loadedUnits', {
+      value: new Set(initialIds),
+      writable: true,
+      enumerable: false,
+      configurable: true
+    });
+  }
+  return house.loadedUnits;
+}
+
+function recomputeEstateBounds(house) {
+  if (!house?.unitsMeta?.length) return;
+  house.estateBounds = {
+    x1: Math.min(...house.unitsMeta.map(u => u.bounds.x1)),
+    z1: Math.min(...house.unitsMeta.map(u => u.bounds.z1)),
+    x2: Math.max(...house.unitsMeta.map(u => u.bounds.x2)),
+    z2: Math.max(...house.unitsMeta.map(u => u.bounds.z2))
   };
+}
 
-  let exterior = {
-    roofCaps: [],
-    street: [],
-    neighbors: [],
-    foundation: [],
-    planters: [],
-    trees: [],
-    bollards: [],
-    sconces: []
-  };
+export function mergeUnitIntoHouse(house, unitId, unitData, manifest = estateManifest) {
+  if (!house || !unitData) return false;
+  const entry = (manifest.houses || []).find(h => h.id === unitId);
+  if (!entry) return false;
 
-  const unitsMeta = [];
+  const loadedSet = ensureLoadedUnitsSet(house);
+  const hasMeta = (house.unitsMeta || []).some(u => u.id === unitId);
+  if (loadedSet.has(unitId) && hasMeta) {
+    return false;
+  }
 
-  for (const entry of manifest.houses) {
-    const unitData = unitMap[entry.id];
-    if (!unitData) continue;
-    const [ox, oz] = entry.offset || [0, 0];
+  const [ox, oz] = entry.offset || [0, 0];
+  const floorIds = (unitData.floors || []).map(f => f.id);
+  const fw = unitData.footprint?.width ?? 6.2;
+  const fd = unitData.footprint?.depth ?? 5.6;
+  const zMin = entry.bounds?.z1 ?? unitData.footprint?.zMin ?? oz;
+  const zMax = entry.bounds?.z2 ?? (unitData.footprint?.zMax ?? (zMin + fd));
+  const xMin = entry.bounds?.x1 ?? ox;
+  const xMax = entry.bounds?.x2 ?? (ox + fw);
 
-    const floorIds = unitData.floors.map(f => f.id);
-    const fw = unitData.footprint?.width ?? 6.2;
-    const fd = unitData.footprint?.depth ?? 5.6;
-    const zMin = entry.bounds?.z1 ?? unitData.footprint?.zMin ?? oz;
-    const zMax = entry.bounds?.z2 ?? (unitData.footprint?.zMax ?? (zMin + fd));
-    const xMin = entry.bounds?.x1 ?? ox;
-    const xMax = entry.bounds?.x2 ?? (ox + fw);
-
-    unitsMeta.push({
+  house.unitsMeta = house.unitsMeta || [];
+  if (!hasMeta) {
+    house.unitsMeta.push({
       id: entry.id,
       label: entry.label || entry.id,
       role: entry.role || '',
@@ -222,96 +226,150 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
       bounds: { x1: xMin, z1: zMin, x2: xMax, z2: zMax },
       center: [(xMin + xMax) / 2, (zMin + zMax) / 2]
     });
+    const order = new Map((manifest.houses || []).map((h, idx) => [h.id, idx]));
+    house.unitsMeta.sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
+  }
 
-    for (const f of unitData.floors || []) {
-      if (!floorById.has(f.id)) {
-        floorById.set(f.id, {
-          id: f.id,
-          label: f.label,
-          elevation: f.elevation,
-          ceilingHeight: f.ceilingHeight,
-          slabThickness: f.slabThickness ?? 0.2,
-          rooms: []
-        });
-      } else {
-        // Keep tallest unit ceiling height (so 1b's 2.15m 2F is never lowered by 1a/1c)
-        const existing = floorById.get(f.id);
-        if (f.ceilingHeight > existing.ceilingHeight) {
-          existing.ceilingHeight = f.ceilingHeight;
-        }
-      }
-      const targetFloor = floorById.get(f.id);
-      for (const room of f.rooms || []) {
-        const shifted = shiftRoom(room, ox, oz, entry.id);
-        shifted.unitCeilingHeight = f.ceilingHeight;
-        shifted.unitElevation = f.elevation;
-        targetFloor.rooms.push(shifted);
-      }
+  house.floors = house.floors || [];
+  const floorById = new Map(house.floors.map(f => [f.id, f]));
+  for (const f of unitData.floors || []) {
+    let targetFloor = floorById.get(f.id);
+    if (!targetFloor) {
+      targetFloor = {
+        id: f.id,
+        label: f.label,
+        elevation: f.elevation,
+        ceilingHeight: f.ceilingHeight,
+        slabThickness: f.slabThickness ?? 0.2,
+        rooms: []
+      };
+      floorById.set(f.id, targetFloor);
+      house.floors.push(targetFloor);
+    } else if (f.ceilingHeight > targetFloor.ceilingHeight) {
+      // Keep tallest unit ceiling height (so 1b's 2.15m 2F is never lowered by 1a/1c)
+      targetFloor.ceilingHeight = f.ceilingHeight;
     }
 
-    const unitFloorH = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.ceilingHeight]));
-    const unitFloorE = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.elevation]));
-    for (const w of unitData.walls || []) {
-      const shifted = shiftWall(w, ox, oz, entry.id);
-      if (shifted.height === undefined && unitFloorH[shifted.floor] !== undefined) {
-        shifted.height = unitFloorH[shifted.floor];
-      }
-      if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
-        shifted.unitElevation = unitFloorE[shifted.floor];
-      }
-      walls.push(shifted);
+    targetFloor.rooms = targetFloor.rooms || [];
+    const existingRoomIds = new Set(targetFloor.rooms.map(r => r.id));
+    for (const room of f.rooms || []) {
+      if (existingRoomIds.has(room.id)) continue;
+      const shifted = shiftRoom(room, ox, oz, entry.id);
+      shifted.unitCeilingHeight = f.ceilingHeight;
+      shifted.unitElevation = f.elevation;
+      targetFloor.rooms.push(shifted);
+      existingRoomIds.add(shifted.id);
     }
-    for (const s of unitData.stairs || []) {
-      const shifted = shiftStair(s, ox, oz, entry.id);
-      if (shifted.fromElevation === undefined && unitFloorE[shifted.fromFloor] !== undefined) {
-        shifted.fromElevation = unitFloorE[shifted.fromFloor];
-      }
-      if (shifted.toElevation === undefined && unitFloorE[shifted.toFloor] !== undefined) {
-        shifted.toElevation = unitFloorE[shifted.toFloor];
-      }
-      stairs.push(shifted);
-    }
-    for (const fx of unitData.fixtures || []) {
-      const shifted = shiftFixture(fx, ox, oz, entry.id);
-      if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
-        shifted.unitElevation = unitFloorE[shifted.floor];
-      }
-      fixtures.push(shifted);
-    }
+  }
+  house.floors.sort((a, b) => a.elevation - b.elevation);
 
-    for (const [fid, ov] of Object.entries(unitData.planOverlays || {})) {
-      if (!planOverlays[fid]) planOverlays[fid] = { infills: [], annotations: [], dashedLines: [] };
+  const unitFloorH = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.ceilingHeight]));
+  const unitFloorE = Object.fromEntries((unitData.floors || []).map(f => [f.id, f.elevation]));
+
+  house.walls = house.walls || [];
+  const existingWallIds = new Set(house.walls.map(w => w.id));
+  for (const w of unitData.walls || []) {
+    if (existingWallIds.has(w.id)) continue;
+    const shifted = shiftWall(w, ox, oz, entry.id);
+    if (shifted.height === undefined && unitFloorH[shifted.floor] !== undefined) {
+      shifted.height = unitFloorH[shifted.floor];
+    }
+    if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
+      shifted.unitElevation = unitFloorE[shifted.floor];
+    }
+    house.walls.push(shifted);
+    existingWallIds.add(shifted.id);
+  }
+
+  house.stairs = house.stairs || [];
+  const existingStairIds = new Set(house.stairs.map(s => s.id));
+  for (const s of unitData.stairs || []) {
+    if (existingStairIds.has(s.id)) continue;
+    const shifted = shiftStair(s, ox, oz, entry.id);
+    if (shifted.fromElevation === undefined && unitFloorE[shifted.fromFloor] !== undefined) {
+      shifted.fromElevation = unitFloorE[shifted.fromFloor];
+    }
+    if (shifted.toElevation === undefined && unitFloorE[shifted.toFloor] !== undefined) {
+      shifted.toElevation = unitFloorE[shifted.toFloor];
+    }
+    house.stairs.push(shifted);
+    existingStairIds.add(shifted.id);
+  }
+
+  house.fixtures = house.fixtures || [];
+  const existingFixtureIds = new Set(house.fixtures.map(fx => fx.id));
+  for (const fx of unitData.fixtures || []) {
+    if (existingFixtureIds.has(fx.id)) continue;
+    const shifted = shiftFixture(fx, ox, oz, entry.id);
+    if (shifted.unitElevation === undefined && unitFloorE[shifted.floor] !== undefined) {
+      shifted.unitElevation = unitFloorE[shifted.floor];
+    }
+    house.fixtures.push(shifted);
+    existingFixtureIds.add(shifted.id);
+  }
+
+  house.planOverlays = house.planOverlays || {};
+  for (const [fid, ov] of Object.entries(unitData.planOverlays || {})) {
+    if (!house.planOverlays[fid]) {
+      house.planOverlays[fid] = { infills: [], annotations: [], dashedLines: [] };
+    }
+    const targetOv = house.planOverlays[fid];
+    const alreadyHasOverlay =
+      targetOv.infills.some(i => i.unitId === unitId) ||
+      targetOv.annotations.some(a => a.unitId === unitId) ||
+      targetOv.dashedLines.some(d => d.unitId === unitId);
+    if (!alreadyHasOverlay) {
       const shifted = shiftOverlay(ov, ox, oz, entry.id);
-      planOverlays[fid].infills.push(...shifted.infills);
-      planOverlays[fid].annotations.push(...shifted.annotations);
-      planOverlays[fid].dashedLines.push(...shifted.dashedLines);
+      targetOv.infills.push(...shifted.infills);
+      targetOv.annotations.push(...shifted.annotations);
+      targetOv.dashedLines.push(...shifted.dashedLines);
     }
+  }
 
-    for (const [pk, pval] of Object.entries(unitData.renovationPresets || {})) {
-      if (!renovationPresets[pk]) {
-        renovationPresets[pk] = { label: pval.label || pk, roomOverrides: {} };
-      }
-      Object.assign(renovationPresets[pk].roomOverrides, deepClone(pval.roomOverrides || {}));
+  house.renovationPresets = house.renovationPresets || {
+    current: { label: 'Current Reality', roomOverrides: {} },
+    desired: { label: 'Desired Renovation', roomOverrides: {} }
+  };
+  for (const [pk, pval] of Object.entries(unitData.renovationPresets || {})) {
+    if (!house.renovationPresets[pk]) {
+      house.renovationPresets[pk] = { label: pval.label || pk, roomOverrides: {} };
     }
+    Object.assign(house.renovationPresets[pk].roomOverrides, deepClone(pval.roomOverrides || {}));
+  }
 
-    for (const cam of unitData.cameraPresets || []) {
-      cameraPresets.push({
-        ...deepClone(cam),
-        unitId: entry.id,
-        pos: shiftPos3(cam.pos, ox, oz),
-        lookAt: shiftPos3(cam.lookAt, ox, oz)
-      });
-    }
+  house.cameraPresets = house.cameraPresets || [];
+  const existingCamIds = new Set(house.cameraPresets.map(c => c.id));
+  for (const cam of unitData.cameraPresets || []) {
+    if (existingCamIds.has(cam.id)) continue;
+    house.cameraPresets.push({
+      ...deepClone(cam),
+      unitId: entry.id,
+      pos: shiftPos3(cam.pos, ox, oz),
+      lookAt: shiftPos3(cam.lookAt, ox, oz)
+    });
+    existingCamIds.add(cam.id);
+  }
 
-    // Use 1b's rich exterior environment as the street/ground/courtyard base (with roofCaps merged from all units)
-    if (entry.id === '1b' && unitData.exterior) {
-      const extCopy = deepClone(unitData.exterior);
-      delete extCopy.roofCaps;
-      exterior = { ...exterior, ...extCopy };
-    }
-
+  house.exterior = house.exterior || {
+    roofCaps: [],
+    street: [],
+    neighbors: [],
+    foundation: [],
+    planters: [],
+    trees: [],
+    bollards: [],
+    sconces: []
+  };
+  if (entry.id === '1b' && unitData.exterior) {
+    const extCopy = deepClone(unitData.exterior);
+    delete extCopy.roofCaps;
+    house.exterior = { ...house.exterior, ...extCopy };
+  }
+  house.exterior.roofCaps = house.exterior.roofCaps || [];
+  const hasUnitRoofCaps = house.exterior.roofCaps.some(rc => rc.unitId === unitId);
+  if (!hasUnitRoofCaps) {
     for (const rc of unitData.exterior?.roofCaps || []) {
-      roofCaps.push({
+      house.exterior.roofCaps.push({
         ...deepClone(rc),
         unitId: entry.id,
         unitCeilingHeight: unitFloorH[rc.floor],
@@ -321,33 +379,188 @@ export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
     }
   }
 
-  exterior.roofCaps = roofCaps;
+  loadedSet.add(unitId);
+  recomputeEstateBounds(house);
+  return true;
+}
 
-  const floors = [...floorById.values()].sort((a, b) => a.elevation - b.elevation);
-  const allMinX = Math.min(...unitsMeta.map(u => u.bounds.x1));
-  const allMaxX = Math.max(...unitsMeta.map(u => u.bounds.x2));
-  const allMinZ = Math.min(...unitsMeta.map(u => u.bounds.z1));
-  const allMaxZ = Math.max(...unitsMeta.map(u => u.bounds.z2));
+async function fetchUnitData(unitId) {
+  if (UNIT_DATA[unitId]) return UNIT_DATA[unitId];
+  const loader = UNIT_LOADERS[unitId];
+  if (!loader) return null;
 
-  return {
+  if (inFlightUnitLoads.has(unitId)) {
+    return inFlightUnitLoads.get(unitId);
+  }
+
+  const p = Promise.resolve()
+    .then(() => loader())
+    .then(data => {
+      UNIT_DATA[unitId] = data;
+      return data;
+    })
+    .finally(() => {
+      inFlightUnitLoads.delete(unitId);
+    });
+
+  inFlightUnitLoads.set(unitId, p);
+  return p;
+}
+
+/**
+ * Synchronously compose the initial estate world object (1b + estate.json manifest metadata).
+ * Additional units (135, 1a, 1c) are lazy-loaded via ensureUnitLoaded / ensureAllUnitsLoaded.
+ */
+export function composeEstate(manifest = estateManifest, unitMap = UNIT_DATA) {
+  const house = {
     schemaVersion: manifest.schemaVersion || '2.0.0',
     name: manifest.name,
     activePreset: manifest.activePreset || 'current',
     defaultUnit: manifest.defaultUnit || '1b',
     units: manifest.units || 'meters',
     footprint: { width: 6.2, depth: 6.4, northBarExtensionDepth: 1.8 },
-    estateBounds: { x1: allMinX, z1: allMinZ, x2: allMaxX, z2: allMaxZ },
-    unitsMeta,
-    floors,
-    walls,
-    stairs,
-    fixtures,
-    planOverlays,
-    exterior,
-    renovationPresets,
-    cameraPresets,
+    estateBounds: { x1: 0, z1: -12, x2: 6.2, z2: 17.9 },
+    unitCatalog: (manifest.houses || []).map(h => ({
+      id: h.id,
+      label: h.label || h.id,
+      role: h.role || '',
+      offset: h.offset || [0, 0],
+      status: h.status || 'placeholder'
+    })),
+    unitsMeta: [],
+    floors: [],
+    walls: [],
+    stairs: [],
+    fixtures: [],
+    planOverlays: {},
+    exterior: {
+      roofCaps: [],
+      street: [],
+      neighbors: [],
+      foundation: [],
+      planters: [],
+      trees: [],
+      bollards: [],
+      sconces: []
+    },
+    renovationPresets: {
+      current: { label: 'Current Reality', roomOverrides: {} },
+      desired: { label: 'Desired Renovation', roomOverrides: {} }
+    },
+    cameraPresets: [],
     exteriorPresets: deepClone(manifest.exteriorPresets || [])
   };
+
+  Object.defineProperty(house, 'loadedUnits', {
+    value: new Set(),
+    writable: true,
+    enumerable: false,
+    configurable: true
+  });
+
+  for (const entry of manifest.houses || []) {
+    const unitData = unitMap[entry.id];
+    if (!unitData) continue;
+    mergeUnitIntoHouse(house, entry.id, unitData, manifest);
+  }
+
+  return house;
+}
+
+function normalizeTargets(houseOrTargets, extraTargets) {
+  const targets = [];
+  const pushTarget = t => {
+    if (!t || typeof t !== 'object') return;
+    if (Array.isArray(t)) {
+      t.forEach(pushTarget);
+    } else if ('stateHouse' in t || 'baselineHouse' in t) {
+      if (t.stateHouse) targets.push({ house: t.stateHouse, preserveUserEdits: true });
+      if (t.baselineHouse) targets.push({ house: t.baselineHouse, preserveUserEdits: false });
+    } else {
+      targets.push({ house: t, preserveUserEdits: false });
+    }
+  };
+  pushTarget(houseOrTargets);
+  pushTarget(extraTargets);
+  return targets;
+}
+
+/**
+ * Dynamically load a single unit (or 'all') and idempotently merge it into target house object(s).
+ * Supports both `ensureUnitLoaded(house, unitId, baselineHouse)` and
+ * `ensureUnitLoaded(unitId, { stateHouse, baselineHouse })`.
+ */
+export async function ensureUnitLoaded(arg1, arg2, arg3) {
+  let unitId;
+  let targets;
+  if (typeof arg1 === 'string') {
+    unitId = arg1;
+    targets = normalizeTargets(arg2, arg3);
+  } else {
+    unitId = arg2;
+    targets = normalizeTargets(arg1, arg3);
+  }
+
+  if (!unitId) return false;
+  if (unitId === 'all') {
+    return ensureAllUnitsLoaded(targets.map(t => t.house));
+  }
+
+  const unitData = await fetchUnitData(unitId);
+  if (!unitData) return false;
+
+  let mergedAny = false;
+  for (const { house, preserveUserEdits } of targets) {
+    if (preserveUserEdits && (house.unitsMeta || []).some(u => u.id === unitId)) {
+      ensureLoadedUnitsSet(house).add(unitId);
+      continue;
+    }
+    if (mergeUnitIntoHouse(house, unitId, unitData, estateManifest)) {
+      mergedAny = true;
+    }
+  }
+  return mergedAny;
+}
+
+/**
+ * Ensure all units in estate.json are loaded and merged into target house object(s).
+ */
+export async function ensureAllUnitsLoaded(houseOrTargets, extraTargets) {
+  const targets = normalizeTargets(houseOrTargets, extraTargets);
+  const unitIds = (estateManifest.houses || []).map(h => h.id);
+  const unitPayloads = await Promise.all(unitIds.map(async id => [id, await fetchUnitData(id)]));
+
+  let mergedAny = false;
+  for (const [id, data] of unitPayloads) {
+    if (!data) continue;
+    for (const { house, preserveUserEdits } of targets) {
+      if (preserveUserEdits && (house.unitsMeta || []).some(u => u.id === id)) {
+        ensureLoadedUnitsSet(house).add(id);
+        continue;
+      }
+      if (mergeUnitIntoHouse(house, id, data, estateManifest)) {
+        mergedAny = true;
+      }
+    }
+  }
+  return mergedAny;
+}
+
+/**
+ * Synchronize a dynamically loaded unit into baselineHouse.
+ */
+export async function mergeLoadedUnitIntoBaseline(baselineHouse, unitId) {
+  if (!baselineHouse || !unitId) return false;
+  return ensureUnitLoaded(baselineHouse, unitId);
+}
+
+/**
+ * Async full-estate composition for tests and full-row operations.
+ */
+export async function composeFullEstate(manifest = estateManifest) {
+  const house = composeEstate(manifest, UNIT_DATA);
+  await ensureAllUnitsLoaded(house);
+  return house;
 }
 
 export function getUnitMeta(house, unitId) {
@@ -355,4 +568,13 @@ export function getUnitMeta(house, unitId) {
   return (house?.unitsMeta || []).find(u => u.id === unitId) || null;
 }
 
-export { estateManifest, UNIT_DATA };
+export function getUnitCatalogEntry(house, unitId) {
+  if (!unitId || unitId === 'all') return null;
+  return (
+    getUnitMeta(house, unitId) ||
+    (house?.unitCatalog || estateManifest.houses || []).find(u => u.id === unitId) ||
+    null
+  );
+}
+
+export { estateManifest, UNIT_DATA, inFlightUnitLoads };

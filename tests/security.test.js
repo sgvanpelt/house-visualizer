@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composeEstate } from '../src/data/composeEstate.js';
+import { composeFullEstate } from '../src/data/composeEstate.js';
 import { getMaterial, normalizeMaterialKey } from '../src/materials/proceduralMaterials.js';
 import { escapeHtml, parseSafeJson, validateHouseSnapshot } from '../src/utils/houseValidation.js';
 
@@ -14,8 +14,8 @@ describe('security helpers: escapeHtml', () => {
 });
 
 describe('security helpers: parseSafeJson & validateHouseSnapshot', () => {
-  it('accepts the composed estate snapshot', () => {
-    const estate = composeEstate();
+  it('accepts the composed estate snapshot', async () => {
+    const estate = await composeFullEstate();
     const res = validateHouseSnapshot(estate);
     expect(res.ok).toBe(true);
   });

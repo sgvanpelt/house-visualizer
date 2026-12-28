@@ -47,6 +47,138 @@ const MATERIAL_ALIASES = Object.assign(Object.create(null), {
 
 const FALLBACK_CACHE_KEY = '__fallback_default__';
 const materialCache = new Map();
+const standardMaterialCache = new Map();
+const basicMaterialCache = new Map();
+const _tmpColor = new THREE.Color();
+
+let currentIsMobile = false;
+let currentMaxAnisotropy = 4;
+
+export function getEffectiveAnisotropy() {
+  return Math.min(currentIsMobile ? 2 : 4, currentMaxAnisotropy);
+}
+
+/**
+ * Configure renderer texture budget & anisotropy caps.
+ * Resets cached procedural maps when mobile/desktop resolution tier flips.
+ */
+export function setRendererCapabilities(maxAnisotropy, isMobile) {
+  const nextIsMobile = Boolean(isMobile);
+  const parsedAniso = Number(maxAnisotropy);
+  const nextMaxAniso = Number.isFinite(parsedAniso) && parsedAniso > 0 ? parsedAniso : 4;
+
+  const tierChanged = nextIsMobile !== currentIsMobile;
+  currentIsMobile = nextIsMobile;
+  currentMaxAnisotropy = nextMaxAniso;
+
+  const targetAniso = getEffectiveAnisotropy();
+
+  if (tierChanged) {
+    const disposedTextures = new Set();
+    for (const mat of materialCache.values()) {
+      for (const texProp of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'emissiveMap']) {
+        const tex = mat?.[texProp];
+        if (tex && !disposedTextures.has(tex)) {
+          disposedTextures.add(tex);
+          tex.dispose();
+        }
+      }
+      mat?.dispose?.();
+    }
+    materialCache.clear();
+    return true;
+  }
+
+  for (const mat of materialCache.values()) {
+    for (const texProp of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'emissiveMap']) {
+      const tex = mat?.[texProp];
+      if (tex && tex.anisotropy !== targetAniso) {
+        tex.anisotropy = targetAniso;
+        tex.needsUpdate = true;
+      }
+    }
+  }
+  return false;
+}
+
+function normalizeColorHex(colorHex) {
+  if (colorHex === undefined || colorHex === null) return 'ffffff';
+  if (typeof colorHex === 'number' && Number.isFinite(colorHex)) {
+    return (colorHex >>> 0).toString(16).padStart(6, '0').slice(-6);
+  }
+  _tmpColor.set(colorHex);
+  return _tmpColor.getHexString();
+}
+
+export function getCachedStandardMaterial(colorHex, opts = {}) {
+  const hex = normalizeColorHex(colorHex);
+  const roughness = opts.roughness ?? 1.0;
+  const metalness = opts.metalness ?? 0.0;
+  const opacity = opts.opacity ?? 1.0;
+  const transparent = Boolean(opts.transparent ?? opacity < 1.0);
+  const side = opts.side ?? THREE.FrontSide;
+  const emissive = opts.emissive !== undefined ? normalizeColorHex(opts.emissive) : '000000';
+  const emissiveIntensity = opts.emissiveIntensity ?? 1.0;
+  const flatShading = Boolean(opts.flatShading);
+  const depthWrite = opts.depthWrite ?? true;
+  const toneMapped = opts.toneMapped ?? true;
+  const envMapIntensity = opts.envMapIntensity ?? 1.0;
+  const mapUuid = opts.map?.uuid || '';
+
+  const key = `std|${hex}|r=${roughness}|m=${metalness}|o=${opacity}|t=${transparent}|s=${side}|e=${emissive}|ei=${emissiveIntensity}|fs=${flatShading}|dw=${depthWrite}|tm=${toneMapped}|emi=${envMapIntensity}|map=${mapUuid}`;
+  if (standardMaterialCache.has(key)) return standardMaterialCache.get(key);
+
+  const params = {
+    color: Number.parseInt(hex, 16),
+    roughness,
+    metalness,
+    opacity,
+    transparent,
+    side,
+    emissive: Number.parseInt(emissive, 16),
+    emissiveIntensity,
+    flatShading,
+    depthWrite,
+    toneMapped,
+    envMapIntensity
+  };
+  if (opts.map) params.map = opts.map;
+  const mat = new THREE.MeshStandardMaterial(params);
+  standardMaterialCache.set(key, mat);
+  return mat;
+}
+
+export function getCachedBasicMaterial(colorHex, opts = {}) {
+  const hex = normalizeColorHex(colorHex);
+  const opacity = opts.opacity ?? 1.0;
+  const transparent = Boolean(opts.transparent ?? opacity < 1.0);
+  const side = opts.side ?? THREE.FrontSide;
+  const depthWrite = opts.depthWrite ?? true;
+  const toneMapped = opts.toneMapped ?? true;
+  const polygonOffset = Boolean(opts.polygonOffset);
+  const polygonOffsetFactor = opts.polygonOffsetFactor ?? 0;
+  const polygonOffsetUnits = opts.polygonOffsetUnits ?? 0;
+  const mapUuid = opts.map?.uuid || '';
+
+  const key = `bas|${hex}|o=${opacity}|t=${transparent}|s=${side}|dw=${depthWrite}|tm=${toneMapped}|po=${polygonOffset}:${polygonOffsetFactor}:${polygonOffsetUnits}|map=${mapUuid}`;
+  if (basicMaterialCache.has(key)) return basicMaterialCache.get(key);
+
+  const params = {
+    color: Number.parseInt(hex, 16),
+    opacity,
+    transparent,
+    side,
+    depthWrite,
+    toneMapped,
+    polygonOffset,
+    polygonOffsetFactor,
+    polygonOffsetUnits
+  };
+  if (opts.map) params.map = opts.map;
+  const mat = new THREE.MeshBasicMaterial(params);
+  basicMaterialCache.set(key, mat);
+  return mat;
+}
 
 function seededRand(seed) {
   let s = seed >>> 0;
@@ -58,17 +190,28 @@ function seededRand(seed) {
 
 function makeCanvasTexture(w, h, drawFn, repX = 1, repY = 1, isColor = true) {
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  const targetW = !isColor && currentIsMobile ? Math.min(w, 128) : w;
+  const targetH = !isColor && currentIsMobile ? Math.min(h, 128) : h;
+  canvas.width = targetW;
+  canvas.height = targetH;
   const ctx = canvas.getContext('2d');
-  drawFn(ctx, w, h);
+  if (ctx) {
+    if (targetW !== w || targetH !== h) {
+      ctx.save();
+      ctx.scale(targetW / w, targetH / h);
+      drawFn(ctx, w, h);
+      ctx.restore();
+    } else {
+      drawFn(ctx, w, h);
+    }
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repX, repY);
   tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = getEffectiveAnisotropy();
   return tex;
 }
 
@@ -1028,6 +1171,15 @@ export function getMaterial(rawKey) {
         metalness: 0.08,
         reflectivity: 0.9,
         envMapIntensity: 1.6
+      });
+      break;
+
+    case 'smoked_glass':
+      mat = new THREE.MeshPhysicalMaterial({
+        color: 0x16181d,
+        roughness: 0.08,
+        metalness: 0.35,
+        reflectivity: 0.95
       });
       break;
 
