@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   composeEstate,
@@ -8,6 +11,15 @@ import {
   estateManifest,
   UNIT_DATA
 } from '../src/data/composeEstate.js';
+import {
+  PRIMITIVE_KINDS,
+  validatePrimitiveFixture
+} from '../src/scene/primitives/index.js';
+import { resolveOpeningDescriptor } from '../src/scene/wallBuilder.js';
+import { validateHouseSnapshot } from '../src/utils/houseValidation.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BASIC_FIXTURE_KINDS = new Set(['box', 'rounded_box', 'cylinder', 'floor_bridge']);
 
 const initialHouseData = composeEstate();
 const houseData = await composeFullEstate();
@@ -429,6 +441,124 @@ describe('composed estate structural & referential integrity', () => {
       expect(isFiniteVec2(s.pos)).toBe(true);
       expect(Number.isFinite(s.y)).toBe(true);
       expect(isFiniteVec2(s.normal)).toBe(true);
+    }
+  });
+
+  it('uses only basic geometry or the 13 declarative primitives across all 4 floor-split units and passes validateHouseSnapshot', () => {
+    expect(PRIMITIVE_KINDS.size).toBe(13);
+
+    for (const fx of houseData.fixtures) {
+      if (BASIC_FIXTURE_KINDS.has(fx.kind)) continue;
+      expect(PRIMITIVE_KINDS.has(fx.kind)).toBe(true);
+      const res = validatePrimitiveFixture(fx);
+      expect(res.valid, `Fixture ${fx.id} (${fx.kind}/${fx.variant}): ${res.errors.join(', ')}`).toBe(true);
+    }
+
+    const snapRes = validateHouseSnapshot(houseData);
+    expect(snapRes.ok, snapRes.error).toBe(true);
+
+    // Verify composable opening descriptors validate and resolve cleanly alongside legacy styles
+    const composedSnapshotWithDescriptor = {
+      floors: [{ id: '1F', elevation: 2.56, ceilingHeight: 2.75 }],
+      walls: [
+        {
+          id: 'w_comp',
+          floor: '1F',
+          x1: 0,
+          z1: 0,
+          x2: 4,
+          z2: 0,
+          openings: [
+            {
+              id: 'op_comp_1',
+              type: 'door',
+              offset: 0.5,
+              width: 0.86,
+              height: 2.08,
+              descriptor: {
+                frame: { material: 'white_trim', bovenkast: { height: 0.64, depth: 0.24, doors: 2 } },
+                leafA: { material: 'white_trim', lowerRatio: 0.38, catFlap: true, handleSide: 'left' },
+                glazing: { type: 'frosted', splitRatio: 0.38 }
+              }
+            }
+          ]
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(composedSnapshotWithDescriptor).ok).toBe(true);
+    const resolved = resolveOpeningDescriptor(
+      composedSnapshotWithDescriptor.walls[0].openings[0],
+      houseData,
+      'current'
+    );
+    expect(resolved.glazing?.type).toBe('frosted');
+    expect(resolved.bovenkast?.doors).toBe(2);
+    expect(resolved.leafA?.catFlap).toBe(true);
+    expect(resolved.leafA?.handleSide).toBe('left');
+  });
+
+  it('keeps GEMINI.md living-doc room codes (1.01-1.10) and unit floor elevations/ceilings synchronized with estate.json and split unit data', () => {
+    const geminiMd = fs.readFileSync(path.resolve(__dirname, '../GEMINI.md'), 'utf8');
+
+    // 1. Parse room codes 1.01..1.10 from Section 4 of GEMINI.md and verify presence in unit 1b
+    const docRoomCodes = new Set();
+    for (const m of geminiMd.matchAll(/^\*\s+\*\*`(1\.\d{2})`/gm)) {
+      docRoomCodes.add(m[1]);
+    }
+    expect([...docRoomCodes].sort()).toEqual([
+      '1.01', '1.02', '1.03', '1.04', '1.05',
+      '1.06', '1.07', '1.08', '1.09', '1.10'
+    ]);
+
+    const rooms1b = houseData.floors.flatMap(f => (f.rooms || []).filter(r => r.unitId === '1b'));
+    for (const code of docRoomCodes) {
+      const matched = rooms1b.some(
+        r => r.id === code || r.id.startsWith(code) || (typeof r.name === 'string' && r.name.startsWith(code))
+      );
+      expect(matched, `Expected 1b room matching code ${code}`).toBe(true);
+    }
+
+    // 2. Parse Units Overview table in GEMINI.md and verify against estate.json & composed unitsMeta
+    const unitOverviewMatches = [
+      ...geminiMd.matchAll(/^\|\s*`(135|1a|1b|1c)`\s*\|\s*`[^`]+`\s*\|\s*[^|]+\|\s*`\[(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\]`\s*\|\s*[^|]+\|\s*([^|]+)\|/gm)
+    ];
+    expect(unitOverviewMatches.length).toBe(4);
+    for (const m of unitOverviewMatches) {
+      const [, unitId, oxStr, ozStr, floorsCol] = m;
+      const manifestEntry = estateManifest.houses.find(h => h.id === unitId);
+      const unitMeta = getUnitMeta(houseData, unitId);
+      expect(manifestEntry).toBeDefined();
+      expect(unitMeta).toBeDefined();
+      expect(manifestEntry.offset).toEqual([Number(oxStr), Number(ozStr)]);
+      const docFloors = [...floorsCol.matchAll(/`(-?\dF)`/g)].map(x => x[1]);
+      expect(unitMeta.floors).toEqual(docFloors);
+    }
+
+    // 3. Parse Unit Floor Elevations & Clear Ceiling Heights table in GEMINI.md and verify against UNIT_DATA & composed rooms
+    const elevMatches = [
+      ...geminiMd.matchAll(/^\|\s*`(135|1a|1b|1c)`\s*\|\s*`(-?\dF)`\s*\|\s*`[^`]+`\s*\|\s*`(-?\d+(?:\.\d+)?)`\s*\|\s*`(\d+(?:\.\d+)?)`\s*\|\s*`(\d+(?:\.\d+)?)`\s*\|/gm)
+    ];
+    expect(elevMatches.length).toBe(10);
+
+    for (const m of elevMatches) {
+      const [, unitId, floorId, elevStr, ceilStr, slabStr] = m;
+      const docElev = Number(elevStr);
+      const docCeil = Number(ceilStr);
+      const docSlab = Number(slabStr);
+
+      const unitFloor = (UNIT_DATA[unitId]?.floors || []).find(f => f.id === floorId);
+      expect(unitFloor, `Missing floor ${floorId} on unit ${unitId}`).toBeDefined();
+      expect(unitFloor.elevation).toBeCloseTo(docElev, 2);
+      expect(unitFloor.ceilingHeight).toBeCloseTo(docCeil, 2);
+      expect(unitFloor.slabThickness ?? 0.2).toBeCloseTo(docSlab, 2);
+
+      const composedFloor = houseData.floors.find(f => f.id === floorId);
+      const unitRooms = (composedFloor?.rooms || []).filter(r => r.unitId === unitId);
+      expect(unitRooms.length).toBeGreaterThan(0);
+      for (const r of unitRooms) {
+        expect(r.unitElevation).toBeCloseTo(docElev, 2);
+        expect(r.unitCeilingHeight).toBeCloseTo(docCeil, 2);
+      }
     }
   });
 });

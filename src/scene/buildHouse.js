@@ -1,64 +1,18 @@
 import * as THREE from 'three';
-import { getCachedStandardMaterial, getMaterial } from '../materials/proceduralMaterials.js';
+import {
+  applyWorldMetricUVs,
+  getCachedStandardMaterial,
+  getMaterial,
+  getMaterialTileSize
+} from '../materials/proceduralMaterials.js';
 import { buildWallMesh, resolveWallMaterials } from './wallBuilder.js';
 import { batchFloorLayerGroups, createInstancedGroup } from './geometryBatcher.js';
+import { addContactShadow, addRounded } from './primitives/_shared.js';
 import {
-  addRounded,
-  addContactShadow,
-  buildFaucet,
-  buildPottedPlant,
-  buildFramedArt,
-  buildBarStool,
-  buildDeskLamp,
-  buildToiletWC,
-  buildModernBed,
-  buildWickerSofa,
-  buildAccentArmchair,
-  buildLayZSpa,
-  buildFruitBowl,
-  buildBottleCluster,
-  buildSectionalSofa,
-  buildSwivelArmchair,
-  buildGlassCoffeeTable,
-  buildArchedFloorLamp,
-  buildTvGlassStand,
-  buildFireplaceMantel,
-  buildDiningTableSet,
-  buildWineRackGrid,
-  buildAmericanFridge,
-  buildKitchenEastRun,
-  buildKitchenWestGalley,
-  buildCeilingFandelier,
-  buildLinearPendant,
-  buildWallClock,
-  buildHallway1aStairsUp,
-  buildHallway1aStairwellDown,
-  buildHallway1aNorthStorage,
-  buildHallway1aWallShelves,
-  buildCordlessVacuumDock,
-  buildTechRoomStorage,
-  buildHallway1aCeiling,
-  buildKitchen1cEastRun,
-  buildShower1cEnclosure,
-  buildCv1cBoiler,
-  buildWallACUnit,
-  buildStair1cTrim,
-  buildStair1cBalustrade2F,
-  buildTerraceDormerRoof,
-  buildTerraceGreenAwning,
-  buildTerraceDiningSet,
-  buildTerraceOliveTree,
-  buildTerraceTrellisWall,
-  buildTerraceFenceDetails,
-  buildTerraceBarExterior,
-  buildVerk302Details,
-  buildVerk301Stairwell,
-  buildLiving1cWallDetails,
-  buildLiving1cCeilingDetails,
-  buildLoft1c306Architecture,
-  buildLoft1c306CeilingDetails,
-  buildLoft1c307Details
-} from './furnitureFactory.js';
+  buildPrimitive3D,
+  getPrimitiveCollisionBoxes,
+  isPrimitiveKind
+} from './primitives/index.js';
 
 const WORLD_TILED_MATS = new Set([
   'dutch_red_brick',
@@ -173,6 +127,7 @@ function createPolygonExtrude(points, depth, matKey, yBottom, cast = true, recei
  */
 function createRoomSlab(room, thickness, yCenter, matKey, receiveShadow = true) {
   const mat = getMaterial(matKey);
+  const tileSize = getMaterialTileSize(matKey);
 
   if (room.polygon && room.polygon.length >= 3) {
     const shape = new THREE.Shape();
@@ -183,12 +138,7 @@ function createRoomSlab(room, thickness, yCenter, matKey, receiveShadow = true) 
     shape.closePath();
 
     const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
-    // Normalize UV scale so plank/tile textures match BoxGeometry rooms
-    const uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) {
-      uv.setXY(i, uv.getX(i) / 3.4, uv.getY(i) / 3.4);
-    }
-    uv.needsUpdate = true;
+    applyWorldMetricUVs(geo, tileSize);
 
     const mesh = new THREE.Mesh(geo, mat);
     mesh.rotation.x = -Math.PI / 2;
@@ -200,7 +150,9 @@ function createRoomSlab(room, thickness, yCenter, matKey, receiveShadow = true) 
   const { x1, z1, x2, z2 } = room.bounds;
   const rw = x2 - x1;
   const rd = z2 - z1;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(rw, thickness, rd), mat);
+  const geo = new THREE.BoxGeometry(rw, thickness, rd);
+  applyWorldMetricUVs(geo, tileSize);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set((x1 + x2) / 2, yCenter, (z1 + z2) / 2);
   mesh.receiveShadow = receiveShadow;
   return mesh;
@@ -595,11 +547,11 @@ function buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overri
 }
 
 function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
-  if (!isActiveInPreset(fx, preset)) return;
+  if (!isActiveInPreset(fx, preset)) return null;
 
   const floorData = floorsById[fx.floor];
   const floorLayers = layers[fx.floor];
-  if (!floorData || !floorLayers) return;
+  if (!floorData || !floorLayers) return null;
 
   const layerKey = fx.params?.mountLayer || fx.layer || 'fixtures';
   const target = floorLayers[layerKey] || floorLayers.fixtures;
@@ -613,8 +565,29 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
   const [w, hRaw, d] = sz;
   const h = fx.heightMode === 'full_height' ? unitCeil - 0.004 : hRaw;
   const matKey = resolveMaterial(fx, preset, 'white_plaster');
-  const mats = fx.materials || {};
   const p = fx.params || {};
+
+  if (isPrimitiveKind(fx.kind)) {
+    const res = buildPrimitive3D(fx, {
+      preset,
+      floorData,
+      floorsById,
+      roomMap,
+      unitElev,
+      unitCeil,
+      roomBaseY,
+      baseY
+    });
+    if (res?.group) {
+      target.add(res.group);
+    }
+    if (Array.isArray(res?.lights)) {
+      for (const light of res.lights) {
+        floorLayers.lights.add(light);
+      }
+    }
+    return res;
+  }
 
   switch (fx.kind) {
     case 'box': {
@@ -646,754 +619,15 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
       break;
     }
 
-    case 'wall_disc': {
-      const r = p.radius ?? 0.14;
-      const t = p.thickness ?? 0.04;
-      const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, t, p.segments ?? 20),
-        getMaterial(matKey)
-      );
-      if (p.axis === 'x') mesh.rotation.z = Math.PI / 2;
-      else if (p.axis === 'z') mesh.rotation.x = Math.PI / 2;
-      mesh.position.set(x, baseY, z);
-      mesh.receiveShadow = true;
-      target.add(mesh);
-      break;
-    }
-
     case 'floor_bridge': {
       addBox(target, w, h, d, x, baseY, z, matKey, p.castShadow ?? false);
-      break;
-    }
-
-    case 'passage_header': {
-      const yBottom = p.yBottom ?? 2.04;
-      const hdrH = Math.max(0.2, unitCeil - (yBottom + 0.004));
-      addBox(
-        target,
-        w,
-        hdrH,
-        d,
-        x,
-        unitElev + yBottom + hdrH / 2,
-        z,
-        matKey,
-        p.castShadow ?? false
-      );
-      break;
-    }
-
-    case 'pipe_group': {
-      const pipeH = fx.heightMode === 'full_height' ? unitCeil : h || unitCeil;
-      const t = p.thickness ?? 0.03;
-      const zs = Array.isArray(p.positionsZ) ? p.positionsZ.slice(0, 100) : [z];
-      if (zs.length > 1) {
-        const matrices = zs.map(pz => new THREE.Matrix4().makeTranslation(x, baseY + pipeH / 2, pz));
-        target.add(
-          createInstancedGroup(new THREE.BoxGeometry(t, pipeH, t), getMaterial(matKey), matrices, {
-            castShadow: false,
-            receiveShadow: true,
-            name: `pipe_group_${fx.id || 'pipes'}`
-          })
-        );
-      } else {
-        zs.forEach(pz => {
-          addBox(target, t, pipeH, t, x, baseY + pipeH / 2, pz, matKey, false);
-        });
-      }
-      break;
-    }
-
-    case 'closet_alcove': {
-      addBox(target, w, h, d, x, baseY + h / 2 + 0.002, z, mats.step || 'dark_wood_laminate');
-      const [dw, dh, dd] = p.doorSize || [0.82, 2.04, 0.06];
-      addBox(target, dw, dh, dd, x, baseY + (p.doorY ?? 1.12), p.doorZ ?? z + 0.08, mats.door || 'white_trim');
-      break;
-    }
-
-    case 'cubby_with_mirror': {
-      const frameMat = mats.frame || 'white_trim';
-      const basketMat = mats.basket || 'wicker';
-      const mirrorFrameMat = mats.mirrorFrame || 'gold_frame';
-      const mirrorMat = mats.mirror || 'chrome';
-      addBox(target, w, h, d, x, baseY + h / 2 + 0.002, z, frameMat);
-      addBox(target, 0.28, 0.28, 0.3, x - 0.17, baseY + 0.2, z - 0.04, basketMat);
-      addBox(target, 0.28, 0.28, 0.3, x + 0.17, baseY + 0.2, z - 0.04, basketMat);
-      addBox(target, 0.28, 0.28, 0.3, x - 0.17, baseY + 0.52, z - 0.04, basketMat);
-      addBox(target, 0.28, 0.28, 0.3, x + 0.17, baseY + 0.52, z - 0.04, basketMat);
-      addBox(target, 0.62, 0.86, 0.04, x, baseY + 1.48, z + 0.17, mirrorFrameMat);
-      addBox(target, 0.52, 0.76, 0.05, x, baseY + 1.48, z + 0.16, mirrorMat);
-      break;
-    }
-
-    case 'ceiling_fan': {
-      addBox(target, 0.06, h, 0.06, x, baseY + 0.1, z, matKey, false);
-      addBox(target, w, 0.02, 0.14, x, baseY, z, matKey, false);
-      addBox(target, 0.14, 0.02, d, x, baseY, z, matKey, false);
-      break;
-    }
-
-    case 'potted_plant': {
-      buildPottedPlant(target, x, baseY, z, p.scale ?? 1.0, matKey);
-      break;
-    }
-
-    case 'framed_art': {
-      buildFramedArt(
-        target,
-        x,
-        baseY,
-        z,
-        fx.rotY ?? 0,
-        w,
-        h,
-        mats.art || 'sunset_art',
-        mats.frame || 'oak_wood'
-      );
-      break;
-    }
-
-    case 'toilet_wc': {
-      buildToiletWC(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'cv_boiler': {
-      const pipeMat = mats.pipe || 'chrome';
-      addBox(target, w, h, d, x, baseY + h / 2, z, mats.body || 'ceramic_white');
-      addBox(target, 0.03, 1.15, 0.03, x - 0.06, roomBaseY + 0.62, z, pipeMat, false);
-      addBox(target, 0.03, 1.15, 0.03, x + 0.06, roomBaseY + 0.62, z, pipeMat, false);
-      break;
-    }
-
-    case 'built_in_tub': {
-      addBox(target, w, h, d, x, baseY + h / 2, z, mats.apron || 'cream_marble_tile_with_border');
-      addBox(target, w - 0.12, 0.06, d - 0.12, x, baseY + h + 0.01, z, mats.basin || 'ceramic_white');
-      addBox(target, 0.24, 0.06, 0.1, x, baseY + 0.92, z - d / 2 + 0.05, mats.mixer || 'chrome');
-      break;
-    }
-
-    case 'beech_vanity_canopy': {
-      const cabMat = mats.cabinet || 'beech_wood';
-      addBox(target, w, h, d, x, baseY + h / 2, z, cabMat);
-      addBox(target, 0.5, 0.08, 0.74, x - 0.01, baseY + 0.86, z, mats.sink || 'ceramic_white');
-      addBox(target, 0.05, 0.92, 0.98, x + 0.22, baseY + 1.55, z, mats.mirror || 'chrome');
-      addBox(target, 0.24, 0.08, d, x + 0.12, baseY + 2.04, z, cabMat);
-      break;
-    }
-
-    case 'quarter_round_shower': {
-      addBox(target, w, h, d, x, baseY + h / 2, z, 'ceramic_white');
-      const [ax, az] = p.arcCenter || [x + w / 2, z + d / 2];
-      const r = p.radius ?? 0.88;
-      const gh = p.glassHeight ?? 1.92;
-      const cyl = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, gh, 18, 1, true, Math.PI, Math.PI / 2),
-        getMaterial('glass')
-      );
-      cyl.position.set(ax, baseY + h + gh / 2 - 0.02, az);
-      target.add(cyl);
-      break;
-    }
-
-    case 'rain_shower_drain': {
-      const chromeMat = resolveMaterial(fx, preset, 'chrome');
-      addBox(target, 0.03, 1.32, 0.03, x + 0.11, baseY + 1.56, z, chromeMat);
-      addBox(target, 0.3, 0.03, 0.03, x - 0.04, baseY + 2.22, z, chromeMat);
-      addBox(target, 0.26, 0.025, 0.26, x - 0.18, baseY + 2.19, z, chromeMat);
-      addBox(target, 0.08, 0.05, 0.26, x + 0.08, baseY + 1.08, z, chromeMat);
-      addBox(target, w, h, d, x, baseY + 0.01, z, chromeMat, false);
-      break;
-    }
-
-    case 'floating_vanity': {
-      addRounded(target, w, h, d, x, baseY + h / 2, z, mats.cabinet || 'oak_wood', 0.015);
-      addBox(target, 0.012, 0.015, d - 0.02, x - w / 2 - 0.005, baseY + h / 2, z, mats.trim || 'dark_metal', false);
-      addRounded(target, w + 0.02, 0.09, d + 0.02, x - 0.01, baseY + h + 0.045, z, mats.counter || 'ceramic_white', 0.02);
-      const [fxPosX, fxPosZ] = p.faucetPos || [x + 0.14, z];
-      buildFaucet(target, fxPosX, baseY + h + 0.085, fxPosZ, p.faucetRotY ?? Math.PI, p.faucetHeight ?? 0.19);
-      addRounded(target, 0.12, 0.44, 0.05, x - 0.08, baseY + 0.21, z - d / 2 - 0.03, mats.towel || 'navy_accent_wall', 0.015);
-      break;
-    }
-
-    case 'led_mirror': {
-      const ledMat = mats.led || 'led_warm';
-      addRounded(target, w, h, d, x, baseY + h / 2, z, mats.glass || 'chrome', 0.01);
-      addBox(target, 0.025, 0.56, 0.035, x - 0.025, baseY + h / 2, z - d / 2 + 0.06, ledMat, false);
-      addBox(target, 0.025, 0.56, 0.035, x - 0.025, baseY + h / 2, z + d / 2 - 0.06, ledMat, false);
-      break;
-    }
-
-    case 'stacked_washer_dryer': {
-      const bodyMat = mats.body || 'ceramic_white';
-      const bezelMat = mats.bezel || 'chrome';
-      const drumMat = mats.drum || 'dark_metal';
-      const unitH = 0.85;
-      addRounded(target, w, unitH, d, x, baseY + 0.427, z, bodyMat, 0.025);
-      addRounded(target, w, unitH, d, x, baseY + 1.287, z, bodyMat, 0.025);
-      [baseY + 0.46, baseY + 1.32].forEach(dy => {
-        const bezel = new THREE.Mesh(
-          new THREE.TorusGeometry(0.19, 0.022, 10, 24),
-          getMaterial(bezelMat)
-        );
-        bezel.position.set(x, dy, z + d / 2 + 0.005);
-        target.add(bezel);
-        const drum = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.18, 0.18, 0.024, 20),
-          getMaterial(drumMat)
-        );
-        drum.rotation.x = Math.PI / 2;
-        drum.position.set(x, dy, z + d / 2);
-        target.add(drum);
-      });
-      break;
-    }
-
-    case 'wall_base_and_upper_cabinet': {
-      const cabMat = mats.cabinet || 'oak_wood';
-      addBox(target, w, h, d, x, baseY + h / 2 + 0.002, z, cabMat);
-      if (p.upperSize && p.upperPos) {
-        const [uw, uh, ud] = p.upperSize;
-        const [ux, uz] = p.upperPos;
-        const uy = baseY + (p.upperY ?? 1.5);
-        addBox(target, uw, uh, ud, ux, uy, uz, cabMat);
-        addBox(target, 0.015, uh - 0.04, 0.015, ux, uy, uz + ud / 2 + 0.005, mats.trim || 'dark_metal', false);
-      }
-      break;
-    }
-
-    case 'base_and_upper_cabinet': {
-      addBox(target, w, h, d, x, baseY + h / 2 + 0.002, z, matKey);
-      if (p.upperSize) {
-        const [uw, uh, ud] = p.upperSize;
-        addBox(target, uw, uh, ud, p.upperX ?? x, baseY + (p.upperY ?? 1.88), z, matKey);
-      }
-      break;
-    }
-
-    case 'bar_roof': {
-      addBox(target, w, h, d, x, baseY, z, mats.underside || 'canopy_green', false);
-      if (p.topSize && p.topPos) {
-        const [tw, th, td] = p.topSize;
-        const [tx, tz] = p.topPos;
-        addBox(target, tw, th, td, tx, baseY + (p.topYOffset ?? 0.06), tz, mats.top || 'roof_dark', false);
-      }
-      break;
-    }
-
-    case 'oil_drum_table': {
-      const r = p.radius ?? 0.28;
-      const drumH = p.height ?? 0.88;
-      const drumCyl = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, drumH, 22),
-        getMaterial(mats.body || 'dark_metal')
-      );
-      drumCyl.position.set(x, baseY + drumH / 2 + 0.002, z);
-      drumCyl.castShadow = true;
-      target.add(drumCyl);
-      const drumTray = new THREE.Mesh(
-        new THREE.CylinderGeometry(r - 0.01, r - 0.01, 0.02, 22),
-        getMaterial(mats.top || 'chrome')
-      );
-      drumTray.position.set(x, baseY + drumH + 0.01, z);
-      target.add(drumTray);
-      addContactShadow(target, x, baseY, z, 0.78, 0.78, 0.88);
-      break;
-    }
-
-    case 'bar_stool': {
-      buildBarStool(
-        target,
-        x,
-        baseY,
-        z,
-        mats.seat || 'oak_wood',
-        mats.leg || 'dark_metal',
-        p.seatH ?? 0.62,
-        p.seatR ?? 0.18,
-        p.cushionH ?? 0.1
-      );
-      break;
-    }
-
-    case 'mini_fridge_stand': {
-      addRounded(target, w, h, d, x, baseY + h / 2 + 0.002, z, mats.stand || 'dark_wood_laminate', 0.015);
-      addRounded(target, w, 0.72, d, x, baseY + 0.922, z, mats.body || 'chrome', 0.015);
-      addBox(target, 0.03, 0.6, d - 0.08, x + w / 2 + 0.005, baseY + 0.922, z, mats.glass || 'dark_metal', false);
-      break;
-    }
-
-    case 'sideboard_tv_bottles': {
-      const cabMat = mats.cabinet || 'dark_wood_laminate';
-      const tvMat = mats.tv || 'dark_metal';
-      addRounded(target, w, h, d, x, baseY + h / 2 + 0.002, z, cabMat, 0.015);
-      addRounded(target, 0.05, 0.44, 0.72, x - 0.11, baseY + 1.06, z + 0.12, tvMat, 0.012);
-      addBox(target, 0.2, 0.03, 1.02, x - 0.11, baseY + 1.48, z, cabMat, false);
-      addBox(target, 0.2, 0.03, 1.02, x - 0.11, baseY + 1.82, z, cabMat, false);
-      const westBottles1 = buildBottleCluster(target, x - 0.09, baseY + 1.495, z, 0.88, 7);
-      westBottles1.rotation.y = Math.PI / 2;
-      const westBottles2 = buildBottleCluster(target, x - 0.09, baseY + 1.835, z, 0.88, 6);
-      westBottles2.rotation.y = Math.PI / 2;
-      break;
-    }
-
-    case 'bottle_shelf': {
-      addBox(target, w, h, d, x, baseY + h / 2, z, matKey, false);
-      buildBottleCluster(target, x, baseY + h, z, p.bottleWidth ?? w - 0.12, p.bottleCount ?? 8);
-      break;
-    }
-
-    case 'dartboard': {
-      const surround = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24),
-        getMaterial(mats.surround || 'dark_metal')
-      );
-      surround.rotation.x = Math.PI / 2;
-      surround.position.set(x, baseY, z);
-      target.add(surround);
-      const board = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24),
-        getMaterial(mats.board || 'dartboard')
-      );
-      board.rotation.x = Math.PI / 2;
-      board.position.set(x, baseY, z + 0.015);
-      target.add(board);
-      break;
-    }
-
-    case 'kitchen_peninsula': {
-      const cabMat = mats.cabinet || 'oak_wood';
-      const counterMat = mats.counter || 'ceramic_white';
-      const boardMat = mats.board || 'beech_wood';
-      addRounded(target, w, h, d, x, baseY + h / 2 + 0.002, z, cabMat, 0.015);
-      addContactShadow(target, x, baseY, z, 0.84, 1.32, 0.72);
-      addRounded(target, w + 0.08, 0.045, d + 0.06, x - 0.02, baseY + 0.9, z, counterMat, 0.012);
-      addRounded(target, 0.28, 0.02, 0.38, x, baseY + 0.935, z - 0.3, boardMat, 0.008, false);
-      buildFruitBowl(target, x - 0.02, baseY + 0.922, z + 0.22);
-      break;
-    }
-
-    case 'kitchen_south_run': {
-      const cabMat = mats.cabinet || 'navy_accent_wall';
-      const counterMat = mats.counter || 'ceramic_white';
-      const accentMat = mats.accent || 'oak_wood';
-      const metalMat = mats.metal || 'dark_metal';
-      const ledMat = mats.led || 'led_warm';
-      addRounded(target, w, h, d, x, baseY + h / 2 + 0.002, z, cabMat, 0.012);
-      addRounded(target, w + 0.04, 0.045, d + 0.04, x, baseY + 0.9, z, counterMat, 0.012);
-      addBox(target, 0.44, 0.012, 0.34, x - 0.38, baseY + 0.926, z - 0.02, metalMat, false);
-      buildFaucet(target, x - 0.38, baseY + 0.922, z + 0.18, Math.PI / 2, 0.25);
-      addRounded(target, 0.54, 0.016, 0.42, x + 0.16, baseY + 0.926, z, metalMat, 0.006, false);
-      addRounded(target, 0.86, 0.72, 0.38, x - 0.48, baseY + 1.84, z + 0.1, accentMat, 0.012);
-      addRounded(target, 0.82, 0.68, 0.04, x - 0.48, baseY + 1.84, z - 0.1, cabMat, 0.008, false);
-      addBox(target, 0.82, 0.015, 0.04, x - 0.48, baseY + 1.475, z + 0.06, ledMat, false);
-      // Intentionally kept out of interiorLights to match prior lighting behavior
-      const underCabLight = new THREE.PointLight(0xffdfb0, 1.35, 3.2, 1.8);
-      underCabLight.position.set(x - 0.48, baseY + 1.4, z - 0.02);
-      floorLayers.lights.add(underCabLight);
-      addRounded(target, 0.5, 0.72, 0.34, x + 0.24, baseY + 1.98, z + 0.12, metalMat, 0.02);
-      break;
-    }
-
-    case 'kitchen_tall_wall': {
-      const cabMat = mats.cabinet || 'navy_accent_wall';
-      const counterMat = mats.counter || 'ceramic_white';
-      const shelfMat = mats.shelf || 'oak_wood';
-      const metalMat = mats.metal || 'dark_metal';
-      const chromeMat = mats.chrome || 'chrome';
-      addRounded(target, w, h, 0.58, x, baseY + h / 2 + 0.002, z - 0.61, cabMat, 0.014);
-      addRounded(target, w - 0.02, 0.88, 0.62, x + 0.01, baseY + 0.442, z, cabMat, 0.014);
-      addRounded(target, w, 0.04, 0.64, x, baseY + 0.9, z, counterMat, 0.01);
-      addBox(target, 0.28, 0.04, 0.6, x + 0.14, baseY + 1.4, z, shelfMat, false);
-      addBox(target, 0.28, 0.04, 0.6, x + 0.14, baseY + 1.76, z, shelfMat, false);
-      addRounded(target, w, h, 0.58, x, baseY + h / 2 + 0.002, z + 0.61, cabMat, 0.014);
-      addRounded(target, 0.035, 0.48, 0.48, x - 0.31, baseY + 1.32, z + 0.61, metalMat, 0.01, false);
-      addBox(target, 0.04, 0.02, 0.38, x - 0.32, baseY + 1.54, z + 0.61, chromeMat, false);
-      break;
-    }
-
-    case 'hallway_cupboard': {
-      addBox(target, w, h, d, x, baseY + h / 2, z, mats.body || 'white_plaster');
-      addBox(target, 0.02, 1.94, d - 0.12, x + w / 2 + 0.005, baseY + 0.98, z, mats.door || 'white_trim', false);
-      break;
-    }
-
-    case 'upright_fridge': {
-      addBox(target, w, h, d, x, baseY + h / 2 + 0.002, z, mats.body || 'ceramic_white');
-      addBox(target, 0.04, 0.24, 0.05, x + w / 2 + 0.02, baseY + 1.18, z + d / 2 - 0.1, mats.handle || 'white_trim', false);
-      break;
-    }
-
-    case 'sunroom_frame': {
-      const y2 = unitElev;
-      const h2 = unitCeil;
-      const gapH = Math.max(0.12, h2 - 1.78);
-      const gapY = y2 + 1.78 + gapH / 2;
-      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 0.12, matKey, true);
-      addBox(target, 0.07, gapH, 0.07, 5.16, gapY, 0.12, matKey, true);
-      addBox(target, 0.07, gapH, 0.07, 6.08, gapY, 1.35, matKey, true);
-      addBox(target, 1.9, 0.06, 0.08, 5.16, y2 + h2 - 0.03, 0.12, matKey, true);
-      addBox(target, 0.08, 0.06, 2.52, 6.08, y2 + h2 - 0.03, 1.35, matKey, true);
-      break;
-    }
-
-    case 'sunroom_pergola_roof': {
-      const yTop = baseY;
-      const rafterMatrices = [];
-      for (let pz = 0.36; pz <= 4.18 + 1e-4; pz += 0.64) {
-        rafterMatrices.push(new THREE.Matrix4().makeTranslation(5.14, yTop - 0.04, pz));
-      }
-      if (rafterMatrices.length > 0) {
-        target.add(
-          createInstancedGroup(
-            new THREE.BoxGeometry(1.84, 0.08, 0.07),
-            getMaterial('oak_wood'),
-            rafterMatrices,
-            { castShadow: false, receiveShadow: true, name: 'sunroom_pergola_rafters' }
-          )
-        );
-      }
-      const sunGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.03, 4.2), getMaterial('glass'));
-      sunGlass.position.set(5.15, yTop + 0.02, 2.2);
-      target.add(sunGlass);
-      addBox(target, 1.8, 0.02, 2.22, 5.14, yTop - 0.015, 1.24, 'canopy_green', false);
-      addBox(target, 1.76, 0.28, 0.015, 5.15, yTop - 0.18, 0.22, 'striped_valance', false);
-      addBox(target, 0.015, 0.24, 2.18, 5.99, yTop - 0.16, 1.35, 'striped_valance', false);
-      addBox(target, 1.76, 0.03, 1.9, 5.14, yTop - 0.02, 3.29, 'reed_ceiling', false);
-      addBox(target, 1.74, 0.14, 0.03, 5.14, yTop - 0.09, 4.21, 'white_trim', false);
-      addBox(target, 0.03, 0.14, 1.88, 5.99, yTop - 0.09, 3.29, 'white_trim', false);
-      break;
-    }
-
-    case 'wicker_sofa': {
-      buildWickerSofa(target, x, baseY, z, w, d);
-      break;
-    }
-
-    case 'accent_armchair': {
-      buildAccentArmchair(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'lay_z_spa': {
-      buildLayZSpa(target, x, baseY, z, p.radius ?? 0.74);
-      break;
-    }
-
-    case 'beam_array': {
-      const beamMatrices = [];
-      for (let bz = p.startZ; bz <= p.endZ + 1e-4; bz += p.stepZ) {
-        beamMatrices.push(new THREE.Matrix4().makeTranslation(x, baseY, bz));
-      }
-      if (beamMatrices.length > 0) {
-        target.add(
-          createInstancedGroup(new THREE.BoxGeometry(w, h, d), getMaterial(matKey), beamMatrices, {
-            castShadow: false,
-            receiveShadow: true,
-            name: `beam_array_${fx.id || 'beams'}`
-          })
-        );
-      }
-      break;
-    }
-
-    case 'beam_grid': {
-      const bs = p.beamSize ?? 0.08;
-      const mat = getMaterial(matKey);
-      const xMatrices = [];
-      for (let bx = p.xStart; bx <= p.xEnd + 1e-4; bx += p.xStep) {
-        xMatrices.push(new THREE.Matrix4().makeTranslation(bx, baseY, p.xCenterZ));
-      }
-      if (xMatrices.length > 0) {
-        target.add(
-          createInstancedGroup(new THREE.BoxGeometry(bs, bs, p.xLen), mat, xMatrices, {
-            castShadow: false,
-            receiveShadow: true,
-            name: `beam_grid_x_${fx.id || 'grid'}`
-          })
-        );
-      }
-      const zMatrices = [];
-      for (let bz = p.zStart; bz <= p.zEnd + 1e-4; bz += p.zStep) {
-        zMatrices.push(new THREE.Matrix4().makeTranslation(p.zCenterX, baseY, bz));
-      }
-      if (zMatrices.length > 0) {
-        target.add(
-          createInstancedGroup(new THREE.BoxGeometry(p.zLen, bs, bs), mat, zMatrices, {
-            castShadow: false,
-            receiveShadow: true,
-            name: `beam_grid_z_${fx.id || 'grid'}`
-          })
-        );
-      }
-      break;
-    }
-
-    case 'modern_bed': {
-      buildModernBed(target, x, baseY, z, w, d, p.headSide ?? 'south', p.isSingle ?? true);
-      break;
-    }
-
-    case 'table_with_legs': {
-      const topThick = 0.04;
-      const legH = h - 0.03;
-      const offX = w / 2 - 0.04;
-      const offZ = d / 2 - 0.04;
-      addRounded(target, w, topThick, d, x, baseY + h - topThick / 2, z, matKey, 0.01);
-      [
-        [-offX, -offZ],
-        [offX, -offZ],
-        [-offX, offZ],
-        [offX, offZ]
-      ].forEach(([lx, lz]) => {
-        addBox(target, 0.035, legH, 0.035, x + lx, baseY + legH / 2, z + lz, matKey);
-      });
-      break;
-    }
-
-    case 'desk_lamp': {
-      buildDeskLamp(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'desk_triple_monitor': {
-      const deskMat = mats.desk || 'dark_metal';
-      const kbMat = mats.keyboard || 'chrome';
-      const legOffX = w / 2 - 0.05;
-      addRounded(target, w, 0.045, d, x, baseY + 0.74, z, deskMat, 0.012);
-      addContactShadow(target, x, baseY, z, w + 0.22, d + 0.18, 0.8);
-      addBox(target, 0.05, 0.72, d - 0.04, x - legOffX, baseY + 0.362, z, deskMat);
-      addBox(target, 0.05, 0.72, d - 0.04, x + legOffX, baseY + 0.362, z, deskMat);
-      addRounded(target, 0.52, 0.34, 0.04, x, baseY + 1.06, z + 0.26, deskMat, 0.01);
-      addRounded(target, 0.44, 0.34, 0.04, x - 0.51, baseY + 1.06, z + 0.23, deskMat, 0.01);
-      addRounded(target, 0.44, 0.34, 0.04, x + 0.51, baseY + 1.06, z + 0.23, deskMat, 0.01);
-      addBox(target, 0.42, 0.016, 0.14, x, baseY + 0.77, z - 0.1, kbMat, false);
-      break;
-    }
-
-    case 'sectional_sofa': {
-      buildSectionalSofa(target, x, baseY, z, fx.rotY ?? 0, {
-        mainLen: p.mainLen ?? d,
-        mainD: p.mainD ?? w,
-        chaiseLen: p.chaiseLen ?? 1.92,
-        chaiseW: p.chaiseW ?? 0.96,
-        chaiseSide: p.chaiseSide ?? 'north',
-        material: mats.sofa || matKey,
-        pillowMat: mats.pillow || 'cushion_cream'
-      });
-      break;
-    }
-
-    case 'swivel_armchair': {
-      buildSwivelArmchair(target, x, baseY, z, fx.rotY ?? 0, matKey);
-      break;
-    }
-
-    case 'glass_coffee_table': {
-      buildGlassCoffeeTable(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'arched_floor_lamp': {
-      buildArchedFloorLamp(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'tv_glass_stand': {
-      buildTvGlassStand(target, x, baseY, z, fx.rotY ?? 0, p.tvWidth ?? d);
-      break;
-    }
-
-    case 'fireplace_mantel': {
-      buildFireplaceMantel(target, x, baseY, z, w, d, unitCeil, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'dining_table_set': {
-      buildDiningTableSet(target, x, baseY, z, w, d, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'wine_rack_grid': {
-      buildWineRackGrid(target, x, baseY, z, w, h, d, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'american_fridge': {
-      buildAmericanFridge(target, x, baseY, z, w, h, d, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'kitchen_east_run': {
-      buildKitchenEastRun(target, x, baseY, z, d, w);
-      break;
-    }
-
-    case 'kitchen_west_galley': {
-      buildKitchenWestGalley(target, x, baseY, z, d, w);
-      break;
-    }
-
-    case 'ceiling_fandelier': {
-      buildCeilingFandelier(target, x, baseY, z, p.radius ?? 0.26);
-      break;
-    }
-
-    case 'linear_pendant': {
-      buildLinearPendant(target, x, baseY, z, p.length ?? 1.05, p.drop ?? 0.92);
-      break;
-    }
-
-    case 'wall_clock': {
-      buildWallClock(target, x, baseY, z, fx.rotY ?? 0, p.radius ?? 0.17);
-      break;
-    }
-
-    case 'hallway_1a_stairs_up': {
-      buildHallway1aStairsUp(target, x, baseY, z, unitCeil);
-      break;
-    }
-
-    case 'hallway_1a_stairwell_down': {
-      buildHallway1aStairwellDown(target, x, baseY, z);
-      break;
-    }
-
-    case 'hallway_1a_north_storage': {
-      buildHallway1aNorthStorage(target, x, baseY, z);
-      break;
-    }
-
-    case 'hallway_1a_wall_shelves': {
-      buildHallway1aWallShelves(target, x, baseY, z);
-      break;
-    }
-
-    case 'cordless_vacuum_dock': {
-      buildCordlessVacuumDock(target, x, baseY, z);
-      break;
-    }
-
-    case 'tech_room_storage': {
-      buildTechRoomStorage(target, x, baseY, z);
-      break;
-    }
-
-    case 'hallway_1a_ceiling': {
-      buildHallway1aCeiling(target, x, baseY, z);
-      break;
-    }
-
-    case 'kitchen_1c_east_run': {
-      buildKitchen1cEastRun(target, x, baseY, z);
-      break;
-    }
-
-    case 'shower_1c_enclosure': {
-      buildShower1cEnclosure(target, x, baseY, z);
-      break;
-    }
-
-    case 'cv_1c_boiler': {
-      buildCv1cBoiler(target, x, baseY, z);
-      break;
-    }
-
-    case 'wall_ac_unit': {
-      buildWallACUnit(target, x, baseY, z, fx.rotY ?? 0);
-      break;
-    }
-
-    case 'stair_1c_trim': {
-      buildStair1cTrim(target, x, baseY, z, p.totalRise ?? 2.95);
-      break;
-    }
-
-    case 'stair_1c_balustrade_2f': {
-      buildStair1cBalustrade2F(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_dormer_roof': {
-      buildTerraceDormerRoof(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_green_awning': {
-      buildTerraceGreenAwning(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_dining_set': {
-      buildTerraceDiningSet(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_olive_tree': {
-      buildTerraceOliveTree(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_trellis_wall': {
-      buildTerraceTrellisWall(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_fence_details': {
-      buildTerraceFenceDetails(target, x, baseY, z);
-      break;
-    }
-
-    case 'verk_302_details': {
-      buildVerk302Details(target, x, baseY, z);
-      break;
-    }
-
-    case 'verk_301_stairwell': {
-      buildVerk301Stairwell(target, x, baseY, z);
-      break;
-    }
-
-    case 'living_1c_wall_details': {
-      buildLiving1cWallDetails(target, x, baseY, z);
-      break;
-    }
-
-    case 'living_1c_ceiling_details': {
-      buildLiving1cCeilingDetails(target, x, baseY, z);
-      break;
-    }
-
-    case 'loft_1c_306_architecture': {
-      buildLoft1c306Architecture(target, x, baseY, z);
-      break;
-    }
-
-    case 'loft_1c_306_ceiling_details': {
-      buildLoft1c306CeilingDetails(target, x, baseY, z);
-      break;
-    }
-
-    case 'loft_1c_307_details': {
-      buildLoft1c307Details(target, x, baseY, z);
-      break;
-    }
-
-    case 'terrace_bar_exterior': {
-      buildTerraceBarExterior(target, x, baseY, z);
-      break;
-    }
-
-    case 'roof_rafter': {
-      const mesh = addBox(target, w, h, d, x, baseY, z, matKey, false);
-      if (p.rotZ) mesh.rotation.z = p.rotZ;
-      if (p.rotX) mesh.rotation.x = p.rotX;
       break;
     }
 
     default:
       break;
   }
+  return null;
 }
 
 function addWallSconce(parent, exteriorLights, x, y, z, outX, outZ) {
@@ -2185,6 +1419,8 @@ export function buildHouseScene({
   }
   for (const fx of house.fixtures || []) {
     const before = snapshotLayerCounts();
+    const floorLightsGroup = layers[fx.floor]?.lights;
+    const prevLightsCount = floorLightsGroup ? floorLightsGroup.children.length : 0;
     buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset);
     const isEditableFurniture = (fx.params?.mountLayer || fx.layer) === 'furniture' || fx.editable === true;
     tagNewLayerChildren(
@@ -2193,6 +1429,33 @@ export function buildHouseScene({
       fx.presetOnly || 'both',
       isEditableFurniture ? fx.id : null
     );
+    if (floorLightsGroup && floorLightsGroup.children.length > prevLightsCount) {
+      for (let i = prevLightsCount; i < floorLightsGroup.children.length; i++) {
+        const lObj = floorLightsGroup.children[i];
+        if (lObj.isLight) interiorLights.push(lObj);
+      }
+    }
+    if (isActiveInPreset(fx, preset) && isPrimitiveKind(fx.kind)) {
+      const floorData = floorsById[fx.floor];
+      if (floorData) {
+        const boxes = getPrimitiveCollisionBoxes(fx, {
+          preset,
+          floorData,
+          floorsById,
+          roomMap
+        });
+        for (const box of boxes) {
+          if (!box || box.passable) continue;
+          const fId = box.floor || fx.floor;
+          collisionSegments.push(
+            { floor: fId, x1: box.x1, z1: box.z1, x2: box.x2, z2: box.z1 },
+            { floor: fId, x1: box.x2, z1: box.z1, x2: box.x2, z2: box.z2 },
+            { floor: fId, x1: box.x2, z1: box.z2, x2: box.x1, z2: box.z2 },
+            { floor: fId, x1: box.x1, z1: box.z2, x2: box.x1, z2: box.z1 }
+          );
+        }
+      }
+    }
   }
   buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, house.exterior || {}, floorsById);
 

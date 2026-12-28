@@ -113,6 +113,55 @@ describe('security helpers: parseSafeJson & validateHouseSnapshot', () => {
       cameraPresets: [{ id: 'c1', label: 'bad', floor: '1F', pos: [0, 0, 'x'], lookAt: [0, 0, 0] }]
     };
     expect(validateHouseSnapshot(badCam).ok).toBe(false);
+
+    const validCamExtras = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      cameraPresets: [
+        {
+          id: 'c1',
+          label: 'good',
+          floor: '1F',
+          pos: [1, 1.6, 1],
+          lookAt: [2, 1.5, 2],
+          fov: 66,
+          referencePhoto: 'current/IMG_5133.jpg'
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(validCamExtras).ok).toBe(true);
+
+    const badCamRef = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      cameraPresets: [
+        {
+          id: 'c1',
+          label: 'bad ref',
+          floor: '1F',
+          pos: [1, 1.6, 1],
+          lookAt: [2, 1.5, 2],
+          referencePhoto: '../secrets.txt'
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(badCamRef).ok).toBe(false);
+
+    const badCamFov = {
+      floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.7 }],
+      walls: [],
+      cameraPresets: [
+        {
+          id: 'c1',
+          label: 'bad fov',
+          floor: '1F',
+          pos: [1, 1.6, 1],
+          lookAt: [2, 1.5, 2],
+          fov: 150
+        }
+      ]
+    };
+    expect(validateHouseSnapshot(badCamFov).ok).toBe(false);
   });
 
   it('strips SVG url() paint-server references in renderPlanSVG', async () => {

@@ -1,14 +1,73 @@
 import estateManifest from './estate.json';
-import house1b from './houses/1b.json';
+import meta1b from './houses/1b/meta.json';
+import floor1b0F from './houses/1b/0F.json';
+import floor1b1F from './houses/1b/1F.json';
+import floor1b2F from './houses/1b/2F.json';
+import exterior1b from './houses/1b/exterior.json';
+
+function assembleSplitUnit(meta, floorPayloads, exteriorPayload = null) {
+  const floorById = new Map((floorPayloads || []).map(fp => [fp.floorId, fp]));
+  const floors = (meta.floors || []).map(f => ({
+    ...f,
+    rooms: floorById.get(f.id)?.rooms || []
+  }));
+  const walls = [];
+  const stairs = [];
+  const fixtures = [];
+  const planOverlays = {};
+
+  for (const fp of floorPayloads || []) {
+    if (!fp) continue;
+    if (Array.isArray(fp.walls)) walls.push(...fp.walls);
+    if (Array.isArray(fp.stairs)) stairs.push(...fp.stairs);
+    if (Array.isArray(fp.fixtures)) fixtures.push(...fp.fixtures);
+    if (fp.floorId && fp.planOverlays) {
+      planOverlays[fp.floorId] = fp.planOverlays;
+    }
+  }
+
+  return {
+    ...meta,
+    floors,
+    walls,
+    stairs,
+    fixtures,
+    planOverlays,
+    ...(exteriorPayload?.exterior ? { exterior: exteriorPayload.exterior } : {}),
+    ...(exteriorPayload?.exteriorPresets ? { exteriorPresets: exteriorPayload.exteriorPresets } : {})
+  };
+}
 
 const UNIT_DATA = {
-  '1b': house1b
+  '1b': assembleSplitUnit(meta1b, [floor1b0F, floor1b1F, floor1b2F], exterior1b)
 };
 
 const UNIT_LOADERS = {
-  '135': () => import('./houses/135.json').then(m => m.default || m),
-  '1a': () => import('./houses/1a.json').then(m => m.default || m),
-  '1c': () => import('./houses/1c.json').then(m => m.default || m)
+  '135': async () => {
+    const [meta, fB1, f0F] = await Promise.all([
+      import('./houses/135/meta.json').then(m => m.default || m),
+      import('./houses/135/-1F.json').then(m => m.default || m),
+      import('./houses/135/0F.json').then(m => m.default || m)
+    ]);
+    return assembleSplitUnit(meta, [fB1, f0F]);
+  },
+  '1a': async () => {
+    const [meta, f1F, f2F, f3F] = await Promise.all([
+      import('./houses/1a/meta.json').then(m => m.default || m),
+      import('./houses/1a/1F.json').then(m => m.default || m),
+      import('./houses/1a/2F.json').then(m => m.default || m),
+      import('./houses/1a/3F.json').then(m => m.default || m)
+    ]);
+    return assembleSplitUnit(meta, [f1F, f2F, f3F]);
+  },
+  '1c': async () => {
+    const [meta, f1F, f2F] = await Promise.all([
+      import('./houses/1c/meta.json').then(m => m.default || m),
+      import('./houses/1c/1F.json').then(m => m.default || m),
+      import('./houses/1c/2F.json').then(m => m.default || m)
+    ]);
+    return assembleSplitUnit(meta, [f1F, f2F]);
+  }
 };
 
 const inFlightUnitLoads = new Map();

@@ -1,0 +1,141 @@
+{
+  "floorId": "3F",
+  "rooms": [
+    {
+      "id": "1a_3f_210",
+      "name": "2.10 bergruimte",
+      "bounds": {
+        "x1": 1.9,
+        "z1": 0.18,
+        "x2": 4.3,
+        "z2": 11.32
+      },
+      "labelPos": [
+        3.1,
+        5.75
+      ],
+      "floorMaterial": "warm_oak_laminate",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#d4dec0",
+      "hasCeilingSlab": false,
+      "ceilingLight": {
+        "enabled": true,
+        "yOffset": -0.2
+      },
+      "blueprintNote": "attic storage under pitched gable roof"
+    }
+  ],
+  "walls": [
+    {
+      "id": "1a_w_3f_knee_w",
+      "floor": "3F",
+      "name": "2.10 West Knee Wall",
+      "x1": 1.9,
+      "z1": 0.18,
+      "x2": 1.9,
+      "z2": 11.32,
+      "thickness": 0.12,
+      "height": 1.42,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_3f_knee_e",
+      "floor": "3F",
+      "name": "2.10 East Knee Wall",
+      "x1": 4.3,
+      "z1": 0.18,
+      "x2": 4.3,
+      "z2": 11.32,
+      "thickness": 0.12,
+      "height": 1.42,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_3f_gable_n",
+      "floor": "3F",
+      "name": "2.10 North End Wall",
+      "x1": 1.9,
+      "z1": 0.18,
+      "x2": 4.3,
+      "z2": 0.18,
+      "thickness": 0.14,
+      "height": 1.42,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_3f_gable_s",
+      "floor": "3F",
+      "name": "2.10 South Gable Wall",
+      "x1": 1.9,
+      "z1": 11.32,
+      "x2": 4.3,
+      "z2": 11.32,
+      "thickness": 0.16,
+      "height": 1.42,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    }
+  ],
+  "stairs": [],
+  "fixtures": [],
+  "planOverlays": {
+    "infills": [],
+    "annotations": [
+      {
+        "pos": [
+          0.95,
+          2.2
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      },
+      {
+        "pos": [
+          5.25,
+          2.2
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      },
+      {
+        "pos": [
+          5.25,
+          3.6
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      },
+      {
+        "pos": [
+          0.95,
+          6.2
+        ],
+        "text": "pitched roof ↓",
+        "fontSize": 9,
+        "fill": "#64748b"
+      },
+      {
+        "pos": [
+          5.25,
+          6.2
+        ],
+        "text": "pitched roof ↓",
+        "fontSize": 9,
+        "fill": "#64748b"
+      }
+    ],
+    "dashedLines": []
+  }
+}

@@ -685,10 +685,16 @@ function applyInteriorPreset(idx, animate = true) {
   const p = presets[state.interiorIdx];
   state.floor = p.floor;
   updateFloorButtons();
+  const targetFov = Number.isFinite(p.fov) ? p.fov : 66;
   if (animate) {
-    animateCameraTo(p.pos, p.lookAt, 66, 350);
+    animateCameraTo(p.pos, p.lookAt, targetFov, 350);
   } else {
+    cancelCameraAnimation();
     walkController.setLookAt(p.pos, p.lookAt);
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
   }
   applyVisibilityAndLighting();
   renderBottomBar();
@@ -712,7 +718,7 @@ function hasUnloadedUnits(unitId) {
   return !(state.house.unitsMeta || []).some(m => m.id === unitId);
 }
 
-async function switchUnit(nextUnit) {
+async function switchUnit(nextUnit, { animate = true } = {}) {
   if (!nextUnit) return;
   const seq = ++unitSwitchSeq;
   if (nextUnit === state.activeUnit) {
@@ -761,15 +767,15 @@ async function switchUnit(nextUnit) {
   if (state.mode === 'plan') {
     renderPlanSVG(document.getElementById('plan-svg'), state);
   } else if (state.mode === '3d') {
-    focus3DOnActiveUnit(true);
+    focus3DOnActiveUnit(animate);
     applyVisibilityAndLighting();
   } else if (state.mode === 'exterior') {
-    focusExteriorOnActiveUnit(true);
+    focusExteriorOnActiveUnit(animate);
     applyVisibilityAndLighting();
   } else if (state.mode === 'interior' || state.mode === 'walk') {
     const visible = getVisibleCameraPresets();
     const match = visible.find(v => v.p.floor === state.floor) || visible[0];
-    if (match) applyInteriorPreset(match.idx, true);
+    if (match) applyInteriorPreset(match.idx, animate);
   }
   renderBottomBar();
   refreshStudioIfLoaded();
@@ -1681,7 +1687,178 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+function waitForIdle() {
+  return new Promise(resolve => {
+    let checks = 0;
+    const step = () => {
+      checks += 1;
+      if ((!needsRender && rafId === null && !camAnim.active) || checks >= 20) {
+        requestAnimationFrame(() => resolve());
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+async function applyVerifyState(opts = {}) {
+  if (!opts || typeof opts !== 'object') return getVerifyState();
+
+  if (opts.preset && opts.preset !== state.preset && (opts.preset === 'current' || opts.preset === 'desired')) {
+    state.preset = opts.preset;
+    syncAllViews();
+  }
+
+  if (opts.unit && opts.unit !== state.activeUnit) {
+    await switchUnit(opts.unit, { animate: false });
+  }
+
+  if (opts.mode && opts.mode !== state.mode) {
+    setMode(opts.mode, { animate: false });
+  }
+
+  if (opts.mode === 'exterior' && hasUnloadedUnits('all')) {
+    await ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline });
+    rebuild3D();
+    updateFloorButtons();
+    refreshStudioIfLoaded();
+  }
+
+  if (opts.floor && opts.floor !== state.floor) {
+    selectFloor(opts.floor, false);
+  }
+
+  if (opts.showCeilings !== undefined) {
+    state.showCeilings = Boolean(opts.showCeilings);
+  }
+  if (opts.showFurniture !== undefined) {
+    state.showFurniture = Boolean(opts.showFurniture);
+  }
+  if (opts.showBothFloors !== undefined) {
+    state.showBothFloors = Boolean(opts.showBothFloors);
+  }
+  if (Number.isFinite(opts.hour)) {
+    state.hour = opts.hour;
+  }
+
+  if (opts.presetIdx !== undefined) {
+    const idx = Number(opts.presetIdx);
+    if (Number.isInteger(idx)) {
+      applyInteriorPreset(idx, false);
+    }
+  } else if (typeof opts.presetId === 'string') {
+    const idx = (state.house.cameraPresets || []).findIndex(p => p.id === opts.presetId);
+    if (idx >= 0) applyInteriorPreset(idx, false);
+  }
+
+  if (opts.exteriorIdx !== undefined) {
+    const presets = state.house.exteriorPresets || [];
+    const idx = Number(opts.exteriorIdx);
+    if (Number.isInteger(idx) && presets.length > 0) {
+      state.exteriorIdx = ((idx % presets.length) + presets.length) % presets.length;
+      const ep = presets[state.exteriorIdx];
+      animateCameraTo(ep.pos, ep.target, 46, 0);
+      renderBottomBar();
+    }
+  }
+
+  if (state.mode === 'plan') {
+    renderPlanSVG(document.getElementById('plan-svg'), state);
+  } else {
+    applyVisibilityAndLighting();
+  }
+  requestRender();
+  await waitForIdle();
+  return getVerifyState();
+}
+
+function getVerifyState() {
+  const presets = state.house.cameraPresets || [];
+  const activePreset = presets[state.interiorIdx] || null;
+  return {
+    unit: state.activeUnit,
+    mode: state.mode,
+    floor: state.floor,
+    preset: state.preset,
+    interiorIdx: state.interiorIdx,
+    activePresetId: activePreset?.id || null,
+    exteriorIdx: state.exteriorIdx,
+    showCeilings: state.showCeilings,
+    showFurniture: state.showFurniture,
+    showBothFloors: state.showBothFloors,
+    loadedUnits: state.house.loadedUnits ? [...state.house.loadedUnits] : []
+  };
+}
+
+window.__APP_VERIFY__ = {
+  setState: applyVerifyState,
+  setUnit: u => applyVerifyState({ unit: u }),
+  setMode: m => applyVerifyState({ mode: m }),
+  setFloor: f => applyVerifyState({ floor: f }),
+  setPreset: p => applyVerifyState({ preset: p }),
+  applyInteriorPreset: idx => applyVerifyState({ mode: 'interior', presetIdx: idx }),
+  applyExteriorPreset: idx => applyVerifyState({ mode: 'exterior', exteriorIdx: idx }),
+  getCameraPresets: () =>
+    (state.house.cameraPresets || []).map((p, idx) => ({
+      idx,
+      id: p.id,
+      unitId: p.unitId || '1b',
+      floor: p.floor,
+      label: p.label,
+      pos: p.pos,
+      lookAt: p.lookAt,
+      fov: p.fov ?? 66,
+      referencePhoto: p.referencePhoto || null
+    })),
+  getExteriorPresets: () =>
+    (state.house.exteriorPresets || []).map((p, idx) => ({
+      idx,
+      id: p.id,
+      label: p.label,
+      pos: p.pos,
+      target: p.target
+    })),
+  getState: getVerifyState,
+  waitForIdle
+};
+
+const initialSearchParams = new URLSearchParams(window.location.search);
+
+if (import.meta.env.DEV && initialSearchParams.get('calibrate') === '1') {
+  import('./dev/calibrationOverlay.js')
+    .then(({ initCalibrationOverlay }) =>
+      initCalibrationOverlay({ state, camera, orbit, walkController, requestRender })
+    )
+    .catch(() => {});
+}
+
 syncAllViews();
 setMode('3d', { animate: false });
-requestRender();
-window.__APP_STATE_READY__ = true;
+
+{
+  const qPreset = initialSearchParams.get('preset');
+  const qUnit = initialSearchParams.get('unit');
+  const qMode = initialSearchParams.get('mode');
+  const qFloor = initialSearchParams.get('floor');
+  const qCam = initialSearchParams.get('cam');
+  if (qPreset || qUnit || qMode || qFloor || qCam) {
+    const patch = {};
+    if (qPreset === 'current' || qPreset === 'desired') patch.preset = qPreset;
+    if (qUnit) patch.unit = qUnit;
+    if (qMode) patch.mode = qMode;
+    if (qFloor) patch.floor = qFloor;
+    if (qCam !== null) {
+      const asNum = Number(qCam);
+      if (Number.isInteger(asNum)) patch.presetIdx = asNum;
+      else patch.presetId = qCam;
+    }
+    applyVerifyState(patch).finally(() => {
+      requestRender();
+      window.__APP_STATE_READY__ = true;
+    });
+  } else {
+    requestRender();
+    window.__APP_STATE_READY__ = true;
+  }
+}

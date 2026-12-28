@@ -1,0 +1,307 @@
+{
+  "floorId": "0F",
+  "rooms": [
+    {
+      "id": "0.01",
+      "name": "1.01 Street Entry",
+      "bounds": {
+        "x1": 0.18,
+        "z1": 0.18,
+        "x2": 4.2,
+        "z2": 1.28
+      },
+      "labelPos": [
+        1.52,
+        0.72
+      ],
+      "floorMaterial": "entry_mat_tile",
+      "ceilingMaterial": "white_plaster",
+      "notes": "Street front door on West exterior wall (left street side), meterkast (MK) on North wall, straight steep carpeted stair climbing West-to-East to 1.02 flush white door.",
+      "planFill": "#f1f5f9",
+      "ceilingLight": {
+        "enabled": true
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "w_0f_north",
+      "floor": "0F",
+      "name": "0F North Entry Wall",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 4.2,
+      "z2": 0.09,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "w_0f_west",
+      "floor": "0F",
+      "name": "0F Street Facade (West Entry Door)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 1.28,
+      "thickness": 0.22,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "painted_cream_brick",
+      "openings": [
+        {
+          "id": "door_front_street",
+          "type": "door",
+          "offset": 0.14,
+          "width": 0.92,
+          "height": 2.35,
+          "style": "front_transom"
+        }
+      ]
+    },
+    {
+      "id": "w_0f_east",
+      "floor": "0F",
+      "name": "0F East Entry Wall",
+      "x1": 4.2,
+      "z1": 0.09,
+      "x2": 4.2,
+      "z2": 1.28,
+      "thickness": 0.16,
+      "exterior": false,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "w_0f_south",
+      "floor": "0F",
+      "name": "0F South Entry Wall",
+      "x1": 0.09,
+      "z1": 1.28,
+      "x2": 4.2,
+      "z2": 1.28,
+      "thickness": 0.16,
+      "exterior": false,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    }
+  ],
+  "stairs": [
+    {
+      "id": "stair_0f_to_1f",
+      "kind": "straight",
+      "type": "straight_steep",
+      "fromFloor": "0F",
+      "toFloor": "1F",
+      "start": {
+        "x": 1.72,
+        "z": 0.7
+      },
+      "end": {
+        "x": 3.92,
+        "z": 0.7
+      },
+      "width": 0.86,
+      "steps": 13,
+      "treadDepth": 0.19,
+      "material": "ribbed_beige_carpet",
+      "topLanding": {
+        "floor": "0F",
+        "pos": [
+          4.05,
+          0.7
+        ],
+        "size": [
+          0.26,
+          0.12,
+          0.96
+        ],
+        "yOffset": -0.06,
+        "material": "hallway_vinyl_beige"
+      },
+      "lowerLanding": {
+        "floor": "1F",
+        "polygon": [
+          [
+            3.74,
+            0.2
+          ],
+          [
+            4.16,
+            0.2
+          ],
+          [
+            4.16,
+            1.44
+          ],
+          [
+            3.74,
+            1.33
+          ]
+        ],
+        "thickness": 0.14,
+        "material": "ribbed_beige_carpet"
+      },
+      "upperPreview": {
+        "floor": "1F",
+        "count": 5,
+        "startX": 3.65,
+        "stepDx": -0.175,
+        "z": 0.7,
+        "treadDepth": 0.185,
+        "width": 0.85,
+        "material": "ribbed_beige_carpet",
+        "northLedge": {
+          "pos": [
+            3.4,
+            0.23
+          ],
+          "size": [
+            0.72,
+            0.14,
+            0.09
+          ],
+          "material": "white_plaster"
+        },
+        "southLedgePolygon": [
+          [
+            3.04,
+            1.13
+          ],
+          [
+            3.76,
+            1.13
+          ],
+          [
+            3.76,
+            1.35
+          ],
+          [
+            3.04,
+            1.16
+          ]
+        ]
+      },
+      "plan": {
+        "up": {
+          "floor": "0F",
+          "arrowFrom": [
+            1.75,
+            0.7
+          ],
+          "arrowTo": [
+            3.92,
+            0.7
+          ],
+          "label": "UP 1F →",
+          "labelPos": [
+            2.82,
+            0.98
+          ]
+        },
+        "down": {
+          "floor": "1F",
+          "arrowFrom": [
+            3.86,
+            0.72
+          ],
+          "arrowTo": [
+            3.08,
+            0.72
+          ],
+          "label": "DOWN 0F ←",
+          "labelPos": [
+            3.64,
+            1.06
+          ]
+        }
+      },
+      "notes": "Climbs West-to-East from street entry vestibule (1.01) up behind flush white door on North side of 1.02."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "mk_cupboard_0f",
+      "floor": "0F",
+      "roomId": "0.01",
+      "kind": "box",
+      "layer": "furniture",
+      "pos": [
+        0.76,
+        0.36
+      ],
+      "size": [
+        0.78,
+        2.08,
+        0.34
+      ],
+      "material": "white_trim",
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "fill": "#fff",
+        "stroke": "#475569",
+        "strokeWidth": 1.2,
+        "label": "MK",
+        "labelSize": 8
+      }
+    },
+    {
+      "id": "entry_mat_0f",
+      "floor": "0F",
+      "roomId": "0.01",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.58,
+        0.76
+      ],
+      "size": [
+        0.58,
+        0.015,
+        0.74
+      ],
+      "yOffset": 0.0025,
+      "material": "entry_mat_tile",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "furniture",
+        "icon": "rect",
+        "pos": [
+          0.56,
+          0.76
+        ],
+        "size": [
+          0.56,
+          0.68
+        ],
+        "fill": "#d1fae5",
+        "stroke": "#065f46",
+        "strokeWidth": 1.1
+      }
+    }
+  ],
+  "planOverlays": {
+    "infills": [],
+    "annotations": [
+      {
+        "id": "ann_entree_0f",
+        "pos": [
+          -0.18,
+          0.73
+        ],
+        "text": "ENTREE →",
+        "anchor": "end",
+        "fontSize": 9,
+        "fill": "#0f172a"
+      }
+    ],
+    "dashedLines": []
+  }
+}

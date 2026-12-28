@@ -1,0 +1,459 @@
+{
+  "floorId": "2F",
+  "rooms": [
+    {
+      "id": "1c_2f_306",
+      "name": "3.06 verblijfsruimte",
+      "polygon": [
+        [
+          0.18,
+          2.2
+        ],
+        [
+          2.55,
+          2.2
+        ],
+        [
+          2.55,
+          5.2
+        ],
+        [
+          6.02,
+          5.2
+        ],
+        [
+          6.02,
+          7.6
+        ],
+        [
+          5.2,
+          7.6
+        ],
+        [
+          5.2,
+          6.62
+        ],
+        [
+          3.25,
+          6.62
+        ],
+        [
+          3.25,
+          7.6
+        ],
+        [
+          0.18,
+          7.6
+        ]
+      ],
+      "labelPos": [
+        2.15,
+        6.15
+      ],
+      "floorMaterial": "warm_oak_laminate_ew",
+      "ceilingMaterial": "white_beveled_ceiling_slats",
+      "planFill": "#d0dce3",
+      "hasCeilingSlab": false,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 2.5,
+        "distance": 9,
+        "disc": false
+      },
+      "blueprintNote": "27.5 m² · 19.3dm³/s · AC"
+    },
+    {
+      "id": "1c_2f_307",
+      "name": "3.07 verblijfsruimte",
+      "bounds": {
+        "x1": 2.55,
+        "z1": 2.2,
+        "x2": 6.02,
+        "z2": 5.2
+      },
+      "labelPos": [
+        4.28,
+        3.7
+      ],
+      "floorMaterial": "warm_oak_laminate_ew",
+      "ceilingMaterial": "white_beveled_ceiling_slats",
+      "planFill": "#c7d4dd",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 2.3,
+        "distance": 7,
+        "disc": false
+      },
+      "blueprintNote": "dakl. · loft hatch"
+    }
+  ],
+  "walls": [
+    {
+      "id": "1c_w_2f_north_alcove",
+      "floor": "2F",
+      "name": "1c 2F North Wall (3.06 NW Alcove)",
+      "x1": 0.09,
+      "z1": 2.2,
+      "x2": 2.55,
+      "z2": 2.2,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "cream_wood_grain_panel",
+      "sideBRoom": "1c_2f_306",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_north_307",
+      "floor": "2F",
+      "name": "1c 2F North Wall (3.07 Room)",
+      "x1": 2.55,
+      "z1": 2.2,
+      "x2": 6.11,
+      "z2": 2.2,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "white_panel_bunny_border",
+      "sideBRoom": "1c_2f_307",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_west",
+      "floor": "2F",
+      "name": "1c 2F West Street Facade (Under Sloped Roof)",
+      "x1": 0.09,
+      "z1": 2.2,
+      "x2": 0.09,
+      "z2": 7.6,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "dutch_brown_brick",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_east_307",
+      "floor": "2F",
+      "name": "1c 2F East Rear Exterior Wall (3.07)",
+      "x1": 6.11,
+      "z1": 2.2,
+      "x2": 6.11,
+      "z2": 5.2,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "cream_wood_grain_panel",
+      "sideBRoom": "1c_2f_307",
+      "openings": [
+        {
+          "id": "1c_win_2f_307_e",
+          "type": "window",
+          "offset": 0.88,
+          "width": 1.28,
+          "sill": 0.86,
+          "height": 0.64,
+          "style": "roller_blind_cream"
+        }
+      ]
+    },
+    {
+      "id": "1c_w_2f_east_306",
+      "floor": "2F",
+      "name": "1c 2F East Rear Exterior Wall (3.06)",
+      "x1": 6.11,
+      "z1": 5.2,
+      "x2": 6.11,
+      "z2": 7.6,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "dutch_brown_brick",
+      "sideB": "white_plaster",
+      "sideBRoom": "1c_2f_306",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_south",
+      "floor": "2F",
+      "name": "1c 2F South Wall (over platdak & terrace)",
+      "x1": 0.09,
+      "z1": 7.6,
+      "x2": 6.11,
+      "z2": 7.6,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "dutch_brown_brick",
+      "openings": [
+        {
+          "id": "1c_win_2f_s1",
+          "type": "window",
+          "offset": 1.25,
+          "width": 1.08,
+          "sill": 0.66,
+          "height": 0.9,
+          "style": "double_casement_white_sash"
+        },
+        {
+          "id": "1c_win_2f_s2",
+          "type": "window",
+          "offset": 4.48,
+          "width": 1.18,
+          "sill": 0.64,
+          "height": 0.92,
+          "style": "double_casement_white_sash"
+        }
+      ]
+    },
+    {
+      "id": "1c_w_2f_307_w",
+      "floor": "2F",
+      "name": "3.07 West Wall (NW Alcove Divider)",
+      "x1": 2.55,
+      "z1": 2.2,
+      "x2": 2.55,
+      "z2": 5.2,
+      "thickness": 0.12,
+      "sideA": "white_panel_bunny_border",
+      "sideB": "cream_wood_grain_panel",
+      "sideARoom": "1c_2f_307",
+      "sideBRoom": "1c_2f_306",
+      "openings": []
+    },
+    {
+      "id": "1c_w_2f_307_s",
+      "floor": "2F",
+      "name": "3.07 South Wall (Sky-Blue Trimmed Door)",
+      "x1": 2.55,
+      "z1": 5.2,
+      "x2": 6.02,
+      "z2": 5.2,
+      "thickness": 0.12,
+      "sideA": "white_panel_bunny_border",
+      "sideB": "white_plaster",
+      "sideARoom": "1c_2f_307",
+      "sideBRoom": "1c_2f_306",
+      "openings": [
+        {
+          "id": "1c_door_306_307",
+          "type": "door",
+          "offset": 0.12,
+          "width": 0.82,
+          "sill": 0,
+          "height": 1.56,
+          "style": "arched_blue_trim"
+        }
+      ]
+    },
+    {
+      "id": "1c_w_2f_sw_eaves",
+      "floor": "2F",
+      "name": "3.06 SW Eaves Enclosure Wall",
+      "x1": 0.92,
+      "z1": 6.48,
+      "x2": 0.92,
+      "z2": 7.51,
+      "thickness": 0.08,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    }
+  ],
+  "stairs": [],
+  "fixtures": [
+    {
+      "id": "1c_spandrel_2f",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.09,
+        4.9
+      ],
+      "yOffset": -0.2,
+      "size": [
+        0.2,
+        0.2,
+        5.6
+      ],
+      "material": "dutch_brown_brick",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1c_stair_balustrade_2f",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "stair_assembly",
+      "layer": "fixtures",
+      "pos": [
+        4.225,
+        7.06
+      ],
+      "variant": "stair_1c_balustrade_2f"
+    },
+    {
+      "id": "1c_ac_2f_306",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "wall_hardware",
+      "layer": "fixtures",
+      "pos": [
+        3.82,
+        7.4
+      ],
+      "yOffset": 1.46,
+      "rotY": 3.1416,
+      "size": [
+        0.84,
+        0.26,
+        0.2
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "label": "AC",
+        "labelSize": 8,
+        "fill": "#e0f2fe",
+        "stroke": "#0369a1"
+      },
+      "variant": "wall_ac_unit"
+    },
+    {
+      "id": "1c_2f_306_architecture",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "wardrobe",
+      "layer": "fixtures",
+      "pos": [
+        3.1,
+        4.9
+      ],
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "pos": [
+          0.55,
+          6.295
+        ],
+        "size": [
+          0.74,
+          2.43
+        ],
+        "label": "Kast",
+        "labelSize": 8,
+        "fill": "#e2e8f0",
+        "stroke": "#334155"
+      },
+      "variant": "loft_1c_306_architecture",
+      "collision": false
+    },
+    {
+      "id": "1c_2f_306_ceiling_details",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "structural_member",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [
+        3.1,
+        4.9
+      ],
+      "variant": "loft_1c_306_ceiling_details"
+    },
+    {
+      "id": "1c_2f_307_details",
+      "floor": "2F",
+      "roomId": "1c_2f_307",
+      "kind": "stair_assembly",
+      "layer": "fixtures",
+      "pos": [
+        4.28,
+        3.7
+      ],
+      "variant": "loft_1c_307_details"
+    },
+    {
+      "id": "1c_2f_307_loft_hatch",
+      "floor": "2F",
+      "roomId": "1c_2f_307",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.02,
+      "pos": [
+        5.15,
+        4.35
+      ],
+      "size": [
+        0.72,
+        0.04,
+        0.82
+      ],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "icon": "dashed_hatch",
+        "label": "dakl."
+      }
+    }
+  ],
+  "planOverlays": {
+    "infills": [
+      {
+        "bounds": {
+          "x1": 3.25,
+          "z1": 6.62,
+          "x2": 5.2,
+          "z2": 7.51
+        },
+        "fill": "#f1f5f9",
+        "stroke": "#64748b",
+        "strokeWidth": 1.2
+      }
+    ],
+    "annotations": [
+      {
+        "pos": [
+          1.9,
+          8.15
+        ],
+        "text": "platdak",
+        "fontSize": 10,
+        "fill": "#64748b"
+      }
+    ],
+    "dashedLines": [
+      {
+        "from": [
+          0.92,
+          2.29
+        ],
+        "to": [
+          0.92,
+          5.08
+        ],
+        "stroke": "#64748b",
+        "strokeWidth": 1.2
+      },
+      {
+        "from": [
+          0.92,
+          5.08
+        ],
+        "to": [
+          2.55,
+          5.08
+        ],
+        "stroke": "#475569",
+        "strokeWidth": 1.5
+      }
+    ]
+  }
+}

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:room": "node scripts/verify-room.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
@@ -18,6 +19,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "playwright": "^1.66.1",
     "vite": "^6.0.0",
     "vitest": "^5.1.2"
   }

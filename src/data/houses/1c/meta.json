@@ -1,0 +1,377 @@
+{
+  "schemaVersion": "1.2.0",
+  "id": "1c",
+  "label": "1c",
+  "role": "North House (connected via 3.08 terrace)",
+  "status": "modeled",
+  "name": "1c House (3.01–3.08)",
+  "units": "meters",
+  "footprint": {
+    "width": 6.2,
+    "depth": 8.8
+  },
+  "notes": "Photo-calibrated Current Reality of 1c (3.01–3.08): West->East 1F->2F stairs along South wall, East kitchen window & built-in kitchen, 3.04 dark floor / white tile / West toilet / East shower, 3.05 honey-wood ceiling & NW-corner CV boiler, 2F photo-matched 3.06 (sloped West eaves wall, pale-grey header beam & knee-brace, built-in sliding wardrobe, open/boarded stairwell balustrade + bulkhead lamp, South windows with navy curtains & radiator, AC unit, slatted main ceiling & tiled alcove ceiling) and 3.07 (blue bunny wallpaper border, East roller-blind window, vertical radiator, loft hatch & aluminum ladder). No movable furniture.",
+  "floors": [
+    {
+      "id": "1F",
+      "label": "1st Floor",
+      "elevation": 2.9,
+      "ceilingHeight": 2.75,
+      "slabThickness": 0.2
+    },
+    {
+      "id": "2F",
+      "label": "2nd Floor",
+      "elevation": 5.85,
+      "ceilingHeight": 1.72,
+      "slabThickness": 0.2
+    }
+  ],
+  "renovationPresets": {
+    "current": {
+      "label": "Current Reality",
+      "roomOverrides": {}
+    },
+    "desired": {
+      "label": "Desired Renovation",
+      "roomOverrides": {}
+    }
+  },
+  "cameraPresets": [
+    {
+      "id": "1c_1f_living_west",
+      "floor": "1F",
+      "label": "1c 3.03 Living (West Windows & Door)",
+      "pos": [
+        3.95,
+        4.3,
+        4.9
+      ],
+      "lookAt": [
+        0.15,
+        4.24,
+        4.9
+      ]
+    },
+    {
+      "id": "1c_1f_living",
+      "floor": "1F",
+      "label": "1c 3.03 Living (North Cutout & Arched Door)",
+      "pos": [
+        1.25,
+        4.35,
+        5.45
+      ],
+      "lookAt": [
+        2.05,
+        4.22,
+        2.2
+      ]
+    },
+    {
+      "id": "1c_1f_kitchen",
+      "floor": "1F",
+      "label": "1c 3.03 Kitchen & Stairs",
+      "pos": [
+        2,
+        4.45,
+        5.1
+      ],
+      "lookAt": [
+        5.4,
+        4.2,
+        4.8
+      ]
+    },
+    {
+      "id": "1c_1f_bath",
+      "floor": "1F",
+      "label": "1c 3.04 Bathroom (Shower & WC)",
+      "pos": [
+        2.15,
+        4.45,
+        1.55
+      ],
+      "lookAt": [
+        3.6,
+        4.2,
+        1.55
+      ]
+    },
+    {
+      "id": "1c_1f_tech",
+      "floor": "1F",
+      "label": "1c 3.05 Tech / CV Room",
+      "pos": [
+        4.95,
+        4.45,
+        6.15
+      ],
+      "lookAt": [
+        4.52,
+        4.4,
+        5.14
+      ]
+    },
+    {
+      "id": "1c_1f_terrace",
+      "floor": "1F",
+      "label": "1c 3.08 Terrace (Wide, Photo 4)",
+      "pos": [
+        5.55,
+        4.55,
+        11.55
+      ],
+      "lookAt": [
+        2.75,
+        4.15,
+        9.15
+      ]
+    },
+    {
+      "id": "1c_1f_terrace_from_bar",
+      "floor": "1F",
+      "label": "1c 3.08 Terrace (From Bar, Photo 1)",
+      "pos": [
+        2.1,
+        4.45,
+        11.48
+      ],
+      "lookAt": [
+        5.9,
+        4.15,
+        10.55
+      ]
+    },
+    {
+      "id": "1c_1f_terrace_storage",
+      "floor": "1F",
+      "label": "1c 3.08 Terrace (Door & Storage, Photo 2/5)",
+      "pos": [
+        4.15,
+        4.42,
+        11.52
+      ],
+      "lookAt": [
+        4.35,
+        4.25,
+        8.25
+      ]
+    },
+    {
+      "id": "1c_1f_302_entry",
+      "floor": "1F",
+      "label": "1c 3.02 verk. ruimte (Entry Hall)",
+      "pos": [
+        2.8,
+        4.45,
+        8.52
+      ],
+      "lookAt": [
+        2.55,
+        4.25,
+        7.65
+      ]
+    },
+    {
+      "id": "1c_1f_301_stairs",
+      "floor": "1F",
+      "label": "1c 3.01 verk.r. (Stairwell Down)",
+      "pos": [
+        1.72,
+        4.48,
+        8.15
+      ],
+      "lookAt": [
+        0.35,
+        2.4,
+        8.15
+      ]
+    },
+    {
+      "id": "1c_2f_306_east",
+      "floor": "2F",
+      "label": "1c 3.06 East & Stairs (Photo 1)",
+      "pos": [
+        2.55,
+        6.88,
+        6.18
+      ],
+      "lookAt": [
+        5.98,
+        6.7,
+        6.32
+      ]
+    },
+    {
+      "id": "1c_2f_306",
+      "floor": "2F",
+      "label": "1c 3.06 West Wardrobe & AC (Photo 3)",
+      "pos": [
+        4.75,
+        6.92,
+        6.18
+      ],
+      "lookAt": [
+        0.92,
+        6.68,
+        5.95
+      ]
+    },
+    {
+      "id": "1c_2f_306_alcove",
+      "floor": "2F",
+      "label": "1c 3.06 NW Alcove & Truss (Photo 4)",
+      "pos": [
+        1.85,
+        6.74,
+        6.28
+      ],
+      "lookAt": [
+        1.55,
+        6.62,
+        2.35
+      ]
+    },
+    {
+      "id": "1c_2f_306_slope",
+      "floor": "2F",
+      "label": "1c 3.06 NW Sloped Wall (Photo 5)",
+      "pos": [
+        2.25,
+        6.85,
+        3.65
+      ],
+      "lookAt": [
+        0.35,
+        6.68,
+        3.65
+      ]
+    },
+    {
+      "id": "1c_2f_306_south",
+      "floor": "2F",
+      "label": "1c 3.06 From Alcove South (Photo 6)",
+      "pos": [
+        1.98,
+        6.78,
+        3.65
+      ],
+      "lookAt": [
+        2.15,
+        6.62,
+        7.45
+      ]
+    },
+    {
+      "id": "1c_2f_306_stairs",
+      "floor": "2F",
+      "label": "1c 3.06 Stairwell Down (Photo 7)",
+      "pos": [
+        5.52,
+        7.05,
+        7.06
+      ],
+      "lookAt": [
+        3.25,
+        5.25,
+        7.06
+      ]
+    },
+    {
+      "id": "1c_2f_307",
+      "floor": "2F",
+      "label": "1c 3.07 East Room & Loft Ladder (Photo 2)",
+      "pos": [
+        3.45,
+        6.88,
+        3.72
+      ],
+      "lookAt": [
+        6,
+        6.78,
+        3.82
+      ]
+    }
+  ],
+  "exterior": {
+    "roofCaps": [
+      {
+        "id": "1c_roof_platdak",
+        "floor": "2F",
+        "yOffset": 0.1,
+        "pos": [
+          3.85,
+          4.9
+        ],
+        "size": [
+          4.72,
+          0.18,
+          5.62
+        ],
+        "material": "roof_dark"
+      },
+      {
+        "id": "1c_roof_west_slope",
+        "floor": "2F",
+        "yOffset": 0.42,
+        "pos": [
+          0.76,
+          4.9
+        ],
+        "size": [
+          1.72,
+          0.16,
+          5.62
+        ],
+        "rotZ": 0.42,
+        "material": "roof_dark"
+      },
+      {
+        "id": "1c_chimney_ne",
+        "floor": "2F",
+        "yOffset": 0.55,
+        "pos": [
+          4.2,
+          2.38
+        ],
+        "size": [
+          0.58,
+          0.9,
+          0.42
+        ],
+        "material": "dutch_brown_brick"
+      },
+      {
+        "id": "1c_platdak_cap",
+        "floor": "1F",
+        "yOffset": 0.1,
+        "pos": [
+          1.82,
+          8.15
+        ],
+        "size": [
+          3.62,
+          0.16,
+          1.22
+        ],
+        "material": "roof_dark"
+      },
+      {
+        "id": "1c_304_roof_cap",
+        "floor": "1F",
+        "yOffset": 0.1,
+        "pos": [
+          2.05,
+          1.55
+        ],
+        "size": [
+          4.05,
+          0.16,
+          1.38
+        ],
+        "material": "roof_dark"
+      }
+    ]
+  }
+}

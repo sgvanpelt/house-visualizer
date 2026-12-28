@@ -1,3 +1,5 @@
+import { isPrimitiveKind, validatePrimitiveFixture } from '../scene/primitives/index.js';
+
 /**
  * Validation and output-encoding helpers for untrusted imported JSON snapshots
  * and HTML/SVG sinks.
@@ -10,6 +12,109 @@ const ALLOWED_OPENING_TYPES = new Set(['door', 'window', 'passage']);
 const ALLOWED_NICHE_SIDES = new Set(['A', 'B']);
 const ALLOWED_PRESET_KEYS = new Set(['current', 'desired']);
 const ALLOWED_STAIR_KINDS = new Set(['straight', 'quarter_turn_winder', 'threshold_steps']);
+const ALLOWED_HANDLE_SIDES = new Set(['left', 'right']);
+const ALLOWED_GLAZING_TYPES = new Set([
+  'clear',
+  'frosted',
+  'frosted_lower',
+  'stained_top',
+  'stained_kitchen',
+  'stained_bright',
+  'dark_store',
+  'none'
+]);
+const ALLOWED_BLIND_TYPES = new Set(['black_venetian', 'cream_roller', 'anthracite_screen', 'none']);
+const ALLOWED_CURTAIN_TYPES = new Set(['black_string', 'pvc_strip', 'none']);
+const LEGACY_FIXTURE_KINDS = new Set([
+  'box',
+  'rounded_box',
+  'cylinder',
+  'wall_disc',
+  'floor_bridge',
+  'passage_header',
+  'pipe_group',
+  'closet_alcove',
+  'cubby_with_mirror',
+  'ceiling_fan',
+  'potted_plant',
+  'framed_art',
+  'toilet_wc',
+  'cv_boiler',
+  'built_in_tub',
+  'beech_vanity_canopy',
+  'quarter_round_shower',
+  'rain_shower_drain',
+  'floating_vanity',
+  'led_mirror',
+  'stacked_washer_dryer',
+  'wall_base_and_upper_cabinet',
+  'base_and_upper_cabinet',
+  'bar_roof',
+  'oil_drum_table',
+  'bar_stool',
+  'mini_fridge_stand',
+  'sideboard_tv_bottles',
+  'bottle_shelf',
+  'dartboard',
+  'kitchen_peninsula',
+  'kitchen_south_run',
+  'kitchen_tall_wall',
+  'hallway_cupboard',
+  'upright_fridge',
+  'sunroom_frame',
+  'sunroom_pergola_roof',
+  'wicker_sofa',
+  'accent_armchair',
+  'lay_z_spa',
+  'beam_array',
+  'beam_grid',
+  'modern_bed',
+  'table_with_legs',
+  'desk_lamp',
+  'desk_triple_monitor',
+  'sectional_sofa',
+  'swivel_armchair',
+  'glass_coffee_table',
+  'arched_floor_lamp',
+  'tv_glass_stand',
+  'fireplace_mantel',
+  'dining_table_set',
+  'wine_rack_grid',
+  'american_fridge',
+  'kitchen_east_run',
+  'kitchen_west_galley',
+  'ceiling_fandelier',
+  'linear_pendant',
+  'wall_clock',
+  'hallway_1a_stairs_up',
+  'hallway_1a_stairwell_down',
+  'hallway_1a_north_storage',
+  'hallway_1a_wall_shelves',
+  'cordless_vacuum_dock',
+  'tech_room_storage',
+  'hallway_1a_ceiling',
+  'kitchen_1c_east_run',
+  'shower_1c_enclosure',
+  'cv_1c_boiler',
+  'wall_ac_unit',
+  'stair_1c_trim',
+  'stair_1c_balustrade_2f',
+  'terrace_dormer_roof',
+  'terrace_green_awning',
+  'terrace_dining_set',
+  'terrace_olive_tree',
+  'terrace_trellis_wall',
+  'terrace_fence_details',
+  'verk_302_details',
+  'verk_301_stairwell',
+  'living_1c_wall_details',
+  'living_1c_ceiling_details',
+  'loft_1c_306_architecture',
+  'loft_1c_306_ceiling_details',
+  'loft_1c_307_details',
+  'terrace_bar_exterior',
+  'roof_rafter'
+]);
 
 const LIMITS = {
   floors: 20,
@@ -192,10 +297,197 @@ function validateStair(s, floorIds) {
   return null;
 }
 
+function validateBovenkastSpec(bk) {
+  if (typeof bk === 'boolean') return null;
+  if (!isPlainObject(bk)) return 'Invalid opening descriptor bovenkast';
+  if (bk.height !== undefined && !hasFiniteRange(bk.height, 0.05, 3.0)) {
+    return 'Invalid opening descriptor bovenkast height';
+  }
+  if (bk.depth !== undefined && !hasFiniteRange(bk.depth, 0.05, 2.0)) {
+    return 'Invalid opening descriptor bovenkast depth';
+  }
+  if (bk.doors !== undefined && !hasIntRange(bk.doors, 1, 10)) {
+    return 'Invalid opening descriptor bovenkast doors';
+  }
+  if (bk.material !== undefined && (typeof bk.material !== 'string' || !bk.material.trim())) {
+    return 'Invalid opening descriptor bovenkast material';
+  }
+  return null;
+}
+
+function validateOpeningLeaf(leaf, label) {
+  if (!isPlainObject(leaf)) return `Invalid opening descriptor ${label}`;
+  if (leaf.material !== undefined && (typeof leaf.material !== 'string' || !leaf.material.trim())) {
+    return `Invalid opening descriptor ${label}.material`;
+  }
+  if (leaf.lowerMat !== undefined && (typeof leaf.lowerMat !== 'string' || !leaf.lowerMat.trim())) {
+    return `Invalid opening descriptor ${label}.lowerMat`;
+  }
+  if (leaf.lowerRatio !== undefined && !hasFiniteRange(leaf.lowerRatio, 0, 1)) {
+    return `Invalid opening descriptor ${label}.lowerRatio`;
+  }
+  if (leaf.archRise !== undefined && !hasFiniteRange(leaf.archRise, 0, 5)) {
+    return `Invalid opening descriptor ${label}.archRise`;
+  }
+  if (leaf.openAngle !== undefined && !hasFiniteRange(leaf.openAngle, -Math.PI * 2, Math.PI * 2)) {
+    return `Invalid opening descriptor ${label}.openAngle`;
+  }
+  if (leaf.catFlap !== undefined && typeof leaf.catFlap !== 'boolean') {
+    return `Invalid opening descriptor ${label}.catFlap`;
+  }
+  if (leaf.handleSide !== undefined && !ALLOWED_HANDLE_SIDES.has(leaf.handleSide)) {
+    return `Invalid opening descriptor ${label}.handleSide`;
+  }
+  if (leaf.louvers !== undefined && !hasIntRange(leaf.louvers, 0, 20)) {
+    return `Invalid opening descriptor ${label}.louvers`;
+  }
+  if (
+    leaf.panelMoldings !== undefined &&
+    typeof leaf.panelMoldings !== 'boolean' &&
+    typeof leaf.panelMoldings !== 'string'
+  ) {
+    return `Invalid opening descriptor ${label}.panelMoldings`;
+  }
+  return null;
+}
+
+function validateOpeningDescriptor(desc) {
+  if (!isPlainObject(desc)) return 'Invalid opening descriptor';
+  if (desc.archRise !== undefined && !hasFiniteRange(desc.archRise, 0, 5)) {
+    return 'Invalid opening descriptor archRise';
+  }
+  if (desc.openAngle !== undefined && !hasFiniteRange(desc.openAngle, -Math.PI * 2, Math.PI * 2)) {
+    return 'Invalid opening descriptor openAngle';
+  }
+  if (desc.handleSide !== undefined && !ALLOWED_HANDLE_SIDES.has(desc.handleSide)) {
+    return 'Invalid opening descriptor handleSide';
+  }
+  if (desc.catFlap !== undefined && typeof desc.catFlap !== 'boolean') {
+    return 'Invalid opening descriptor catFlap';
+  }
+  if (desc.bovenkast !== undefined) {
+    const err = validateBovenkastSpec(desc.bovenkast);
+    if (err) return err;
+  }
+  if (desc.frame !== undefined) {
+    const fr = desc.frame;
+    if (!isPlainObject(fr)) return 'Invalid opening descriptor frame';
+    if (fr.material !== undefined && (typeof fr.material !== 'string' || !fr.material.trim())) {
+      return 'Invalid opening descriptor frame.material';
+    }
+    if (fr.thickness !== undefined && !hasFiniteRange(fr.thickness, 0.01, 2.0)) {
+      return 'Invalid opening descriptor frame.thickness';
+    }
+    if (fr.lintelBrick !== undefined && typeof fr.lintelBrick !== 'boolean') {
+      return 'Invalid opening descriptor frame.lintelBrick';
+    }
+    if (fr.stoneSill !== undefined && typeof fr.stoneSill !== 'boolean') {
+      return 'Invalid opening descriptor frame.stoneSill';
+    }
+    if (fr.bovenkast !== undefined) {
+      const err = validateBovenkastSpec(fr.bovenkast);
+      if (err) return err;
+    }
+  }
+  if (desc.leafA !== undefined) {
+    const err = validateOpeningLeaf(desc.leafA, 'leafA');
+    if (err) return err;
+  }
+  if (desc.leafB !== undefined) {
+    const err = validateOpeningLeaf(desc.leafB, 'leafB');
+    if (err) return err;
+  }
+  if (desc.glazing !== undefined) {
+    const gl = desc.glazing;
+    if (gl === null || gl === false) {
+      // explicit clear/disable shortcut
+    } else if (typeof gl === 'string') {
+      if (!ALLOWED_GLAZING_TYPES.has(gl)) {
+        return 'Invalid opening descriptor glazing.type';
+      }
+    } else if (isPlainObject(gl)) {
+      if (gl.type !== undefined && !ALLOWED_GLAZING_TYPES.has(gl.type)) {
+        return 'Invalid opening descriptor glazing.type';
+      }
+      if (gl.splitRatio !== undefined && !hasFiniteRange(gl.splitRatio, 0, 1)) {
+        return 'Invalid opening descriptor glazing.splitRatio';
+      }
+    } else {
+      return 'Invalid opening descriptor glazing';
+    }
+  }
+  if (desc.muntins !== undefined) {
+    const mn = desc.muntins;
+    if (mn === null || mn === false) {
+      // explicit disable shortcut
+    } else if (isPlainObject(mn)) {
+      if (mn.cols !== undefined && !hasIntRange(mn.cols, 0, 20)) {
+        return 'Invalid opening descriptor muntins.cols';
+      }
+      if (mn.rows !== undefined && !hasIntRange(mn.rows, 0, 20)) {
+        return 'Invalid opening descriptor muntins.rows';
+      }
+      if (mn.material !== undefined && (typeof mn.material !== 'string' || !mn.material.trim())) {
+        return 'Invalid opening descriptor muntins.material';
+      }
+    } else {
+      return 'Invalid opening descriptor muntins';
+    }
+  }
+  if (desc.blinds !== undefined) {
+    const bl = desc.blinds;
+    if (bl === null || bl === false) {
+      // explicit disable shortcut
+    } else if (typeof bl === 'string') {
+      if (!ALLOWED_BLIND_TYPES.has(bl)) {
+        return 'Invalid opening descriptor blinds.type';
+      }
+    } else if (isPlainObject(bl)) {
+      if (bl.type !== undefined && !ALLOWED_BLIND_TYPES.has(bl.type)) {
+        return 'Invalid opening descriptor blinds.type';
+      }
+    } else {
+      return 'Invalid opening descriptor blinds';
+    }
+  }
+  if (desc.curtain !== undefined) {
+    const ct = desc.curtain;
+    if (ct === null || ct === false) {
+      // explicit disable shortcut
+    } else if (typeof ct === 'string') {
+      if (!ALLOWED_CURTAIN_TYPES.has(ct)) {
+        return 'Invalid opening descriptor curtain.type';
+      }
+    } else if (isPlainObject(ct)) {
+      if (ct.type !== undefined && !ALLOWED_CURTAIN_TYPES.has(ct.type)) {
+        return 'Invalid opening descriptor curtain.type';
+      }
+    } else {
+      return 'Invalid opening descriptor curtain';
+    }
+  }
+  return null;
+}
+
 function validateFixture(fx) {
   if (!isPlainObject(fx)) return 'Invalid fixture entry';
+  if (fx.kind !== undefined) {
+    if (typeof fx.kind !== 'string' || !fx.kind.trim() || fx.kind.length > 64) {
+      return 'Invalid fixture kind';
+    }
+    if (isPrimitiveKind(fx.kind)) {
+      const res = validatePrimitiveFixture(fx);
+      if (!res.valid) {
+        return res.errors[0] || 'Invalid primitive fixture';
+      }
+    } else if (!LEGACY_FIXTURE_KINDS.has(fx.kind)) {
+      return `Invalid fixture kind: ${fx.kind}`;
+    }
+  }
   if (fx.pos !== undefined && !isFiniteVec2(fx.pos)) return 'Invalid fixture position';
   if (fx.size !== undefined && !isFiniteVec3(fx.size, 0.001, 200)) return 'Invalid fixture size';
+  if (fx.rotY !== undefined && !hasFiniteRange(fx.rotY, -100, 100)) return 'Invalid fixture rotY';
+  if (fx.yOffset !== undefined && !hasFiniteRange(fx.yOffset, -50, 50)) return 'Invalid fixture yOffset';
   if (fx.params !== undefined) {
     if (!isPlainObject(fx.params)) return 'Invalid fixture params';
     if (fx.params.positionsZ !== undefined) {
@@ -386,6 +678,14 @@ export function validateHouseSnapshot(parsed) {
           if (op.archRise !== undefined && !hasFiniteRange(op.archRise, 0, 5)) {
             return { ok: false, error: 'Invalid opening archRise' };
           }
+          if (op.descriptor !== undefined) {
+            const descErr = validateOpeningDescriptor(op.descriptor);
+            if (descErr) return { ok: false, error: descErr };
+          }
+          if (op.desiredDescriptor !== undefined) {
+            const descErr = validateOpeningDescriptor(op.desiredDescriptor);
+            if (descErr) return { ok: false, error: descErr };
+          }
         }
       }
 
@@ -461,6 +761,37 @@ export function validateHouseSnapshot(parsed) {
           !isFiniteVec3(cam.lookAt)
         ) {
           return { ok: false, error: 'Invalid camera preset entry' };
+        }
+        if (cam.fov !== undefined && !hasFiniteRange(cam.fov, 15, 120)) {
+          return { ok: false, error: 'Invalid camera preset fov' };
+        }
+        if (cam.referencePhoto !== undefined) {
+          const ref = cam.referencePhoto;
+          let decodedRef = null;
+          if (typeof ref === 'string') {
+            try {
+              decodedRef = decodeURIComponent(ref);
+            } catch {
+              decodedRef = null;
+            }
+          }
+          if (
+            typeof ref !== 'string' ||
+            ref.length === 0 ||
+            ref.length > 260 ||
+            ref.startsWith('/') ||
+            ref.includes('\0') ||
+            ref.includes('\\') ||
+            /%(?:2e|2f|5c)/i.test(ref) ||
+            ref.split('/').some(seg => seg === '..' || seg === '.' || seg === '') ||
+            decodedRef === null ||
+            decodedRef.startsWith('/') ||
+            decodedRef.includes('\0') ||
+            decodedRef.includes('\\') ||
+            decodedRef.split('/').some(seg => seg === '..' || seg === '.' || seg === '')
+          ) {
+            return { ok: false, error: 'Invalid camera preset referencePhoto' };
+          }
         }
       }
     }

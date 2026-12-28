@@ -1,3 +1,5 @@
+import { isPrimitiveKind, renderPrimitive2D } from '../scene/primitives/index.js';
+
 /**
  * Parametric 2D CAD SVG Blueprint Renderer driven by houseData.json (v1.2.0+).
  * Backward-compatible with legacy v1.1.0 data (missing stairs/fixtures/planOverlays/planFill).
@@ -252,11 +254,28 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
     return `${s}<circle cx="${cx}" cy="${cy}" r="${rr * 0.2}" fill="#15803d"/></g>`;
   };
 
+  const svgHelpers = {
+    safeNum,
+    safePosNum,
+    sanitizeSvgAnchor,
+    sanitizeSvgDash,
+    sanitizeSvgPaint,
+    escapeXml
+  };
+
   let out = '';
   for (const f of (fixtures || []).filter(item => item.floor === fid && isActiveInPreset(item, preset))) {
     const plan = f.plan;
     if (!plan || !plan.show || plan.show === 'none') continue;
     if (plan.show === 'furniture' && !showFurniture) continue;
+
+    if (isPrimitiveKind(f.kind)) {
+      const primSvg = renderPrimitive2D(f, tx, ty, scale, svgHelpers);
+      if (primSvg) {
+        out += primSvg;
+        continue;
+      }
+    }
 
     const px = safeNum(plan.pos ? plan.pos[0] : f.pos?.[0], 0);
     const pz = safeNum(plan.pos ? plan.pos[1] : f.pos?.[1], 0);

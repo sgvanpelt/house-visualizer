@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "1.2.0",
+  "id": "1a",
+  "label": "1a",
+  "role": "House above 135 (1F/2F)",
+  "status": "schematic",
+  "name": "1a Residence (2.02–2.09)",
+  "units": "meters",
+  "footprint": {
+    "width": 6.2,
+    "depth": 11.5
+  },
+  "notes": "Built from EERSTE & TWEEDE VERDIEPING schematics (rooms 2.02–2.09). Awaiting clearer 3F/attic photo to add roof level.",
+  "floors": [
+    {
+      "id": "1F",
+      "label": "1st Floor",
+      "elevation": 2.74,
+      "ceilingHeight": 2.75,
+      "slabThickness": 0.2
+    },
+    {
+      "id": "2F",
+      "label": "2nd Floor",
+      "elevation": 5.69,
+      "ceilingHeight": 1.52,
+      "slabThickness": 0.2
+    },
+    {
+      "id": "3F",
+      "label": "3F Attic",
+      "elevation": 7.41,
+      "ceilingHeight": 2.1,
+      "slabThickness": 0.18
+    }
+  ],
+  "renovationPresets": {
+    "current": {
+      "label": "Current Reality",
+      "roomOverrides": {}
+    },
+    "desired": {
+      "label": "Desired Renovation",
+      "roomOverrides": {}
+    }
+  },
+  "cameraPresets": [
+    {
+      "id": "1a_1f_living",
+      "floor": "1F",
+      "label": "1a 2.04 Living (From Dining)",
+      "pos": [
+        1.95,
+        4.22,
+        4.6
+      ],
+      "lookAt": [
+        2,
+        4.05,
+        10.9
+      ]
+    },
+    {
+      "id": "1a_1f_living_south",
+      "floor": "1F",
+      "label": "1a 2.04 Living (Windows & TV)",
+      "pos": [
+        2.7,
+        4.24,
+        7.5
+      ],
+      "lookAt": [
+        1.95,
+        4,
+        11.2
+      ]
+    },
+    {
+      "id": "1a_1f_living_north",
+      "floor": "1F",
+      "label": "1a 2.04 Living → Dining",
+      "pos": [
+        1.35,
+        4.24,
+        8.6
+      ],
+      "lookAt": [
+        2.05,
+        4.05,
+        0.8
+      ]
+    },
+    {
+      "id": "1a_1f_living_sofa",
+      "floor": "1F",
+      "label": "1a 2.04 Sofa & Fridge Door",
+      "pos": [
+        2.35,
+        4.22,
+        7.18
+      ],
+      "lookAt": [
+        5.65,
+        3.92,
+        6.96
+      ]
+    },
+    {
+      "id": "1a_1f_hall_to_tech",
+      "floor": "1F",
+      "label": "1a 2.02 Hallway → Tech Room (Photo 1)",
+      "pos": [
+        4.68,
+        4.22,
+        2.6
+      ],
+      "lookAt": [
+        4.71,
+        3.94,
+        4.8
+      ]
+    },
+    {
+      "id": "1a_1f_hall_to_stairs_up",
+      "floor": "1F",
+      "label": "1a 2.02 Hallway → Stairs Up (Photo 2)",
+      "pos": [
+        3.92,
+        4.24,
+        1.92
+      ],
+      "lookAt": [
+        5.55,
+        4.12,
+        3.05
+      ]
+    },
+    {
+      "id": "1a_1f_hall_dyson_tech",
+      "floor": "1F",
+      "label": "1a 2.02 Bottom Winder Turn → Stairs Up",
+      "pos": [
+        4.48,
+        4.18,
+        3.58
+      ],
+      "lookAt": [
+        5.58,
+        3.62,
+        3.35
+      ]
+    },
+    {
+      "id": "1a_1f_tech_to_hall",
+      "floor": "1F",
+      "label": "1a 2.03 Tech Room → Hallway (Photo 4)",
+      "pos": [
+        4.71,
+        4.22,
+        4.52
+      ],
+      "lookAt": [
+        4.71,
+        3.76,
+        1
+      ]
+    },
+    {
+      "id": "1a_1f_stairs_up",
+      "floor": "1F",
+      "label": "1a 2.02 Stairs Up → 2F Door (Photo 5)",
+      "pos": [
+        5.56,
+        4.52,
+        3.38
+      ],
+      "lookAt": [
+        5.56,
+        4.76,
+        1.18
+      ]
+    },
+    {
+      "id": "1a_1f_stairs_down_top",
+      "floor": "1F",
+      "label": "1a 2.02 Stairs Down → 135 (Top View)",
+      "pos": [
+        4.66,
+        4.32,
+        3.22
+      ],
+      "lookAt": [
+        4.72,
+        1.65,
+        0.92
+      ]
+    },
+    {
+      "id": "1a_1f_dining_to_hall",
+      "floor": "1F",
+      "label": "1a 2.04 Dining → Hallway (Photo 6)",
+      "pos": [
+        2.52,
+        4.22,
+        1.94
+      ],
+      "lookAt": [
+        5.2,
+        4.04,
+        1.94
+      ]
+    },
+    {
+      "id": "1a_1f_kitchen",
+      "floor": "1F",
+      "label": "1a 2.05 Kitchen (→ Window)",
+      "pos": [
+        4.92,
+        4.24,
+        7.55
+      ],
+      "lookAt": [
+        5.05,
+        4,
+        11.3
+      ]
+    },
+    {
+      "id": "1a_1f_kitchen_north",
+      "floor": "1F",
+      "label": "1a 2.05 Kitchen (→ Door)",
+      "pos": [
+        4.96,
+        4.24,
+        10.85
+      ],
+      "lookAt": [
+        4.92,
+        3.95,
+        6.9
+      ]
+    },
+    {
+      "id": "1a_2f_hall",
+      "floor": "2F",
+      "label": "1a 2.06 Landing (Skylights)",
+      "pos": [
+        1.6,
+        6.69,
+        1.8
+      ],
+      "lookAt": [
+        3.5,
+        6.49,
+        4.6
+      ]
+    },
+    {
+      "id": "1a_2f_bed_209",
+      "floor": "2F",
+      "label": "1a 2.09 Front Bedroom",
+      "pos": [
+        4.3,
+        6.69,
+        6.6
+      ],
+      "lookAt": [
+        4.3,
+        6.49,
+        10.8
+      ]
+    },
+    {
+      "id": "1a_3f_210",
+      "floor": "3F",
+      "label": "1a 3F Attic (2.10 bergruimte)",
+      "pos": [
+        3.1,
+        8.79,
+        10.6
+      ],
+      "lookAt": [
+        3.1,
+        8.59,
+        1.5
+      ]
+    }
+  ],
+  "exterior": {
+    "roofCaps": [
+      {
+        "id": "1a_roof_slope_west",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 1.18,
+        "pos": [
+          1.52,
+          5.75
+        ],
+        "size": [
+          4.05,
+          0.16,
+          11.54
+        ],
+        "rotZ": 0.649,
+        "material": "roof_dark"
+      },
+      {
+        "id": "1a_roof_slope_east",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 1.18,
+        "pos": [
+          4.68,
+          5.75
+        ],
+        "size": [
+          4.05,
+          0.16,
+          11.54
+        ],
+        "rotZ": -0.649,
+        "material": "roof_dark"
+      },
+      {
+        "id": "1a_roof_ridge",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 2.38,
+        "pos": [
+          3.1,
+          5.75
+        ],
+        "size": [
+          0.36,
+          0.22,
+          11.56
+        ],
+        "material": "roof_dark"
+      },
+      {
+        "id": "1a_skylight_w1",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 0.84,
+        "pos": [
+          0.95,
+          2.2
+        ],
+        "size": [
+          0.82,
+          0.1,
+          1.05
+        ],
+        "rotZ": 0.649,
+        "material": "glass_clear"
+      },
+      {
+        "id": "1a_skylight_e1",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 0.84,
+        "pos": [
+          5.25,
+          2.2
+        ],
+        "size": [
+          0.82,
+          0.1,
+          1.05
+        ],
+        "rotZ": -0.649,
+        "material": "glass_clear"
+      },
+      {
+        "id": "1a_skylight_e2",
+        "floor": "3F",
+        "anchorY": "floor",
+        "yOffset": 0.84,
+        "pos": [
+          5.25,
+          3.65
+        ],
+        "size": [
+          0.68,
+          0.1,
+          0.72
+        ],
+        "rotZ": -0.649,
+        "material": "glass_clear"
+      }
+    ]
+  }
+}

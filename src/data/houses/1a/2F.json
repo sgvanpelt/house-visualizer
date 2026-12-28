@@ -1,0 +1,345 @@
+{
+  "floorId": "2F",
+  "rooms": [
+    {
+      "id": "1a_2f_206",
+      "name": "2.06 verblijfsruimte",
+      "polygon": [
+        [
+          0.18,
+          0.18
+        ],
+        [
+          6.02,
+          0.18
+        ],
+        [
+          6.02,
+          2.75
+        ],
+        [
+          3.65,
+          2.75
+        ],
+        [
+          3.65,
+          5.6
+        ],
+        [
+          0.18,
+          5.6
+        ]
+      ],
+      "labelPos": [
+        2.1,
+        2.9
+      ],
+      "floorMaterial": "warm_oak_laminate",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#dde5cc",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true
+      },
+      "blueprintNote": "23.5 m² · 16.5dm³/s · 2× dakr."
+    },
+    {
+      "id": "1a_2f_207",
+      "name": "2.07 badruimte",
+      "bounds": {
+        "x1": 3.65,
+        "z1": 2.75,
+        "x2": 6.02,
+        "z2": 5.6
+      },
+      "labelPos": [
+        4.84,
+        4.18
+      ],
+      "floorMaterial": "large_warm_grey_concrete_tile",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#cbd4b8",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true
+      },
+      "blueprintNote": "14dm³/s · dakr."
+    },
+    {
+      "id": "1a_2f_208",
+      "name": "2.08 verblijfsruimte",
+      "bounds": {
+        "x1": 0.18,
+        "z1": 5.6,
+        "x2": 2.58,
+        "z2": 11.32
+      },
+      "labelPos": [
+        1.38,
+        8.5
+      ],
+      "floorMaterial": "warm_oak_laminate",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#dde5cc",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true
+      },
+      "blueprintNote": "13.7 m² · 9.6dm³/s"
+    },
+    {
+      "id": "1a_2f_209",
+      "name": "2.09 verblijfsruimte",
+      "bounds": {
+        "x1": 2.58,
+        "z1": 5.6,
+        "x2": 6.02,
+        "z2": 11.32
+      },
+      "labelPos": [
+        4.3,
+        8.5
+      ],
+      "floorMaterial": "warm_oak_laminate",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#d4dec0",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true
+      },
+      "blueprintNote": "20.7 m² · 14.5dm³/s"
+    }
+  ],
+  "walls": [
+    {
+      "id": "1a_w_2f_north",
+      "floor": "2F",
+      "name": "1a 2F North Party Wall (to 1b)",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 0.09,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_south",
+      "floor": "2F",
+      "name": "1a 2F South Street Facade",
+      "x1": 0.09,
+      "z1": 11.41,
+      "x2": 6.11,
+      "z2": 11.41,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": [
+        {
+          "id": "1a_win_2f_s1",
+          "type": "window",
+          "offset": 0.8,
+          "width": 1,
+          "sill": 0.28,
+          "height": 1.04,
+          "style": "double_casement_white"
+        },
+        {
+          "id": "1a_win_2f_s2",
+          "type": "window",
+          "offset": 3.8,
+          "width": 1.12,
+          "sill": 0.28,
+          "height": 1.04,
+          "style": "double_casement_white"
+        }
+      ]
+    },
+    {
+      "id": "1a_w_2f_west",
+      "floor": "2F",
+      "name": "1a 2F West Street Facade",
+      "x1": 0.09,
+      "z1": 0.09,
+      "x2": 0.09,
+      "z2": 11.41,
+      "thickness": 0.2,
+      "exterior": true,
+      "sideA": "white_plaster",
+      "sideB": "cream_ashlar_stucco",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_east",
+      "floor": "2F",
+      "name": "1a 2F East Party Wall",
+      "x1": 6.11,
+      "z1": 0.09,
+      "x2": 6.11,
+      "z2": 11.41,
+      "thickness": 0.18,
+      "exterior": true,
+      "sideA": "cream_ashlar_stucco",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_mid_ew",
+      "floor": "2F",
+      "name": "2.06/2.07 vs 2.08/2.09 Wall",
+      "x1": 0.18,
+      "z1": 5.6,
+      "x2": 6.02,
+      "z2": 5.6,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "1a_door_206_208",
+          "type": "door",
+          "offset": 1.15,
+          "width": 0.82,
+          "sill": 0,
+          "height": 1.38,
+          "style": "solid_white"
+        },
+        {
+          "id": "1a_door_206_209",
+          "type": "door",
+          "offset": 2.55,
+          "width": 0.82,
+          "sill": 0,
+          "height": 1.38,
+          "style": "solid_white"
+        }
+      ]
+    },
+    {
+      "id": "1a_w_2f_208_209",
+      "floor": "2F",
+      "name": "2.08 / 2.09 Wall",
+      "x1": 2.58,
+      "z1": 5.6,
+      "x2": 2.58,
+      "z2": 11.32,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_207_n",
+      "floor": "2F",
+      "name": "2.07 Bathroom North Wall",
+      "x1": 3.65,
+      "z1": 2.75,
+      "x2": 6.02,
+      "z2": 2.75,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": []
+    },
+    {
+      "id": "1a_w_2f_207_w",
+      "floor": "2F",
+      "name": "2.07 Bathroom West Wall",
+      "x1": 3.65,
+      "z1": 2.75,
+      "x2": 3.65,
+      "z2": 5.6,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "1a_door_206_207",
+          "type": "door",
+          "offset": 0.4,
+          "width": 0.78,
+          "sill": 0,
+          "height": 1.38,
+          "style": "solid_white"
+        }
+      ]
+    }
+  ],
+  "stairs": [],
+  "fixtures": [
+    {
+      "id": "1a_spandrel_2f",
+      "floor": "2F",
+      "roomId": "1a_2f_206",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        0.09,
+        5.75
+      ],
+      "yOffset": -0.1,
+      "size": [
+        0.2,
+        0.2,
+        11.5
+      ],
+      "material": "cream_ashlar_stucco",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_wc_207",
+      "floor": "2F",
+      "roomId": "1a_2f_207",
+      "kind": "sanitary_fixture",
+      "layer": "fixtures",
+      "pos": [
+        5.5,
+        4.9
+      ],
+      "rotY": -1.5708,
+      "plan": {
+        "show": "always",
+        "icon": "wc"
+      },
+      "variant": "toilet_wc"
+    }
+  ],
+  "planOverlays": {
+    "infills": [],
+    "annotations": [
+      {
+        "pos": [
+          0.85,
+          2.2
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      },
+      {
+        "pos": [
+          5.25,
+          1.5
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      },
+      {
+        "pos": [
+          5.25,
+          3.3
+        ],
+        "text": "dakr.",
+        "fontSize": 9,
+        "fill": "#475569"
+      }
+    ],
+    "dashedLines": []
+  }
+}

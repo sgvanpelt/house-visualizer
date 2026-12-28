@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'legacy/**', 'reference/**']
+    ignores: ['dist/**', 'node_modules/**', 'legacy/**', 'reference/**', '.verify/**']
   },
   js.configs.recommended,
   {
@@ -20,7 +20,7 @@ export default [
     }
   },
   {
-    files: ['tests/**/*.js', 'vite.config.js', 'eslint.config.js'],
+    files: ['tests/**/*.js', 'scripts/**/*.{js,mjs}', 'vite.config.js', 'eslint.config.js'],
     languageOptions: {
       globals: {
         ...globals.node
