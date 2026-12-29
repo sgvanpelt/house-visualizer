@@ -5,7 +5,11 @@ import {
   getMaterial,
   getMaterialTileSize
 } from '../materials/proceduralMaterials.js';
-import { buildWallMesh, resolveWallMaterials } from './wallBuilder.js';
+import {
+  buildWallMesh,
+  resolveOpeningDescriptor,
+  resolveWallMaterials
+} from './wallBuilder.js';
 import { batchFloorLayerGroups, createInstancedGroup } from './geometryBatcher.js';
 import { addContactShadow, addRounded } from './primitives/_shared.js';
 import {
@@ -591,12 +595,14 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
 
   switch (fx.kind) {
     case 'box': {
-      addBox(target, w, h, d, x, baseY + h / 2, z, matKey, p.castShadow ?? true);
+      const mesh = addBox(target, w, h, d, x, baseY + h / 2, z, matKey, p.castShadow ?? true);
+      if (fx.rotY) mesh.rotation.y = fx.rotY;
       break;
     }
 
     case 'rounded_box': {
-      addRounded(target, w, h, d, x, baseY + h / 2, z, matKey, p.radius ?? 0.012, p.castShadow ?? true);
+      const mesh = addRounded(target, w, h, d, x, baseY + h / 2, z, matKey, p.radius ?? 0.012, p.castShadow ?? true);
+      if (fx.rotY) mesh.rotation.y = fx.rotY;
       if (p.contactShadow) {
         const [cw, cd, op] = p.contactShadow;
         addContactShadow(target, x, roomBaseY, z, cw, cd, op);
@@ -613,6 +619,7 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
         getMaterial(matKey)
       );
       mesh.position.set(x, baseY + ch / 2, z);
+      if (fx.rotY) mesh.rotation.y = fx.rotY;
       mesh.castShadow = p.castShadow ?? true;
       mesh.receiveShadow = p.receiveShadow ?? true;
       target.add(mesh);
@@ -620,7 +627,8 @@ function buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset) {
     }
 
     case 'floor_bridge': {
-      addBox(target, w, h, d, x, baseY, z, matKey, p.castShadow ?? false);
+      const mesh = addBox(target, w, h, d, x, baseY, z, matKey, p.castShadow ?? false);
+      if (fx.rotY) mesh.rotation.y = fx.rotY;
       break;
     }
 
@@ -1171,15 +1179,329 @@ function buildStreetFacadeDetails(parent, exteriorLights, sf) {
   }
 }
 
+function isWallActiveInPreset(wall, preset) {
+  if (!isActiveInPreset(wall, preset)) return false;
+  return true;
+}
+
+function isWallRemovedInPreset(wall, preset) {
+  if (!wall) return false;
+  const ov =
+    preset && wall.presetOverrides && Object.hasOwn(wall.presetOverrides, preset)
+      ? wall.presetOverrides[preset]
+      : null;
+  if (ov && typeof ov.removed === 'boolean') return ov.removed;
+  if (wall.removed) return true;
+  if (preset && Array.isArray(wall.removedInScenarios) && wall.removedInScenarios.includes(preset)) return true;
+  return false;
+}
+
+function resolveWallForPreset(wall, preset) {
+  const removed = isWallRemovedInPreset(wall, preset);
+  const scOv =
+    preset && wall.presetOverrides && Object.hasOwn(wall.presetOverrides, preset)
+      ? wall.presetOverrides[preset]
+      : null;
+  if (!removed && !scOv) return wall;
+  return {
+    ...wall,
+    ...(scOv || {}),
+    removed
+  };
+}
+
+function isOpeningActiveInPreset(op, preset) {
+  if (!op) return false;
+  if (op.removed) return false;
+  if (op.presetOnly && op.presetOnly !== preset) return false;
+  if (preset && Array.isArray(op.removedInScenarios) && op.removedInScenarios.includes(preset)) {
+    return false;
+  }
+  const scOv =
+    preset && op.presetOverrides && Object.hasOwn(op.presetOverrides, preset)
+      ? op.presetOverrides[preset]
+      : null;
+  if (scOv?.removed) return false;
+  return true;
+}
+
+function wallOpeningSignature(op, house, preset) {
+  if (!isOpeningActiveInPreset(op, preset)) return 'REMOVED';
+  const isDes = preset === 'desired';
+  const scOv =
+    preset && op.presetOverrides && Object.hasOwn(op.presetOverrides, preset)
+      ? op.presetOverrides[preset]
+      : null;
+  const type = scOv?.type || (isDes && op.desiredType ? op.desiredType : op.type);
+  const offset = scOv?.offset !== undefined ? scOv.offset : (isDes && op.desiredOffset !== undefined ? op.desiredOffset : op.offset);
+  const width = scOv?.width !== undefined ? scOv.width : (isDes && op.desiredWidth !== undefined ? op.desiredWidth : op.width);
+  const height = scOv?.height !== undefined ? scOv.height : (isDes && op.desiredHeight !== undefined ? op.desiredHeight : op.height);
+  const sill = scOv?.sill !== undefined ? scOv.sill : (isDes && op.desiredSill !== undefined ? op.desiredSill : op.sill);
+  const desc = resolveOpeningDescriptor(op, house, preset);
+  return JSON.stringify({ id: op.id, type, offset, width, height, sill, desc });
+}
+
+function wallDiffersBetweenPresets(wall, house, presetA, presetB) {
+  const activeA = isWallActiveInPreset(wall, presetA);
+  const activeB = isWallActiveInPreset(wall, presetB);
+  if (activeA !== activeB) return true;
+  if (!activeA && !activeB) return false;
+
+  if (isWallRemovedInPreset(wall, presetA) !== isWallRemovedInPreset(wall, presetB)) return true;
+
+  const effA = resolveWallForPreset(wall, presetA);
+  const effB = resolveWallForPreset(wall, presetB);
+  if (
+    effA.height !== effB.height ||
+    effA.thickness !== effB.thickness ||
+    effA.x1 !== effB.x1 ||
+    effA.z1 !== effB.z1 ||
+    effA.x2 !== effB.x2 ||
+    effA.z2 !== effB.z2
+  ) {
+    return true;
+  }
+
+  const matsA = resolveWallMaterials(effA, house, presetA);
+  const matsB = resolveWallMaterials(effB, house, presetB);
+  if (matsA.matA !== matsB.matA || matsA.matB !== matsB.matB) return true;
+
+  const opsA = (wall.openings || []).filter(o => isOpeningActiveInPreset(o, presetA));
+  const opsB = (wall.openings || []).filter(o => isOpeningActiveInPreset(o, presetB));
+  if (opsA.length !== opsB.length) return true;
+  for (let i = 0; i < opsA.length; i++) {
+    if (wallOpeningSignature(opsA[i], house, presetA) !== wallOpeningSignature(opsB[i], house, presetB)) {
+      return true;
+    }
+  }
+
+  const nichesA = (wall.niches || []).filter(n => isActiveInPreset(n, presetA));
+  const nichesB = (wall.niches || []).filter(n => isActiveInPreset(n, presetB));
+  if (nichesA.length !== nichesB.length) return true;
+  for (let i = 0; i < nichesA.length; i++) {
+    if (nichesA[i].id !== nichesB[i].id) return true;
+  }
+
+  return false;
+}
+
+function isFixtureVisibleInPreset(fx, preset) {
+  if (!fx || !isActiveInPreset(fx, preset)) return false;
+  if (Array.isArray(fx.hiddenInScenarios) && fx.hiddenInScenarios.includes(preset)) return false;
+  if (fx.fixtureOverrides?.[preset]?.hidden === true) return false;
+  return true;
+}
+
+function resolveFixtureForPreset(fx, preset) {
+  const ov = fx?.fixtureOverrides?.[preset];
+  if (!ov || typeof ov !== 'object') return fx;
+  const next = { ...fx };
+  if (Array.isArray(ov.pos) && ov.pos.length >= 2) {
+    next.pos = [ov.pos[0], ov.pos[1]];
+  }
+  if (Number.isFinite(ov.rotY)) {
+    next.rotY = ov.rotY;
+  }
+  if (Number.isFinite(ov.yOffset)) {
+    next.yOffset = ov.yOffset;
+  }
+  if (typeof ov.mat === 'string' && ov.mat.trim()) {
+    next.material = ov.mat;
+    next.materialByPreset = { ...(fx.materialByPreset || {}), [preset]: ov.mat };
+  }
+  return next;
+}
+
+function fixtureSignature(fx, preset) {
+  if (!isFixtureVisibleInPreset(fx, preset)) return 'HIDDEN';
+  const rfx = resolveFixtureForPreset(fx, preset);
+  const mat = resolveMaterial(rfx, preset, 'white_plaster');
+  return JSON.stringify({
+    pos: rfx.pos || [0, 0],
+    rotY: rfx.rotY ?? 0,
+    yOffset: rfx.yOffset ?? 0,
+    mat
+  });
+}
+
+function addStairwellVoidCollisionSegments(stair, collisionSegments) {
+  const uw = stair?.upperWell;
+  const b = uw?.bounds;
+  if (!uw || !b) return;
+  const uwFloorId = uw.floor || stair.toFloor;
+  if (!uwFloorId) return;
+  const { x1, z1, x2, z2 } = b;
+  if (![x1, z1, x2, z2].every(Number.isFinite) || x2 - x1 < 0.1 || z2 - z1 < 0.1) return;
+
+  const bal = uw.balustrade;
+  let arrivalEdge = uw.entryEdge || null;
+  if (!arrivalEdge && bal) {
+    if (Math.abs((bal.z ?? Infinity) - z2) < 0.08) arrivalEdge = 'south';
+    else if (Math.abs((bal.z ?? Infinity) - z1) < 0.08) arrivalEdge = 'north';
+  }
+  if (!arrivalEdge) {
+    const cue = stair.plan?.down?.arrowFrom;
+    const ps = uw.previewSteps;
+    const px = Array.isArray(cue) ? cue[0] : (ps?.startX ?? (x1 + x2) / 2);
+    const pz = Array.isArray(cue) ? cue[1] : (ps?.z ?? (z1 + z2) / 2);
+    const dists = [
+      ['north', Math.abs(pz - z1)],
+      ['south', Math.abs(pz - z2)],
+      ['west', Math.abs(px - x1)],
+      ['east', Math.abs(px - x2)]
+    ];
+    dists.sort((a, bDist) => a[1] - bDist[1]);
+    arrivalEdge = dists[0][0];
+  }
+
+  if (arrivalEdge !== 'north') {
+    collisionSegments.push({ floor: uwFloorId, x1, z1, x2, z2: z1 });
+  } else if (bal && Math.abs((bal.z ?? Infinity) - z1) < 0.08) {
+    const bx1 = Math.max(x1, Math.min(x2, bal.x1));
+    const bx2 = Math.max(x1, Math.min(x2, bal.x2));
+    if (bx1 - x1 < x2 - bx2) {
+      collisionSegments.push({ floor: uwFloorId, x1, z1, x2: bx2, z2: z1 });
+    } else {
+      collisionSegments.push({ floor: uwFloorId, x1: bx1, z1, x2, z2: z1 });
+    }
+  }
+
+  if (arrivalEdge !== 'south') {
+    collisionSegments.push({ floor: uwFloorId, x1, z1: z2, x2, z2 });
+  } else if (bal && Math.abs((bal.z ?? Infinity) - z2) < 0.08) {
+    const bx1 = Math.max(x1, Math.min(x2, bal.x1));
+    const bx2 = Math.max(x1, Math.min(x2, bal.x2));
+    if (bx1 - x1 < x2 - bx2) {
+      collisionSegments.push({ floor: uwFloorId, x1, z1: z2, x2: bx2, z2 });
+    } else {
+      collisionSegments.push({ floor: uwFloorId, x1: bx1, z1: z2, x2, z2 });
+    }
+  }
+
+  if (arrivalEdge !== 'west') {
+    collisionSegments.push({ floor: uwFloorId, x1, z1, x2: x1, z2 });
+  }
+
+  if (arrivalEdge !== 'east') {
+    collisionSegments.push({ floor: uwFloorId, x1: x2, z1, x2, z2 });
+  }
+}
+
+function subtractCoveredSpans(totalLen, intervals) {
+  if (!intervals.length) return [[0, totalLen]];
+  const sorted = intervals
+    .map(([a, b]) => [Math.max(0, a), Math.min(totalLen, b)])
+    .filter(([a, b]) => b > a)
+    .sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const seg of sorted) {
+    if (!merged.length || seg[0] > merged[merged.length - 1][1]) {
+      merged.push([...seg]);
+    } else {
+      merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], seg[1]);
+    }
+  }
+  const gaps = [];
+  let cursor = 0;
+  for (const [s, e] of merged) {
+    if (s - cursor >= 0.12) gaps.push([cursor, s]);
+    cursor = Math.max(cursor, e);
+  }
+  if (totalLen - cursor >= 0.12) gaps.push([cursor, totalLen]);
+  return gaps;
+}
+
+function addTerracePerimeterCollisionSegments(house, preset, collisionSegments) {
+  const wallsByFloor = new Map();
+  for (const w of house?.walls || []) {
+    if (!isWallActiveInPreset(w, preset) || isWallRemovedInPreset(w, preset)) continue;
+    if (!wallsByFloor.has(w.floor)) wallsByFloor.set(w.floor, []);
+    wallsByFloor.get(w.floor).push(w);
+  }
+
+  for (const floorData of house?.floors || []) {
+    const floorWalls = wallsByFloor.get(floorData.id) || [];
+    for (const room of floorData.rooms || []) {
+      if (!isActiveInPreset(room, preset)) continue;
+      if (Array.isArray(room.hiddenInScenarios) && room.hiddenInScenarios.includes(preset)) continue;
+      const isTerrace =
+        room.id === '1.08' ||
+        room.id === '1c_1f_308' ||
+        /terrace|buitenruimte|sunroom|platdak/i.test(room.name || '');
+      if (!isTerrace) continue;
+
+      let pts = null;
+      if (Array.isArray(room.polygon) && room.polygon.length >= 3) {
+        pts = room.polygon;
+      } else if (room.bounds) {
+        const { x1, z1, x2, z2 } = room.bounds;
+        pts = [
+          [x1, z1],
+          [x2, z1],
+          [x2, z2],
+          [x1, z2]
+        ];
+      }
+      if (!pts) continue;
+
+      for (let i = 0; i < pts.length; i++) {
+        const [ax, az] = pts[i];
+        const [bx, bz] = pts[(i + 1) % pts.length];
+        const dx = bx - ax;
+        const dz = bz - az;
+        const edgeLen = Math.hypot(dx, dz);
+        if (edgeLen < 0.12) continue;
+        const ux = dx / edgeLen;
+        const uz = dz / edgeLen;
+
+        const covered = [];
+        for (const w of floorWalls) {
+          const wdx = w.x2 - w.x1;
+          const wdz = w.z2 - w.z1;
+          const wLen = Math.hypot(wdx, wdz);
+          if (wLen < 0.05) continue;
+          const wux = wdx / wLen;
+          const wuz = wdz / wLen;
+          const dot = Math.abs(ux * wux + uz * wuz);
+          if (dot < 0.92) continue;
+          const perp1 = Math.abs((w.x1 - ax) * (-uz) + (w.z1 - az) * ux);
+          const perp2 = Math.abs((w.x2 - ax) * (-uz) + (w.z2 - az) * ux);
+          if (Math.max(perp1, perp2) > 0.3) continue;
+          const t1 = (w.x1 - ax) * ux + (w.z1 - az) * uz;
+          const t2 = (w.x2 - ax) * ux + (w.z2 - az) * uz;
+          const lo = Math.min(t1, t2) - 0.12;
+          const hi = Math.max(t1, t2) + 0.12;
+          if (hi > 0 && lo < edgeLen) {
+            covered.push([lo, hi]);
+          }
+        }
+
+        const uncovered = subtractCoveredSpans(edgeLen, covered);
+        for (const [s0, s1] of uncovered) {
+          collisionSegments.push({
+            floor: floorData.id,
+            x1: ax + ux * s0,
+            z1: az + uz * s0,
+            x2: ax + ux * s1,
+            z2: az + uz * s1
+          });
+        }
+      }
+    }
+  }
+}
+
 /**
  * Rebuild the entire 3D house hierarchy from houseData.json (v1.2.0+).
  * Returns layered groups per floor (`floors`, `walls`, `ceilings`, `fixtures`, `furniture`, `lights`),
- * plus hit meshes, collision segments, and interior/exterior practical lights.
+ * plus hit meshes, wall/fixture selection maps, interactive doors, collision segments, and practical lights.
  */
 export function buildHouseScene({
   house,
   preset,
+  comparePreset = null,
   selectedWallId,
+  selectedFixtureId = null,
   allowSelectionHighlight = true,
   houseRoot,
   exteriorEnvGroup
@@ -1187,6 +1509,7 @@ export function buildHouseScene({
   disposeGroupResources(houseRoot);
   houseRoot.clear();
 
+  const hasCompare = Boolean(comparePreset && comparePreset !== preset);
   const layers = {};
   const floorRoots = {};
   const wallHitMeshes = [];
@@ -1195,17 +1518,22 @@ export function buildHouseScene({
   const exteriorLights = [];
   const unitObjects = [];
   const skipObjects = new WeakSet();
+  const fixtureSelectionMap = new Map();
+  const interactiveDoors = new Map();
 
   const tagUnit = (obj, unitId, presetTag = 'both') => {
     const uid = unitId || '1b';
     obj.userData.unitId = uid;
-    if (!obj.userData.presetTag) obj.userData.presetTag = presetTag;
-    if (!obj.userData.presetScope) obj.userData.presetScope = presetTag;
+    obj.userData.presetTag = presetTag;
+    obj.userData.presetScope = presetTag;
     unitObjects.push({ obj, unitId: uid });
     return obj;
   };
 
   const overrides = house.renovationPresets?.[preset]?.roomOverrides || {};
+  const compareOverrides = hasCompare
+    ? (house.renovationPresets?.[comparePreset]?.roomOverrides || {})
+    : overrides;
   const floorsById = getFloorMap(house);
   const roomMap = getRoomMap(house);
 
@@ -1251,15 +1579,42 @@ export function buildHouseScene({
       const roomElev = resolveUnitElevation(room, floorData, roomMap);
       const roomCeilH = resolveUnitCeilingHeight(room, floorData, roomMap);
       const yBase = roomElev + (room.floorOffset || 0);
-      const effectiveFloorMat = (Object.hasOwn(overrides, room.id) && overrides[room.id]?.floorMaterial) || room.floorMaterial;
+      const visA = isActiveInPreset(room, preset) && !(Array.isArray(room.hiddenInScenarios) && room.hiddenInScenarios.includes(preset));
+      const visB = hasCompare
+        ? (isActiveInPreset(room, comparePreset) && !(Array.isArray(room.hiddenInScenarios) && room.hiddenInScenarios.includes(comparePreset)))
+        : false;
+      const effectiveFloorMatA = (Object.hasOwn(overrides, room.id) && overrides[room.id]?.floorMaterial) || room.floorMaterial;
+      const effectiveFloorMatB = hasCompare
+        ? ((Object.hasOwn(compareOverrides, room.id) && compareOverrides[room.id]?.floorMaterial) || room.floorMaterial)
+        : effectiveFloorMatA;
 
       if (room.hasFloorSlab !== false) {
-        const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMat, true);
-        tagUnit(floorSlab, uid);
-        groupSet.floors.add(floorSlab);
+        if (!hasCompare) {
+          if (visA) {
+            const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMatA, true);
+            tagUnit(floorSlab, uid, 'both');
+            groupSet.floors.add(floorSlab);
+          }
+        } else if (visA && visB && effectiveFloorMatA === effectiveFloorMatB) {
+          const floorSlab = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMatA, true);
+          tagUnit(floorSlab, uid, 'both');
+          groupSet.floors.add(floorSlab);
+        } else {
+          if (visA) {
+            const slabA = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMatA, true);
+            tagUnit(slabA, uid, 'A');
+            groupSet.floors.add(slabA);
+          }
+          if (visB) {
+            const slabB = createRoomSlab(room, 0.14, yBase - 0.07, effectiveFloorMatB, true);
+            tagUnit(slabB, uid, 'B');
+            groupSet.floors.add(slabB);
+          }
+        }
       }
 
-      if (room.hasCeilingSlab !== false) {
+      if (room.hasCeilingSlab !== false && (visA || visB)) {
+        const ceilScope = !hasCompare ? 'both' : visA && visB ? 'both' : visA ? 'A' : 'B';
         const ceilSlab = createRoomSlab(
           room,
           0.08,
@@ -1267,11 +1622,12 @@ export function buildHouseScene({
           room.ceilingMaterial || 'white_plaster',
           false
         );
-        tagUnit(ceilSlab, uid);
+        tagUnit(ceilSlab, uid, ceilScope);
         groupSet.ceilings.add(ceilSlab);
       }
 
-      if (room.ceilingLight?.enabled) {
+      if (room.ceilingLight?.enabled && (visA || visB)) {
+        const lightScope = !hasCompare ? 'both' : visA && visB ? 'both' : visA ? 'A' : 'B';
         const cl = room.ceilingLight;
         const [cx, cz] = getRoomCenter(room);
         const pl = new THREE.PointLight(
@@ -1281,7 +1637,7 @@ export function buildHouseScene({
           cl.decay ?? 1.5
         );
         pl.position.set(cx, roomElev + roomCeilH + (cl.yOffset ?? -0.28), cz);
-        tagUnit(pl, uid);
+        tagUnit(pl, uid, lightScope);
         groupSet.lights.add(pl);
         interiorLights.push(pl);
 
@@ -1291,30 +1647,30 @@ export function buildHouseScene({
             getMaterial('led_warm')
           );
           disc.position.set(cx, roomElev + roomCeilH - 0.014, cz);
-          tagUnit(disc, uid);
+          tagUnit(disc, uid, lightScope);
           groupSet.ceilings.add(disc);
         }
       }
     }
   }
 
-  // Build all walls active in the current preset
+  // Build all walls active in preset (and comparePreset if dual-preset comparison is enabled)
   const wallSelectionMap = new Map();
-  const wallContext = {
-    house,
-    preset,
-    selectedWallId,
-    allowSelectionHighlight,
-    wallHitMeshes,
-    collisionSegments
-  };
-  for (const wall of house.walls) {
-    if (!isActiveInPreset(wall, preset)) continue;
-    const floorData = floorsById[wall.floor];
-    if (!floorData || !layers[wall.floor]) continue;
+  const buildWallPass = (wall, floorData, passPreset, passScope, collectCollision) => {
+    const effWall = resolveWallForPreset(wall, passPreset);
     const beforeHitIdx = wallHitMeshes.length;
-    const wallGroup = buildWallMesh(wall, floorData, wallContext);
-    tagUnit(wallGroup, wall.unitId, wall.presetOnly || 'both');
+    const passCollision = collectCollision ? collisionSegments : [];
+    const wallGroup = buildWallMesh(effWall, floorData, {
+      house,
+      preset: passPreset,
+      comparePreset: null,
+      presetScope: passScope,
+      selectedWallId,
+      allowSelectionHighlight,
+      wallHitMeshes,
+      collisionSegments: passCollision
+    });
+    tagUnit(wallGroup, wall.unitId, passScope);
     layers[wall.floor].walls.add(wallGroup);
 
     const meshes = wallHitMeshes.slice(beforeHitIdx);
@@ -1324,10 +1680,27 @@ export function buildHouseScene({
     wallGroup.traverse(child => {
       if (child.userData?.isInteractiveDoor || child.userData?.interactiveDoor) {
         skipObjects.add(child);
+        const doorMeta = child.userData.interactiveDoor;
+        if (doorMeta?.wallId && doorMeta?.openingId) {
+          const key = `${doorMeta.wallId}::${doorMeta.openingId}`;
+          if (!interactiveDoors.has(key) || passScope === 'A' || passScope === 'both') {
+            interactiveDoors.set(key, {
+              wallId: doorMeta.wallId,
+              openingId: doorMeta.openingId,
+              key,
+              pivotGroup: child,
+              baseAngle: doorMeta.baseAngle ?? 0,
+              openAngle: doorMeta.openAngle ?? Math.PI * 0.5,
+              isOpen: Boolean(doorMeta.isOpen),
+              alwaysPassable: Boolean(doorMeta.alwaysPassable)
+            });
+          }
+        }
       }
     });
-    const isRemoved = !!wall.removed;
-    const { matA: matAKey, matB: matBKey } = resolveWallMaterials(wall, house, preset);
+
+    const isRemoved = !!effWall.removed;
+    const { matA: matAKey, matB: matBKey } = resolveWallMaterials(effWall, house, passPreset);
     const origMats = meshes.map((mesh, idx) => {
       if (isRemoved) return getMaterial('removed_ghost');
       if (selectedWallId === wall.id && allowSelectionHighlight) {
@@ -1335,12 +1708,47 @@ export function buildHouseScene({
       }
       return mesh.material;
     });
-    wallSelectionMap.set(wall.id, {
-      wallId: wall.id,
-      meshes,
-      origMats
-    });
+
+    const existingSel = wallSelectionMap.get(wall.id);
+    if (existingSel) {
+      existingSel.meshes.push(...meshes);
+      existingSel.origMats.push(...origMats);
+    } else {
+      wallSelectionMap.set(wall.id, {
+        wallId: wall.id,
+        meshes,
+        origMats
+      });
+    }
+  };
+
+  for (const wall of house.walls) {
+    const floorData = floorsById[wall.floor];
+    if (!floorData || !layers[wall.floor]) continue;
+
+    if (!hasCompare) {
+      if (!isWallActiveInPreset(wall, preset)) continue;
+      buildWallPass(wall, floorData, preset, 'both', true);
+    } else {
+      const activeA = isWallActiveInPreset(wall, preset);
+      const activeB = isWallActiveInPreset(wall, comparePreset);
+      if (!activeA && !activeB) continue;
+
+      if (wallDiffersBetweenPresets(wall, house, preset, comparePreset)) {
+        if (activeA) {
+          buildWallPass(wall, floorData, preset, 'A', true);
+        }
+        if (activeB) {
+          buildWallPass(wall, floorData, comparePreset, 'B', false);
+        }
+      } else {
+        buildWallPass(wall, floorData, preset, 'both', true);
+      }
+    }
   }
+
+  // Add open terrace/roof perimeter collision segments where no wall exists
+  addTerracePerimeterCollisionSegments(house, preset, collisionSegments);
 
   // Roof caps for Exterior mode (mounted inside houseRoot so roofGroup.visible = isExt works)
   const roofGroup = new THREE.Group();
@@ -1377,7 +1785,8 @@ export function buildHouseScene({
     }
     return counts;
   };
-  const tagNewLayerChildren = (before, unitId, presetTag = 'both', fixtureId = null) => {
+  const tagNewLayerChildren = (before, unitId, presetTag = 'both', fxMeta = null, registerPrimary = true) => {
+    const uid = unitId || '1b';
     for (const [fid, gs] of Object.entries(layers)) {
       for (const lk of ['floors', 'walls', 'ceilings', 'fixtures', 'furniture', 'lights']) {
         const layerGrp = gs[lk];
@@ -1386,25 +1795,45 @@ export function buildHouseScene({
         const addedCount = arr.length - startIdx;
         if (addedCount <= 0) continue;
 
-        if (fixtureId && addedCount > 1 && lk !== 'lights') {
+        if (fxMeta?.id && addedCount > 1 && lk !== 'lights') {
           const fxGroup = new THREE.Group();
-          fxGroup.name = `fixture_${fixtureId}`;
+          fxGroup.name = `fixture_${fxMeta.id}`;
           const moved = arr.slice(startIdx);
           for (const child of moved) {
             layerGrp.remove(child);
             fxGroup.add(child);
           }
           layerGrp.add(fxGroup);
-          tagUnit(fxGroup, unitId, presetTag);
-          fxGroup.userData.fixtureId = fixtureId;
+          tagUnit(fxGroup, uid, presetTag);
+          fxGroup.userData.fixtureId = fxMeta.id;
+          fxGroup.userData.roomId = fxMeta.roomId || null;
+          fxGroup.userData.floor = fxMeta.floor || fid;
+          if (registerPrimary || !fixtureSelectionMap.has(fxMeta.id)) {
+            fixtureSelectionMap.set(fxMeta.id, {
+              fixtureId: fxMeta.id,
+              group: fxGroup,
+              unitId: uid,
+              floor: fxMeta.floor || fid
+            });
+          }
           continue;
         }
 
         for (let i = startIdx; i < arr.length; i++) {
           const obj = arr[i];
-          tagUnit(obj, unitId, presetTag);
-          if (fixtureId) {
-            obj.userData.fixtureId = fixtureId;
+          tagUnit(obj, uid, presetTag);
+          if (fxMeta?.id && lk !== 'lights') {
+            obj.userData.fixtureId = fxMeta.id;
+            obj.userData.roomId = fxMeta.roomId || null;
+            obj.userData.floor = fxMeta.floor || fid;
+            if (registerPrimary || !fixtureSelectionMap.has(fxMeta.id)) {
+              fixtureSelectionMap.set(fxMeta.id, {
+                fixtureId: fxMeta.id,
+                group: obj,
+                unitId: uid,
+                floor: fxMeta.floor || fid
+              });
+            }
           }
         }
       }
@@ -1413,21 +1842,53 @@ export function buildHouseScene({
 
   // Build stairs, fixtures/furniture, and exterior environment from houseData/estate
   for (const stair of house.stairs || []) {
-    const before = snapshotLayerCounts();
-    buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
-    tagNewLayerChildren(before, stair.unitId, stair.presetOnly || 'both');
+    if (!hasCompare) {
+      if (!isActiveInPreset(stair, preset)) continue;
+      const before = snapshotLayerCounts();
+      buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
+      tagNewLayerChildren(before, stair.unitId, 'both');
+      addStairwellVoidCollisionSegments(stair, collisionSegments);
+    } else {
+      const actA = isActiveInPreset(stair, preset);
+      const actB = isActiveInPreset(stair, comparePreset);
+      if (!actA && !actB) continue;
+      const fallbackMat = stair.kind === 'threshold_steps' ? 'beech_wood' : 'ribbed_beige_carpet';
+      const matA = overrides[stair.roomId]?.stairsMaterial || resolveMaterial(stair, preset, fallbackMat);
+      const matB = compareOverrides[stair.roomId]?.stairsMaterial || resolveMaterial(stair, comparePreset, fallbackMat);
+      if (actA && actB && matA === matB) {
+        const before = snapshotLayerCounts();
+        buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
+        tagNewLayerChildren(before, stair.unitId, 'both');
+      } else {
+        if (actA) {
+          const before = snapshotLayerCounts();
+          buildStairFromSchema(stair, layers, floorsById, roomMap, preset, overrides);
+          tagNewLayerChildren(before, stair.unitId, 'A');
+        }
+        if (actB) {
+          const before = snapshotLayerCounts();
+          buildStairFromSchema(stair, layers, floorsById, roomMap, comparePreset, compareOverrides);
+          tagNewLayerChildren(before, stair.unitId, 'B');
+        }
+      }
+      if (actA) {
+        addStairwellVoidCollisionSegments(stair, collisionSegments);
+      }
+    }
   }
-  for (const fx of house.fixtures || []) {
+
+  const runFixtureBuild = (rawFx, passPreset, passScope, isPrimaryPass) => {
+    const resolvedFx = resolveFixtureForPreset(rawFx, passPreset);
     const before = snapshotLayerCounts();
-    const floorLightsGroup = layers[fx.floor]?.lights;
+    const floorLightsGroup = layers[resolvedFx.floor]?.lights;
     const prevLightsCount = floorLightsGroup ? floorLightsGroup.children.length : 0;
-    buildFixtureFromSchema(fx, layers, floorsById, roomMap, preset);
-    const isEditableFurniture = (fx.params?.mountLayer || fx.layer) === 'furniture' || fx.editable === true;
+    buildFixtureFromSchema(resolvedFx, layers, floorsById, roomMap, passPreset);
     tagNewLayerChildren(
       before,
-      fx.unitId,
-      fx.presetOnly || 'both',
-      isEditableFurniture ? fx.id : null
+      resolvedFx.unitId,
+      passScope,
+      { id: resolvedFx.id, roomId: resolvedFx.roomId, floor: resolvedFx.floor },
+      isPrimaryPass
     );
     if (floorLightsGroup && floorLightsGroup.children.length > prevLightsCount) {
       for (let i = prevLightsCount; i < floorLightsGroup.children.length; i++) {
@@ -1435,24 +1896,45 @@ export function buildHouseScene({
         if (lObj.isLight) interiorLights.push(lObj);
       }
     }
-    if (isActiveInPreset(fx, preset) && isPrimitiveKind(fx.kind)) {
-      const floorData = floorsById[fx.floor];
+    if (isPrimaryPass && isPrimitiveKind(resolvedFx.kind)) {
+      const floorData = floorsById[resolvedFx.floor];
       if (floorData) {
-        const boxes = getPrimitiveCollisionBoxes(fx, {
-          preset,
+        const boxes = getPrimitiveCollisionBoxes(resolvedFx, {
+          preset: passPreset,
           floorData,
           floorsById,
           roomMap
         });
         for (const box of boxes) {
           if (!box || box.passable) continue;
-          const fId = box.floor || fx.floor;
+          const fId = box.floor || resolvedFx.floor;
           collisionSegments.push(
             { floor: fId, x1: box.x1, z1: box.z1, x2: box.x2, z2: box.z1 },
             { floor: fId, x1: box.x2, z1: box.z1, x2: box.x2, z2: box.z2 },
             { floor: fId, x1: box.x2, z1: box.z2, x2: box.x1, z2: box.z2 },
             { floor: fId, x1: box.x1, z1: box.z2, x2: box.x1, z2: box.z1 }
           );
+        }
+      }
+    }
+  };
+
+  for (const fx of house.fixtures || []) {
+    if (!hasCompare) {
+      if (!isFixtureVisibleInPreset(fx, preset)) continue;
+      runFixtureBuild(fx, preset, 'both', true);
+    } else {
+      const visA = isFixtureVisibleInPreset(fx, preset);
+      const visB = isFixtureVisibleInPreset(fx, comparePreset);
+      if (!visA && !visB) continue;
+      if (fixtureSignature(fx, preset) === fixtureSignature(fx, comparePreset)) {
+        runFixtureBuild(fx, preset, 'both', true);
+      } else {
+        if (visA) {
+          runFixtureBuild(fx, preset, 'A', true);
+        }
+        if (visB) {
+          runFixtureBuild(fx, comparePreset, 'B', !visA);
         }
       }
     }
@@ -1466,12 +1948,29 @@ export function buildHouseScene({
     exteriorEnvGroup
   });
 
+  if (selectedFixtureId && allowSelectionHighlight) {
+    const selFx = fixtureSelectionMap.get(selectedFixtureId);
+    if (selFx?.group) {
+      const selMat = getMaterial('selected_cyan');
+      selFx.group.traverse(child => {
+        if (child.isMesh || child.isInstancedMesh) {
+          if (child.userData._origMat === undefined) {
+            child.userData._origMat = child.material;
+          }
+          child.material = selMat;
+        }
+      });
+    }
+  }
+
   return {
     layers,
     floorRoots,
     roofGroup,
     wallHitMeshes,
     wallSelectionMap,
+    fixtureSelectionMap,
+    interactiveDoors,
     collisionSegments,
     interiorLights,
     exteriorLights,

@@ -10,7 +10,8 @@ export const MAX_IMPORT_BYTES = 5 * 1024 * 1024; // 5 MB
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const ALLOWED_OPENING_TYPES = new Set(['door', 'window', 'passage']);
 const ALLOWED_NICHE_SIDES = new Set(['A', 'B']);
-const ALLOWED_PRESET_KEYS = new Set(['current', 'desired']);
+const SCENARIO_KEY_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const SAFE_MAT_KEY_RE = /^[A-Za-z0-9_-]{1,80}$/;
 const ALLOWED_STAIR_KINDS = new Set(['straight', 'quarter_turn_winder', 'threshold_steps']);
 const ALLOWED_HANDLE_SIDES = new Set(['left', 'right']);
 const ALLOWED_GLAZING_TYPES = new Set([
@@ -128,7 +129,8 @@ const LIMITS = {
   stairBalustradeSpan: 50,
   fixtures: 1500,
   fixturePositions: 100,
-  presets: 200,
+  presets: 20,
+  cameraPresets: 200,
   polygonPoints: 100,
   overlayItems: 200,
   exteriorItems: 200,
@@ -163,6 +165,14 @@ function isFiniteVec2(v, min = -500, max = 500) {
 
 function isFiniteVec3(v, min = -500, max = 500) {
   return Array.isArray(v) && v.length === 3 && v.every(n => hasFiniteRange(n, min, max));
+}
+
+function isValidScenarioKey(key) {
+  return typeof key === 'string' && SCENARIO_KEY_RE.test(key);
+}
+
+function isSafeMaterialKey(val) {
+  return typeof val === 'string' && SAFE_MAT_KEY_RE.test(val);
 }
 
 /**
@@ -469,6 +479,74 @@ function validateOpeningDescriptor(desc) {
   return null;
 }
 
+function validateWallPresetOverrides(presetOverrides) {
+  if (!isPlainObject(presetOverrides)) {
+    return 'Invalid wall presetOverrides';
+  }
+  const entries = Object.entries(presetOverrides);
+  if (entries.length > LIMITS.presets) {
+    return 'Oversized wall presetOverrides';
+  }
+  for (const [scenarioKey, ov] of entries) {
+    if (!isValidScenarioKey(scenarioKey) || !isPlainObject(ov)) {
+      return 'Invalid wall presetOverride entry';
+    }
+    for (const matField of ['matA', 'matB', 'manualMatA', 'manualMatB', 'sideA', 'sideB']) {
+      if (ov[matField] !== undefined && !isSafeMaterialKey(ov[matField])) {
+        return `Invalid wall presetOverride ${matField}`;
+      }
+    }
+    if (ov.removed !== undefined && typeof ov.removed !== 'boolean') {
+      return 'Invalid wall presetOverride removed';
+    }
+    if (ov.height !== undefined && !hasFiniteRange(ov.height, 0.1, 15.0)) {
+      return 'Invalid wall presetOverride height';
+    }
+  }
+  return null;
+}
+
+function validateOpeningPresetOverrides(presetOverrides) {
+  if (!isPlainObject(presetOverrides)) {
+    return 'Invalid opening presetOverrides';
+  }
+  const entries = Object.entries(presetOverrides);
+  if (entries.length > LIMITS.presets) {
+    return 'Oversized opening presetOverrides';
+  }
+  for (const [scenarioKey, ov] of entries) {
+    if (!isValidScenarioKey(scenarioKey) || !isPlainObject(ov)) {
+      return 'Invalid opening presetOverride entry';
+    }
+    if (ov.offset !== undefined && !hasFiniteRange(ov.offset, 0, 500)) {
+      return 'Invalid opening presetOverride offset';
+    }
+    if (ov.width !== undefined && !hasFiniteRange(ov.width, 0.05, 50)) {
+      return 'Invalid opening presetOverride width';
+    }
+    if (ov.height !== undefined && !hasFiniteRange(ov.height, 0.05, 15)) {
+      return 'Invalid opening presetOverride height';
+    }
+    if (ov.sill !== undefined && !hasFiniteRange(ov.sill, 0, 10)) {
+      return 'Invalid opening presetOverride sill';
+    }
+    if (ov.type !== undefined && !ALLOWED_OPENING_TYPES.has(ov.type)) {
+      return 'Invalid opening presetOverride type';
+    }
+    if (ov.style !== undefined && !isSafeMaterialKey(ov.style)) {
+      return 'Invalid opening presetOverride style';
+    }
+    if (ov.removed !== undefined && typeof ov.removed !== 'boolean') {
+      return 'Invalid opening presetOverride removed';
+    }
+    if (ov.descriptor !== undefined) {
+      const descErr = validateOpeningDescriptor(ov.descriptor);
+      if (descErr) return descErr;
+    }
+  }
+  return null;
+}
+
 function validateFixture(fx) {
   if (!isPlainObject(fx)) return 'Invalid fixture entry';
   if (fx.kind !== undefined) {
@@ -488,6 +566,47 @@ function validateFixture(fx) {
   if (fx.size !== undefined && !isFiniteVec3(fx.size, 0.001, 200)) return 'Invalid fixture size';
   if (fx.rotY !== undefined && !hasFiniteRange(fx.rotY, -100, 100)) return 'Invalid fixture rotY';
   if (fx.yOffset !== undefined && !hasFiniteRange(fx.yOffset, -50, 50)) return 'Invalid fixture yOffset';
+  if (fx.presetOnly !== undefined && !isValidScenarioKey(fx.presetOnly)) {
+    return 'Invalid fixture presetOnly';
+  }
+  if (fx.hiddenInScenarios !== undefined) {
+    if (
+      !Array.isArray(fx.hiddenInScenarios) ||
+      fx.hiddenInScenarios.length > LIMITS.presets ||
+      !fx.hiddenInScenarios.every(isValidScenarioKey)
+    ) {
+      return 'Invalid fixture hiddenInScenarios';
+    }
+  }
+  if (fx.fixtureOverrides !== undefined) {
+    if (!isPlainObject(fx.fixtureOverrides)) {
+      return 'Invalid fixture fixtureOverrides';
+    }
+    const entries = Object.entries(fx.fixtureOverrides);
+    if (entries.length > LIMITS.presets) {
+      return 'Oversized fixture fixtureOverrides';
+    }
+    for (const [scenarioKey, ov] of entries) {
+      if (!isValidScenarioKey(scenarioKey) || !isPlainObject(ov)) {
+        return 'Invalid fixture override entry';
+      }
+      if (ov.pos !== undefined && !isFiniteVec2(ov.pos)) {
+        return 'Invalid fixture override pos';
+      }
+      if (ov.rotY !== undefined && !hasFiniteRange(ov.rotY, -100, 100)) {
+        return 'Invalid fixture override rotY';
+      }
+      if (ov.yOffset !== undefined && !hasFiniteRange(ov.yOffset, -50, 50)) {
+        return 'Invalid fixture override yOffset';
+      }
+      if (ov.mat !== undefined && !isSafeMaterialKey(ov.mat)) {
+        return 'Invalid fixture override mat';
+      }
+      if (ov.hidden !== undefined && typeof ov.hidden !== 'boolean') {
+        return 'Invalid fixture override hidden';
+      }
+    }
+  }
   if (fx.params !== undefined) {
     if (!isPlainObject(fx.params)) return 'Invalid fixture params';
     if (fx.params.positionsZ !== undefined) {
@@ -641,6 +760,19 @@ export function validateHouseSnapshot(parsed) {
       if (w.height !== undefined && !hasFiniteRange(w.height, 0.1, 15.0)) {
         return { ok: false, error: 'Invalid wall height' };
       }
+      if (w.removedInScenarios !== undefined) {
+        if (
+          !Array.isArray(w.removedInScenarios) ||
+          w.removedInScenarios.length > LIMITS.presets ||
+          !w.removedInScenarios.every(isValidScenarioKey)
+        ) {
+          return { ok: false, error: 'Invalid wall removedInScenarios' };
+        }
+      }
+      if (w.presetOverrides !== undefined) {
+        const err = validateWallPresetOverrides(w.presetOverrides);
+        if (err) return { ok: false, error: err };
+      }
 
       if (w.openings !== undefined) {
         if (!Array.isArray(w.openings) || w.openings.length > LIMITS.openingsPerWall) {
@@ -685,6 +817,19 @@ export function validateHouseSnapshot(parsed) {
           if (op.desiredDescriptor !== undefined) {
             const descErr = validateOpeningDescriptor(op.desiredDescriptor);
             if (descErr) return { ok: false, error: descErr };
+          }
+          if (op.removedInScenarios !== undefined) {
+            if (
+              !Array.isArray(op.removedInScenarios) ||
+              op.removedInScenarios.length > LIMITS.presets ||
+              !op.removedInScenarios.every(isValidScenarioKey)
+            ) {
+              return { ok: false, error: 'Invalid opening removedInScenarios' };
+            }
+          }
+          if (op.presetOverrides !== undefined) {
+            const err = validateOpeningPresetOverrides(op.presetOverrides);
+            if (err) return { ok: false, error: err };
           }
         }
       }
@@ -748,7 +893,7 @@ export function validateHouseSnapshot(parsed) {
     }
 
     if (parsed.cameraPresets !== undefined) {
-      if (!Array.isArray(parsed.cameraPresets) || parsed.cameraPresets.length > LIMITS.presets) {
+      if (!Array.isArray(parsed.cameraPresets) || parsed.cameraPresets.length > LIMITS.cameraPresets) {
         return { ok: false, error: 'Invalid or oversized cameraPresets array' };
       }
       for (const cam of parsed.cameraPresets) {
@@ -797,7 +942,7 @@ export function validateHouseSnapshot(parsed) {
     }
 
     if (parsed.exteriorPresets !== undefined) {
-      if (!Array.isArray(parsed.exteriorPresets) || parsed.exteriorPresets.length > LIMITS.presets) {
+      if (!Array.isArray(parsed.exteriorPresets) || parsed.exteriorPresets.length > LIMITS.cameraPresets) {
         return { ok: false, error: 'Invalid or oversized exteriorPresets array' };
       }
       for (const ep of parsed.exteriorPresets) {
@@ -812,7 +957,44 @@ export function validateHouseSnapshot(parsed) {
       }
     }
 
-    if (parsed.activePreset !== undefined && !ALLOWED_PRESET_KEYS.has(parsed.activePreset)) {
+    if (parsed.renovationPresets !== undefined) {
+      if (!isPlainObject(parsed.renovationPresets)) {
+        return { ok: false, error: 'Invalid renovationPresets object' };
+      }
+      const presetEntries = Object.entries(parsed.renovationPresets);
+      if (presetEntries.length > LIMITS.presets) {
+        return { ok: false, error: 'Oversized renovationPresets object' };
+      }
+      for (const [scenarioKey, presetVal] of presetEntries) {
+        if (!isValidScenarioKey(scenarioKey) || !isPlainObject(presetVal)) {
+          return { ok: false, error: 'Invalid renovationPreset entry' };
+        }
+        if (presetVal.label !== undefined && (typeof presetVal.label !== 'string' || presetVal.label.length > 120)) {
+          return { ok: false, error: 'Invalid renovationPreset label' };
+        }
+        if (presetVal.roomOverrides !== undefined) {
+          if (!isPlainObject(presetVal.roomOverrides)) {
+            return { ok: false, error: 'Invalid renovationPreset roomOverrides' };
+          }
+          const ovEntries = Object.entries(presetVal.roomOverrides);
+          if (ovEntries.length > LIMITS.roomsPerFloor * LIMITS.floors) {
+            return { ok: false, error: 'Oversized renovationPreset roomOverrides' };
+          }
+          for (const [roomKey, roomOv] of ovEntries) {
+            if (typeof roomKey !== 'string' || !roomKey.trim() || roomKey.length > 80 || !isPlainObject(roomOv)) {
+              return { ok: false, error: 'Invalid roomOverride entry' };
+            }
+            for (const matField of ['floorMaterial', 'wallMaterial', 'doorStyle', 'stairsMaterial']) {
+              if (roomOv[matField] !== undefined && !isSafeMaterialKey(roomOv[matField])) {
+                return { ok: false, error: `Invalid roomOverride ${matField}` };
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (parsed.activePreset !== undefined && !isValidScenarioKey(parsed.activePreset)) {
       return { ok: false, error: 'Invalid activePreset value' };
     }
 

@@ -1,15 +1,23 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 import { composeFullEstate } from '../src/data/composeEstate.js';
+import { createBeforeAfterController } from '../src/features/beforeAfter.js';
+import { createPinNotesController } from '../src/features/pinNotes.js';
+import { renderPlanSVG } from '../src/plan/svgRenderer.js';
+import { buildHouseScene } from '../src/scene/buildHouse.js';
 import { PRIMITIVE_KINDS } from '../src/scene/primitives/index.js';
 import * as wardrobePrimitive from '../src/scene/primitives/wardrobe.js';
 import { buildWallMesh, resolveOpeningDescriptor } from '../src/scene/wallBuilder.js';
+import { createScenario, nudgeFixture, renameScenario, setOpeningFieldValue, toggleFixtureScenarioVisibility } from '../src/editor/renovationStudio.js';
+import { generateGeminiDiff } from '../src/utils/geminiDiff.js';
 import { parseSafeJson, validateHouseSnapshot } from '../src/utils/houseValidation.js';
-import { WalkController } from '../src/walk/collision.js';
+import { AUTOSAVE_STORAGE_KEY, loadAutosaveSnapshot, parseDeepLinkParams, syncDeepLinkUrl } from '../src/utils/persistence.js';
+import { computeFloorAreaSqM, computeNetWallAreaSqM, computeScenarioTakeoff } from '../src/utils/takeoff.js';
+import { sampleFloorElevationDetail, WalkController } from '../src/walk/collision.js';
 
 function makeMinimalSnapshot(overrides = {}) {
   return {
@@ -401,11 +409,27 @@ describe('Phase 3 Challenger probes: composable opening descriptors & raised bas
       getMode: () => 'walk',
       getCollisionSegments: () => collisionSegments
     });
-    expect(walk.collides(2.15, 1.93, '1F')).toBe(false); // 1.02 <-> 1.05
-    expect(walk.collides(4.2, 1.96, '1F')).toBe(false); // 1.02 <-> 1.04
-    expect(walk.collides(3.7, 2.46, '1F')).toBe(false); // 1.02 <-> 1.03
-    expect(walk.collides(3.8, 5.26, '1F')).toBe(false); // 1.05 <-> 1.06
-    expect(walk.collides(1.15, 0.09, '1F')).toBe(false); // 1.05 <-> 1.05b
+    // white_catflap_open (1.02 <-> 1.05) is alwaysPassable
+    expect(walk.collides(2.15, 1.93, '1F')).toBe(false);
+    const catflapSeg = collisionSegments.find(
+      s => s.wallId === 'w_1f_102_west' && s.openingId === 'door_102_105'
+    );
+    expect(catflapSeg?.alwaysPassable).toBe(true);
+    walk.setDoorPassable('w_1f_102_west', 'door_102_105', false);
+    expect(walk.collides(2.15, 1.93, '1F')).toBe(false);
+
+    // Closed hinged doors block while closed and become passable after setDoorPassable(..., true)
+    const closedDoors = [
+      ['w_1f_102_east', 'door_102_104', 4.2, 1.96], // 1.02 <-> 1.04
+      ['w_1f_103_north', 'door_102_103', 3.7, 2.46], // 1.02 <-> 1.03
+      ['w_1f_106_west', 'door_105_106', 3.8, 5.26], // 1.05 <-> 1.06
+      ['w_1f_north_main', 'door_bar_lounge', 1.15, 0.09] // 1.05 <-> 1.05b
+    ];
+    for (const [wallId, openingId, x, z] of closedDoors) {
+      expect(walk.collides(x, z, '1F'), `${wallId}::${openingId} closed`).toBe(true);
+      expect(walk.setDoorPassable(wallId, openingId, true)).toBeGreaterThan(0);
+      expect(walk.collides(x, z, '1F'), `${wallId}::${openingId} opened`).toBe(false);
+    }
 
     const baseSummaryPath = path.resolve('.verify/baseline/summary.json');
     const currSummaryPath = path.resolve('.verify/current/summary.json');
@@ -426,6 +450,555 @@ describe('Phase 3 Challenger probes: composable opening descriptors & raised bas
         expect(currBuf.readUInt32BE(16)).toBe(baseBuf.readUInt32BE(16));
         expect(currBuf.readUInt32BE(20)).toBe(baseBuf.readUInt32BE(20));
       }
+    }
+  });
+});
+
+function stubCanvasDocument() {
+  const ctx = {
+    fillStyle: '#000',
+    strokeStyle: '#000',
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: '10px sans-serif',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    fillRect() {},
+    strokeRect() {},
+    fillText() {},
+    strokeText() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    quadraticCurveTo() {},
+    bezierCurveTo() {},
+    arcTo() {},
+    ellipse() {},
+    closePath() {},
+    fill() {},
+    stroke() {},
+    arc() {},
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+    clearRect() {},
+    putImageData() {},
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    getImageData: (_x, _y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+  };
+  vi.stubGlobal('document', {
+    getElementById: () => null,
+    createElement: () => ({
+      width: 128,
+      height: 128,
+      getContext: () => ctx
+    })
+  });
+}
+
+describe('Phase 4 Challenger probes', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('1a. blocks XSS/traversal in deep links, pinNotes HTML sinks, and prototype keys in autosave/scenarios/geminiDiff', () => {
+    expect(parseDeepLinkParams('?unit=../../&scenario=<script>alert(1)</script>&mode=<img src=x>&floor=../1F&cam=javascript:1')).toEqual({
+      unit: null,
+      mode: null,
+      floor: null,
+      scenario: null,
+      cam: null
+    });
+
+    const keyPolluted = {
+      getItem: k =>
+        k === AUTOSAVE_STORAGE_KEY
+          ? '{"house":{"__proto__":{"pwn":1},"floors":[{"id":"1F","elevation":0,"ceilingHeight":2.75,"rooms":[]}],"walls":[]}}'
+          : null
+    };
+    expect(loadAutosaveSnapshot(keyPolluted)).toBeNull();
+
+    const xssPayload = '<img src=x onerror=alert(1)>';
+    const base = makeMinimalSnapshot({
+      renovationPresets: {
+        current: { label: 'Current', roomOverrides: {} },
+        desired: { label: 'Desired', roomOverrides: {} }
+      }
+    });
+    expect(renameScenario(base, '__proto__', 'Pwned')).toBe(false);
+    expect(({}).polluted).toBeUndefined();
+
+    const newScId = createScenario(base, xssPayload, 'current');
+    expect(newScId).toMatch(/^scenario_/);
+    expect(validateHouseSnapshot(base).ok).toBe(true);
+    expect(renameScenario(base, newScId, `<svg onload=alert(1)>${xssPayload}`)).toBe(true);
+
+    const store = new Map();
+    vi.stubGlobal('localStorage', {
+      getItem: k => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: k => store.delete(k)
+    });
+    const markerLayer = {
+      innerHTML: '',
+      clientWidth: 800,
+      clientHeight: 600,
+      addEventListener() {},
+      removeEventListener() {}
+    };
+    vi.stubGlobal('document', {
+      body: { classList: { toggle() {}, remove() {} } },
+      getElementById: id => (id === 'pin-markers-layer' ? markerLayer : null)
+    });
+    vi.stubGlobal('window', { innerWidth: 800, innerHeight: 600 });
+
+    const pinsCtrl = createPinNotesController({
+      state: { activeUnit: '1b', floor: '1F', mode: '3d', preset: 'current' },
+      getUnitMeta: () => ({ id: '1b', offset: [0, 0] })
+    });
+    pinsCtrl.addPinFromHit({
+      worldPos: [1, 1.5, 1],
+      unitId: '1b',
+      floor: '1F',
+      note: '"><img src=x onerror=alert(1)>'
+    });
+    const cam = new THREE.PerspectiveCamera(60, 800 / 600, 0.1, 100);
+    cam.position.set(1, 1.5, 5);
+    cam.lookAt(1, 1.5, 1);
+    cam.updateMatrixWorld();
+    cam.updateProjectionMatrix();
+    pinsCtrl.updatePinMarkers(null, markerLayer, cam, 800, 600);
+    expect(markerLayer.innerHTML).not.toContain('<img');
+    expect(markerLayer.innerHTML).toContain('&lt;img');
+    pinsCtrl.dispose();
+
+    const diffMd = generateGeminiDiff({
+      house: base,
+      baselineHouse: makeMinimalSnapshot(),
+      activeUnit: 'all',
+      activeScenario: newScId
+    });
+    expect(diffMd).toContain(newScId);
+    expect(({}).polluted).toBeUndefined();
+  });
+
+  it('1b. [REGRESSION] rejects __proto__/constructor/prototype token strings in parseDeepLinkParams and loadAutosaveSnapshot', () => {
+    expect(parseDeepLinkParams('?scenario=__proto__&cam=constructor')).toEqual({
+      unit: null,
+      mode: null,
+      floor: null,
+      scenario: null,
+      cam: null
+    });
+    expect(syncDeepLinkUrl({ scenario: '__proto__' })).toBeNull();
+
+    const scenarioProtoValue = {
+      getItem: k =>
+        k === AUTOSAVE_STORAGE_KEY
+          ? JSON.stringify({
+              house: { floors: [{ id: '1F', elevation: 0, ceilingHeight: 2.75, rooms: [] }], walls: [] },
+              scenario: '__proto__'
+            })
+          : null
+    };
+    const loadedProtoScenario = loadAutosaveSnapshot(scenarioProtoValue);
+    expect(loadedProtoScenario?.scenario).toBe('current');
+  });
+
+  it('2a. Before / After dual-preset & geometryBatcher isolates presetScope A/B/both and restores visibility on exit', async () => {
+    stubCanvasDocument();
+    const full = await composeFullEstate();
+    const house = JSON.parse(JSON.stringify(full));
+
+    const w1bMat = house.walls.find(w => w.id === 'w_1f_104_south');
+    w1bMat.presetOverrides = { desired: { manualMatA: 'navy_accent_wall' } };
+    const w1bRem = house.walls.find(w => w.id === 'w_1f_103_south');
+    w1bRem.removedInScenarios = ['desired'];
+    const fxMulti = house.fixtures.find(fx => fx.unitId === '1b' && fx.floor === '1F' && fx.kind === 'seating_table');
+    if (fxMulti) fxMulti.hiddenInScenarios = ['desired'];
+
+    const houseRoot = new THREE.Group();
+    const exteriorEnvGroup = new THREE.Group();
+    const scene = new THREE.Scene();
+    scene.add(houseRoot, exteriorEnvGroup);
+
+    const built = buildHouseScene({
+      house,
+      preset: 'current',
+      comparePreset: 'desired',
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot,
+      exteriorEnvGroup
+    });
+
+    const scopes1b = new Set();
+    for (const e of built.unitObjects) {
+      if (e.unitId === '1b' && e.obj.userData?.presetScope) {
+        scopes1b.add(e.obj.userData.presetScope);
+      }
+    }
+    expect(scopes1b.has('A')).toBe(true);
+    expect(scopes1b.has('B')).toBe(true);
+    expect(scopes1b.has('both')).toBe(true);
+
+    const ba = createBeforeAfterController({
+      state: {
+        house,
+        beforeAfter: { enabled: true, scenarioA: 'current', scenarioB: 'desired', splitRatio: 0.5 }
+      },
+      renderer: {
+        autoClear: true,
+        getSize: v => v.set(1000, 600),
+        clear() {},
+        setScissorTest() {},
+        setScissor() {},
+        render() {}
+      },
+      scene,
+      camera: new THREE.PerspectiveCamera()
+    });
+    ba.renderDualScissor();
+    expect(built.unitObjects.filter(e => e.unitId === '1b' && !e.obj.visible)).toHaveLength(0);
+
+    ba.toggle(false);
+    const rebuiltSingle = buildHouseScene({
+      house,
+      preset: 'current',
+      comparePreset: null,
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot,
+      exteriorEnvGroup
+    });
+    expect(
+      rebuiltSingle.unitObjects.filter(e => e.obj.userData?.presetScope && e.obj.userData.presetScope !== 'both')
+    ).toHaveLength(0);
+    ba.dispose();
+  });
+
+  it('2b. [REGRESSION] renderDualScissor does not force unit-culled (visible=false) meshes visible during scissor passes', async () => {
+    stubCanvasDocument();
+    const full = await composeFullEstate();
+    const house = JSON.parse(JSON.stringify(full));
+
+    const w1aMat = house.walls.find(w => w.unitId === '1a' && w.floor === '1F');
+    w1aMat.presetOverrides = { desired: { manualMatA: 'navy_accent_wall' } };
+
+    const houseRoot = new THREE.Group();
+    const exteriorEnvGroup = new THREE.Group();
+    const scene = new THREE.Scene();
+    scene.add(houseRoot, exteriorEnvGroup);
+
+    const built = buildHouseScene({
+      house,
+      preset: 'current',
+      comparePreset: 'desired',
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot,
+      exteriorEnvGroup
+    });
+
+    // Simulate activeUnit === '1b' culling: 1a unitObjects are hidden
+    for (const e of built.unitObjects) {
+      e.obj.visible = e.unitId === '1b';
+    }
+
+    const hidden1aVisibleDuringPasses = [];
+    const ba = createBeforeAfterController({
+      state: {
+        house,
+        beforeAfter: { enabled: true, scenarioA: 'current', scenarioB: 'desired', splitRatio: 0.5 }
+      },
+      renderer: {
+        autoClear: true,
+        getSize: v => v.set(1000, 600),
+        clear() {},
+        setScissorTest() {},
+        setScissor() {},
+        render() {
+          hidden1aVisibleDuringPasses.push(
+            built.unitObjects.filter(e => e.unitId === '1a' && e.obj.visible).map(e => e.obj.name || e.obj.userData?.presetScope)
+          );
+        }
+      },
+      scene,
+      camera: new THREE.PerspectiveCamera()
+    });
+
+    ba.renderDualScissor();
+    expect(hidden1aVisibleDuringPasses).toEqual([[], []]);
+    ba.dispose();
+  });
+
+  it('3a. blocks walking into 1.07 stairwell void or off 1.08/3.08 terrace edges and triggers onFloorChange(2F) without NaN', async () => {
+    stubCanvasDocument();
+    const house = await composeFullEstate();
+    const built = buildHouseScene({
+      house,
+      preset: 'current',
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot: new THREE.Group(),
+      exteriorEnvGroup: new THREE.Group()
+    });
+
+    let curFloor = '1F';
+    const floorEvents = [];
+    const camera = new THREE.PerspectiveCamera();
+    const walk = new WalkController({
+      camera,
+      getFloor: () => curFloor,
+      getMode: () => 'walk',
+      getCollisionSegments: () => built.collisionSegments,
+      getHouse: () => house,
+      getActiveUnit: () => '1b',
+      onFloorChange: nextFloor => {
+        floorEvents.push(nextFloor);
+        curFloor = nextFloor;
+      }
+    });
+
+    // 1.07 stairwell void balustrade (2F)
+    expect(walk.collides(2.8, 1.35, '2F')).toBe(true);
+    expect(walk.collides(2.3, 1.35, '2F')).toBe(true);
+
+    // 1.08 sunroom terrace (2F)
+    expect(walk.collides(5.0, 0.25, '2F')).toBe(true);
+    expect(walk.collides(5.95, 1.5, '2F')).toBe(true);
+
+    // 1.08 with enclosure walls removed still has terrace perimeter collision segments
+    const hOpenTerrace = JSON.parse(JSON.stringify(house));
+    for (const wid of ['w_2f_108_east_enclosure', 'w_2f_108_north_enclosure']) {
+      const w = hOpenTerrace.walls.find(item => item.id === wid);
+      if (w) w.removed = true;
+    }
+    const builtOpen = buildHouseScene({
+      house: hOpenTerrace,
+      preset: 'current',
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot: new THREE.Group(),
+      exteriorEnvGroup: new THREE.Group()
+    });
+    const walkOpen = new WalkController({
+      camera: new THREE.PerspectiveCamera(),
+      getFloor: () => '2F',
+      getMode: () => 'walk',
+      getCollisionSegments: () => builtOpen.collisionSegments
+    });
+    expect(walkOpen.collides(5.0, 0.25, '2F')).toBe(true);
+    expect(walkOpen.collides(5.95, 1.5, '2F')).toBe(true);
+
+    // 3.08 terrace (1c 1F world coords)
+    expect(walk.collides(5.95, -2.0, '1F')).toBe(true);
+    expect(walk.collides(4.5, -4.25, '1F')).toBe(true);
+    expect(walk.collides(4.5, -0.05, '1F')).toBe(true);
+    expect(walk.collides(2.15, -0.47, '1F')).toBe(false);
+
+    // Climb 1F -> 2F stairs without NaN and trigger onFloorChange('2F')
+    camera.position.set(2.6, 2.56 + 1.62, 1.4);
+    walk.yaw = 0;
+    walk.keys.add('KeyW');
+    for (let i = 0; i < 24; i++) {
+      walk.update(0.016);
+      expect(Number.isFinite(camera.position.x)).toBe(true);
+      expect(Number.isFinite(camera.position.y)).toBe(true);
+      expect(Number.isFinite(camera.position.z)).toBe(true);
+    }
+    walk.keys.clear();
+
+    walk.yaw = -Math.PI / 2;
+    walk.keys.add('KeyW');
+    for (let i = 0; i < 36; i++) {
+      walk.update(0.016);
+      expect(Number.isFinite(camera.position.y)).toBe(true);
+    }
+    walk.keys.clear();
+
+    expect(floorEvents).toContain('2F');
+    expect(curFloor).toBe('2F');
+    expect(camera.position.y - 1.62).toBeGreaterThan(4.9);
+  });
+
+  it('3b. [REGRESSION] sampleFloorElevationDetail has no drop-to-1F-floor gap between stair_1f_to_2f winders (x=3.01) and upperStraight (x=3.14)', async () => {
+    const house = await composeFullEstate();
+    // Stepping along z=0.50 across x=2.95..3.15 should remain on stair_1f_to_2f (~4.6m..4.9m), never dropping to 2.56m
+    for (const x of [2.98, 3.02, 3.04, 3.06, 3.10, 3.15]) {
+      const det = sampleFloorElevationDetail(house, x, 0.5, '1F', '1b', 4.65);
+      expect(det.stair?.id, `x=${x}`).toBe('stair_1f_to_2f');
+      expect(det.elev, `x=${x}`).toBeGreaterThan(4.4);
+    }
+  });
+
+  it('4a. Takeoff shoelace non-convex L-shapes, net wall clamping >= 0, and Gemini Diff 1a/1c unit-local offsets', async () => {
+    const full = await composeFullEstate();
+
+    const r105 = full.floors.find(f => f.id === '1F').rooms.find(r => r.id === '1.05');
+    expect(computeFloorAreaSqM(r105)).toBeCloseTo(15.4342, 3);
+
+    const r110a = full.floors.find(f => f.id === '2F').rooms.find(r => r.id === '1.10a');
+    const r110b = full.floors.find(f => f.id === '2F').rooms.find(r => r.id === '1.10b');
+    expect(computeFloorAreaSqM(r110a) + computeFloorAreaSqM(r110b)).toBeCloseTo(14.4749, 3);
+
+    const oversizedWall = {
+      id: 'w_oversized',
+      floor: '1F',
+      x1: 0,
+      z1: 0,
+      x2: 1.5,
+      z2: 0,
+      height: 2.4,
+      openings: [
+        { id: 'o1', type: 'door', offset: 0, width: 2.0, height: 2.4 },
+        { id: 'o2', type: 'window', offset: 0.2, width: 2.0, height: 2.0 }
+      ]
+    };
+    expect(computeNetWallAreaSqM(oversizedWall, full, 'current')).toBe(0);
+
+    const takeoff1b = computeScenarioTakeoff(full, 'current', 'current', '1b');
+    expect(takeoff1b.totalFloorSqM).toBeGreaterThan(50);
+    expect(takeoff1b.totalWallSqM).toBeGreaterThan(50);
+
+    const edited = JSON.parse(JSON.stringify(full));
+    const wall1a = edited.walls.find(w => w.unitId === '1a' && w.floor === '1F');
+    const wall1c = edited.walls.find(w => w.unitId === '1c' && w.floor === '1F');
+    const fx1a = edited.fixtures.find(fx => fx.unitId === '1a' && Array.isArray(fx.pos));
+    const fx1c = edited.fixtures.find(fx => fx.unitId === '1c' && Array.isArray(fx.pos));
+
+    const orig1aZ2 = wall1a.z2;
+    const orig1cZ2 = wall1c.z2;
+    const origFx1aZ = fx1a.pos[1];
+    const origFx1cZ = fx1c.pos[1];
+
+    wall1a.z2 = Number((orig1aZ2 + 0.5).toFixed(4));
+    wall1c.z2 = Number((orig1cZ2 - 0.5).toFixed(4));
+    fx1a.pos = [fx1a.pos[0], Number((origFx1aZ + 0.25).toFixed(4))];
+    fx1c.pos = [fx1c.pos[0], Number((origFx1cZ - 0.25).toFixed(4))];
+
+    const md1a = generateGeminiDiff({ house: edited, baselineHouse: full, activeUnit: '1a' });
+    expect(md1a).toContain(String(Number((orig1aZ2 - 6.4).toFixed(2))));
+    expect(md1a).toContain(String(Number((origFx1aZ + 0.25 - 6.4).toFixed(2))));
+
+    const md1c = generateGeminiDiff({ house: edited, baselineHouse: full, activeUnit: '1c' });
+    expect(md1c).toContain(String(Number((orig1cZ2 + 12).toFixed(2))));
+    expect(md1c).toContain(String(Number((origFx1cZ - 0.25 + 12).toFixed(2))));
+  });
+
+  it('4b. [REGRESSION] generateGeminiDiff detects per-scenario fx.fixtureOverrides changes', async () => {
+    const full = await composeFullEstate();
+    const editedOv = JSON.parse(JSON.stringify(full));
+    const fx1aOv = editedOv.fixtures.find(fx => fx.unitId === '1a' && Array.isArray(fx.pos));
+    fx1aOv.fixtureOverrides = { current: { pos: [fx1aOv.pos[0] + 0.4, fx1aOv.pos[1] + 0.4], hidden: true } };
+    const mdOv = generateGeminiDiff({ house: editedOv, baselineHouse: full, activeUnit: '1a' });
+    expect(mdOv).not.toContain('_No differences detected relative to baseline._');
+  });
+
+  it('5a. Custom scenario round-trip: override wall mat + opening dims + fixture pos/hidden -> validate -> build 3D & 2D SVG', async () => {
+    stubCanvasDocument();
+    const full = await composeFullEstate();
+    const house = JSON.parse(JSON.stringify(full));
+
+    const scId = createScenario(house, 'Challenger Custom', 'current');
+    expect(scId).toMatch(/^scenario_/);
+
+    const wall = house.walls.find(w => w.id === 'w_1f_106_west');
+    wall.presetOverrides = wall.presetOverrides || {};
+    wall.presetOverrides[scId] = { manualMatA: 'navy_accent_wall', manualMatB: 'warm_oak_laminate' };
+
+    const op = wall.openings[0];
+    setOpeningFieldValue(op, scId, 'offset', 0.3);
+    setOpeningFieldValue(op, scId, 'width', 1.25);
+    setOpeningFieldValue(op, scId, 'height', 2.25);
+
+    const fx = house.fixtures.find(f => f.unitId === '1b' && f.floor === '1F' && Array.isArray(f.pos));
+    nudgeFixture(fx, 0.25, -0.25, scId);
+    expect(toggleFixtureScenarioVisibility(fx, scId)).toBe(false);
+
+    const validation = validateHouseSnapshot(house);
+    expect(validation.ok, validation.error).toBe(true);
+
+    const floor1F = house.floors.find(f => f.id === '1F');
+    const builtWall = buildWallMesh(wall, floor1F, {
+      house,
+      preset: scId,
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      wallHitMeshes: [],
+      collisionSegments: []
+    });
+    expect(builtWall.children.length).toBeGreaterThan(0);
+
+    const builtScene = buildHouseScene({
+      house,
+      preset: scId,
+      selectedWallId: null,
+      allowSelectionHighlight: false,
+      houseRoot: new THREE.Group(),
+      exteriorEnvGroup: new THREE.Group()
+    });
+    expect(builtScene.fixtureSelectionMap.has(fx.id)).toBe(false);
+
+    const svgMock = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, innerHTML: '' };
+    renderPlanSVG(svgMock, {
+      house,
+      floor: '1F',
+      preset: scId,
+      activeUnit: '1b',
+      selectedWallId: null,
+      planPan: { x: 0, y: 0, zoom: 1.0 },
+      showFurniture: true,
+      showDimensions: true,
+      showLabels: true
+    });
+    expect(svgMock.innerHTML).toContain('w_1f_106_west');
+  });
+
+  it('5b. [REGRESSION] renderPlanSVG omits openings removed via removedInScenarios or presetOverrides[preset].removed', async () => {
+    const full = await composeFullEstate();
+    const house = JSON.parse(JSON.stringify(full));
+    const scId = createScenario(house, 'Removed Opening Plan', 'current');
+    const scIdOv = createScenario(house, 'Removed Opening Override', 'current');
+
+    const wall2 = house.walls.find(w => w.id === 'w_1f_103_north');
+    wall2.openings[0].removedInScenarios = [scId];
+    wall2.openings[0].presetOverrides = { [scIdOv]: { removed: true } };
+
+    const y103 = 250 + 2.46 * 82;
+    const cutoutRe = new RegExp(`<line x1="[^"]+" y1="${y103}" x2="[^"]+" y2="${y103}" stroke="#ffffff"`);
+    const doorLeafRe = new RegExp(`<line x1="[^"]+" y1="${y103}" x2="[^"]+" y2="[^"]+" stroke="#0f172a" stroke-width="2"`);
+
+    const renderForPreset = preset => {
+      const svgMock = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, innerHTML: '' };
+      renderPlanSVG(svgMock, {
+        house,
+        floor: '1F',
+        preset,
+        activeUnit: '1b',
+        selectedWallId: null,
+        planPan: { x: 0, y: 0, zoom: 1.0 },
+        showFurniture: true,
+        showDimensions: true,
+        showLabels: true
+      });
+      return svgMock.innerHTML;
+    };
+
+    const svgCurrent = renderForPreset('current');
+    expect(svgCurrent).toContain('data-wall-id="w_1f_103_north"');
+    expect(svgCurrent).toMatch(cutoutRe);
+    expect(svgCurrent).toMatch(doorLeafRe);
+
+    for (const presetId of [scId, scIdOv]) {
+      const svgRemoved = renderForPreset(presetId);
+      expect(svgRemoved).toContain('data-wall-id="w_1f_103_north"');
+      expect(svgRemoved).not.toMatch(cutoutRe);
+      expect(svgRemoved).not.toMatch(doorLeafRe);
     }
   });
 });

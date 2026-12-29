@@ -107,12 +107,50 @@ function subtractIntervals(len, cuts) {
   return out;
 }
 
+function isWallRemovedInPreset(wall, preset) {
+  if (!wall) return false;
+  const ov =
+    preset && wall.presetOverrides && Object.hasOwn(wall.presetOverrides, preset)
+      ? wall.presetOverrides[preset]
+      : null;
+  if (ov && typeof ov.removed === 'boolean') return ov.removed;
+  if (wall.removed) return true;
+  if (preset && Array.isArray(wall.removedInScenarios) && wall.removedInScenarios.includes(preset)) {
+    return true;
+  }
+  return false;
+}
+
+function getOpeningPresetOverride(opening, preset) {
+  if (!preset || !opening?.presetOverrides || !Object.hasOwn(opening.presetOverrides, preset)) {
+    return null;
+  }
+  return opening.presetOverrides[preset] || null;
+}
+
+function isOpeningActiveInPreset(op, preset) {
+  if (!op) return false;
+  if (op.removed) return false;
+  if (op.presetOnly && op.presetOnly !== preset) return false;
+  if (preset && Array.isArray(op.removedInScenarios) && op.removedInScenarios.includes(preset)) {
+    return false;
+  }
+  const scOv = getOpeningPresetOverride(op, preset);
+  if (scOv?.removed) return false;
+  return true;
+}
+
 /**
  * Resolve effective Side A / Side B material keys taking active renovation preset into account.
- * Explicit user overrides (manualMatA / manualMatB) from the Renovation Studio take precedence.
+ * Explicit user overrides (manualMatA / manualMatB) from the Renovation Studio take precedence,
+ * and per-scenario `wall.presetOverrides?.[preset]` overrides base & global manual materials.
  */
 export function resolveWallMaterials(wall, house, preset) {
   const overrides = house?.renovationPresets?.[preset]?.roomOverrides || {};
+  const scOv =
+    preset && wall?.presetOverrides && Object.hasOwn(wall.presetOverrides, preset)
+      ? wall.presetOverrides[preset]
+      : null;
 
   let matA = wall.manualMatA || wall.sideA || 'white_plaster';
   let matB = wall.manualMatB || wall.sideB || 'white_plaster';
@@ -124,13 +162,26 @@ export function resolveWallMaterials(wall, house, preset) {
     matB = overrides[wall.sideBRoom].wallMaterial;
   }
 
+  const scMatA = scOv?.manualMatA ?? scOv?.matA ?? scOv?.sideA;
+  if (typeof scMatA === 'string' && scMatA) {
+    matA = scMatA;
+  }
+  const scMatB = scOv?.manualMatB ?? scOv?.matB ?? scOv?.sideB;
+  if (typeof scMatB === 'string' && scMatB) {
+    matB = scMatB;
+  }
+
   return { matA, matB };
 }
 
 /**
  * Resolve effective door/opening style taking preset overrides into account.
  */
-function resolveOpeningStyle(opening, house, preset) {
+export function resolveOpeningStyle(opening, house, preset) {
+  const scOv = getOpeningPresetOverride(opening, preset);
+  if (scOv?.style !== undefined) {
+    return scOv.style;
+  }
   if (preset === 'desired' && opening.desiredStyle) {
     return opening.desiredStyle;
   }
@@ -141,20 +192,45 @@ function resolveOpeningStyle(opening, house, preset) {
   return opening.style || 'flush_white';
 }
 
-function resolveOpeningType(opening, preset) {
+export function resolveOpeningType(opening, preset) {
+  const scOv = getOpeningPresetOverride(opening, preset);
+  if (scOv?.type !== undefined) {
+    return scOv.type;
+  }
   if (preset === 'desired' && opening.desiredType) {
     return opening.desiredType;
   }
   return opening.type;
 }
 
-function resolveOpeningDims(opening, preset) {
+export function resolveOpeningDims(opening, preset) {
+  const scOv = getOpeningPresetOverride(opening, preset);
   const isDes = preset === 'desired';
   return {
-    offset: isDes && opening.desiredOffset !== undefined ? opening.desiredOffset : opening.offset,
-    width: isDes && opening.desiredWidth !== undefined ? opening.desiredWidth : opening.width,
-    height: isDes && opening.desiredHeight !== undefined ? opening.desiredHeight : opening.height,
-    sill: isDes && opening.desiredSill !== undefined ? opening.desiredSill : opening.sill
+    offset:
+      scOv?.offset !== undefined
+        ? scOv.offset
+        : isDes && opening.desiredOffset !== undefined
+          ? opening.desiredOffset
+          : opening.offset,
+    width:
+      scOv?.width !== undefined
+        ? scOv.width
+        : isDes && opening.desiredWidth !== undefined
+          ? opening.desiredWidth
+          : opening.width,
+    height:
+      scOv?.height !== undefined
+        ? scOv.height
+        : isDes && opening.desiredHeight !== undefined
+          ? opening.desiredHeight
+          : opening.height,
+    sill:
+      scOv?.sill !== undefined
+        ? scOv.sill
+        : isDes && opening.desiredSill !== undefined
+          ? opening.desiredSill
+          : opening.sill
   };
 }
 
@@ -504,10 +580,14 @@ export function resolveOpeningDescriptor(op, house, preset) {
     ventAbove: op.ventAbove
   });
 
-  // Explicit `op.descriptor` (and preset-specific `op.desiredDescriptor`)
+  // Explicit `op.descriptor`, `op.desiredDescriptor`, and `op.presetOverrides?.[preset]?.descriptor`
   applyLayer(op.descriptor);
   if (preset && preset !== 'current' && op.desiredDescriptor) {
     applyLayer(op.desiredDescriptor);
+  }
+  const scOv = getOpeningPresetOverride(op, preset);
+  if (scOv?.descriptor) {
+    applyLayer(scOv.descriptor);
   }
 
   return desc;
@@ -607,6 +687,127 @@ function buildSlabShape(len, h, floorOpenings, windowOpenings) {
   return shape;
 }
 
+const ALWAYS_PASSABLE_STYLES = new Set([
+  'white_catflap_open',
+  'solid_white_open_west',
+  'solid_white_open_south',
+  'black_string_curtain',
+  'string_curtain',
+  'pvc_strip_curtain',
+  'frameless_passage'
+]);
+
+/**
+ * Determine whether an opening is modeled/configured as always-passable by default
+ * (e.g. passages, curtains, frameless openings, or open-modeled doors).
+ */
+export function isOpeningAlwaysPassable(op, opType, style, desc) {
+  if (!op && !desc) return true;
+  if (op?.alwaysPassable === true || desc?.leafA?.alwaysPassable === true) return true;
+  if (opType === 'passage' || desc?.frameless === true) return true;
+  if (desc?.curtain) return true;
+  if (ALWAYS_PASSABLE_STYLES.has(style)) return true;
+  if (typeof style === 'string' && /_open(?:_|$)/i.test(style)) return true;
+  const angle = desc?.leafA?.openAngle ?? desc?.openAngle ?? op?.openAngle ?? 0;
+  if (Math.abs(angle) > 0.25) return true;
+  return false;
+}
+
+/**
+ * Smoothly toggle a hinge-pivoted door group between closed (baseAngle) and open (openAngle).
+ * Updates `doorPivotGroup.userData.interactiveDoor.isOpen` immediately and animates `rotation.y`.
+ */
+export function animateDoorToggle(doorPivotGroup, targetOpen, options = {}) {
+  const meta = doorPivotGroup?.userData?.interactiveDoor;
+  if (!meta) return false;
+
+  const nextOpen = typeof targetOpen === 'boolean' ? targetOpen : !meta.isOpen;
+  meta.isOpen = nextOpen;
+
+  const baseAngle = Number.isFinite(meta.baseAngle) ? meta.baseAngle : 0;
+  const openAngle = Number.isFinite(meta.openAngle) ? meta.openAngle : Math.PI * 0.5;
+  const targetAngle = nextOpen ? openAngle : baseAngle;
+  meta.targetAngle = targetAngle;
+
+  if (meta._rafId && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(meta._rafId);
+    meta._rafId = null;
+  }
+
+  const durationMs = options.immediate ? 0 : (options.durationMs ?? 220);
+  if (durationMs <= 0 || typeof requestAnimationFrame !== 'function') {
+    doorPivotGroup.rotation.y = targetAngle;
+    options.onFrame?.(doorPivotGroup, nextOpen);
+    options.onComplete?.(doorPivotGroup, nextOpen);
+    return nextOpen;
+  }
+
+  const startAngle = doorPivotGroup.rotation.y;
+  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const step = now => {
+    const tNow = typeof now === 'number' ? now : (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const rawT = Math.min(1, Math.max(0, (tNow - startTime) / durationMs));
+    const ease = 1 - Math.pow(1 - rawT, 3);
+    doorPivotGroup.rotation.y = startAngle + (targetAngle - startAngle) * ease;
+    options.onFrame?.(doorPivotGroup, nextOpen);
+    if (rawT < 1) {
+      meta._rafId = requestAnimationFrame(step);
+    } else {
+      meta._rafId = null;
+      doorPivotGroup.rotation.y = targetAngle;
+      options.onComplete?.(doorPivotGroup, nextOpen);
+    }
+  };
+  meta._rafId = requestAnimationFrame(step);
+  return nextOpen;
+}
+
+function openingSignature(op, house, preset) {
+  const type = resolveOpeningType(op, preset);
+  const style = resolveOpeningStyle(op, house, preset);
+  const dims = resolveOpeningDims(op, preset);
+  const desc = resolveOpeningDescriptor(op, house, preset);
+  return JSON.stringify({ id: op.id, type, style, dims, desc });
+}
+
+function computeWallPresetScope(wall, house, preset, comparePreset, presetSide, explicitScope) {
+  if (explicitScope === 'A' || explicitScope === 'B' || explicitScope === 'both') {
+    return explicitScope;
+  }
+  if (!comparePreset || comparePreset === preset) {
+    return comparePreset ? 'both' : null;
+  }
+  const activeA = !wall.presetOnly || wall.presetOnly === preset;
+  const activeB = !wall.presetOnly || wall.presetOnly === comparePreset;
+  if (activeA !== activeB) {
+    return activeA ? (presetSide === 'B' ? 'B' : 'A') : 'B';
+  }
+  if (isWallRemovedInPreset(wall, preset) !== isWallRemovedInPreset(wall, comparePreset)) {
+    return presetSide === 'B' ? 'B' : 'A';
+  }
+  const matsA = resolveWallMaterials(wall, house, preset);
+  const matsB = resolveWallMaterials(wall, house, comparePreset);
+  if (matsA.matA !== matsB.matA || matsA.matB !== matsB.matB) {
+    return presetSide === 'B' ? 'B' : 'A';
+  }
+  const opsA = (wall.openings || []).filter(o => isOpeningActiveInPreset(o, preset));
+  const opsB = (wall.openings || []).filter(o => isOpeningActiveInPreset(o, comparePreset));
+  if (opsA.length !== opsB.length) {
+    return presetSide === 'B' ? 'B' : 'A';
+  }
+  for (let i = 0; i < opsA.length; i++) {
+    if (openingSignature(opsA[i], house, preset) !== openingSignature(opsB[i], house, comparePreset)) {
+      return presetSide === 'B' ? 'B' : 'A';
+    }
+  }
+  const nichesA = (wall.niches || []).filter(n => !n.presetOnly || n.presetOnly === preset);
+  const nichesB = (wall.niches || []).filter(n => !n.presetOnly || n.presetOnly === comparePreset);
+  if (nichesA.length !== nichesB.length || nichesA.some((n, i) => n.id !== nichesB[i]?.id)) {
+    return presetSide === 'B' ? 'B' : 'A';
+  }
+  return 'both';
+}
+
 function getOpeningArchRise(op, style, desc) {
   if (desc?.archRise > 0.01) return desc.archRise;
   if (op.archRise !== undefined) return op.archRise;
@@ -614,20 +815,24 @@ function getOpeningArchRise(op, style, desc) {
   return 0;
 }
 
-function createDoorPivot({ wallId, openingId, hingeX, hingeZ, hingeSide, initialAngle, alwaysPassable }) {
+function createDoorPivot({ wallId, openingId, parentOpeningId, hingeX, hingeZ, hingeSide, initialAngle, alwaysPassable, isOpen: explicitOpen }) {
   const pivot = new THREE.Group();
-  const isOpen = Math.abs(initialAngle || 0) > 0.05;
   const defaultOpenAngle = hingeSide === 'right' ? Math.PI * 0.5 : -Math.PI * 0.5;
+  const hasInitialAngle = Math.abs(initialAngle || 0) > 0.05;
+  const isAlways = Boolean(alwaysPassable);
+  const isOpen = explicitOpen !== undefined ? Boolean(explicitOpen) : (isAlways || hasInitialAngle);
+  const effectiveAngle = hasInitialAngle ? initialAngle : (isOpen && !isAlways ? defaultOpenAngle : 0);
   pivot.position.set(hingeX, 0, hingeZ);
-  pivot.rotation.y = initialAngle || 0;
+  pivot.rotation.y = effectiveAngle;
   pivot.userData.isInteractiveDoor = true;
   pivot.userData.interactiveDoor = {
     wallId,
     openingId,
+    parentOpeningId: parentOpeningId || openingId,
     baseAngle: 0,
-    openAngle: isOpen ? initialAngle : defaultOpenAngle,
+    openAngle: hasInitialAngle ? initialAngle : defaultOpenAngle,
     isOpen,
-    alwaysPassable: Boolean(alwaysPassable)
+    alwaysPassable: isAlways
   };
   return pivot;
 }
@@ -670,14 +875,18 @@ export function buildWallMesh(wall, floorData, context) {
 
   // Tiny 2mm height offset for N-S walls eliminates corner top-cap z-fighting in 3D dollhouse mode
   const isNorthSouth = Math.abs(dz) > Math.abs(dx);
-  const baseH = wall.height ?? floorData.ceilingHeight;
+  const wallScOv =
+    preset && wall.presetOverrides && Object.hasOwn(wall.presetOverrides, preset)
+      ? wall.presetOverrides[preset]
+      : null;
+  const baseH = wallScOv?.height ?? wall.height ?? floorData.ceilingHeight;
   const h = baseH - (isNorthSouth ? 0.002 : 0);
   const y0 = wall.unitElevation ?? floorData.elevation;
   const thickness = wall.thickness || 0.14;
   const halfT = thickness / 2;
   const angle = Math.atan2(dz, dx);
 
-  const openings = (wall.openings || []).filter(op => !op.presetOnly || op.presetOnly === preset);
+  const openings = (wall.openings || []).filter(op => isOpeningActiveInPreset(op, preset));
   const niches = (wall.niches || []).filter(n => !n.presetOnly || n.presetOnly === preset);
 
   // Separate floor-level openings (doors & passages) from elevated openings (windows)
@@ -698,12 +907,27 @@ export function buildWallMesh(wall, floorData, context) {
     if (xEnd - xStart <= 0.08 || yTop - yBottom <= 0.1) continue;
 
     const archRise = getOpeningArchRise(op, style, desc);
+    const alwaysPassable = isOpeningAlwaysPassable(op, opType, style, desc);
+    const isOpen = alwaysPassable || Boolean(op.isOpen ?? desc.isOpen) || Math.abs(desc.leafA?.openAngle ?? desc.openAngle ?? 0) > 0.25;
     if (yBottom <= 0.02) {
       floorOpenings.push({ xStart, xEnd, yTop, archRise });
     } else {
       windowOpenings.push({ xStart, xEnd, yBottom, yTop, archRise });
     }
-    openingEntries.push({ op, opType, dims, style, desc, xStart, xEnd, yBottom, yTop, archRise });
+    openingEntries.push({
+      op,
+      opType,
+      dims,
+      style,
+      desc,
+      xStart,
+      xEnd,
+      yBottom,
+      yTop,
+      archRise,
+      alwaysPassable,
+      isOpen
+    });
   }
 
   // Per-side recessed niches carve only Side A or Side B half-slab, leaving opposite side solid
@@ -734,7 +958,7 @@ export function buildWallMesh(wall, floorData, context) {
   }
 
   const isSelected = selectedWallId === wall.id && (context.allowSelectionHighlight ?? true);
-  const isRemoved = !!wall.removed;
+  const isRemoved = isWallRemovedInPreset(wall, preset);
   const { matA: matAKey, matB: matBKey } = resolveWallMaterials(wall, house, preset);
 
   const mA = isRemoved
@@ -939,7 +1163,10 @@ export function buildWallMesh(wall, floorData, context) {
       const cx = dims.offset + ow / 2;
       const frameT = thickness + 0.032;
       const archRise = oe.archRise;
-      const hasCustomDescriptor = Boolean(op.descriptor || (preset !== 'current' && op.desiredDescriptor));
+      const scDesc = getOpeningPresetOverride(op, preset)?.descriptor;
+      const hasCustomDescriptor = Boolean(
+        op.descriptor || (preset !== 'current' && op.desiredDescriptor) || scDesc
+      );
 
       // Frameless passage (Desired renovation): clean plastered drywall opening with NO wooden doorframe or door leaf
       if (desc.frameless) {
@@ -1972,6 +2199,7 @@ export function buildWallMesh(wall, floorData, context) {
               style === 'flush_white_left_handle' ||
               op.descriptor ||
               (preset !== 'current' && op.desiredDescriptor) ||
+              scDesc ||
               op.handleSide ||
               leafSpec?.handleSide;
             if (wantsHandle) {
@@ -1998,10 +2226,34 @@ export function buildWallMesh(wall, floorData, context) {
             const leafBCx = hingeSideB === 'right' ? rightLeafCx : leftLeafCx;
             const leafACx = aOnRight ? rightLeafCx : leftLeafCx;
 
-            buildGenericDoorLeaf(desc.leafA, `${op.id}_A`, leafACx, singleLeafW, hingeX, hingeSide, true);
-            buildGenericDoorLeaf(desc.leafB, `${op.id}_B`, leafBCx, singleLeafW, hingeXB, hingeSideB, false);
+            buildGenericDoorLeaf(
+              { ...desc.leafA, alwaysPassable: oe.alwaysPassable },
+              `${op.id}_A`,
+              leafACx,
+              singleLeafW,
+              hingeX,
+              hingeSide,
+              true
+            );
+            buildGenericDoorLeaf(
+              { ...desc.leafB, alwaysPassable: desc.leafB?.alwaysPassable ?? oe.alwaysPassable },
+              `${op.id}_B`,
+              leafBCx,
+              singleLeafW,
+              hingeXB,
+              hingeSideB,
+              false
+            );
           } else {
-            buildGenericDoorLeaf(desc.leafA, op.id, cx, singleLeafW, hingeX, hingeSide, true);
+            buildGenericDoorLeaf(
+              { ...desc.leafA, alwaysPassable: oe.alwaysPassable },
+              op.id,
+              cx,
+              singleLeafW,
+              hingeX,
+              hingeSide,
+              true
+            );
           }
 
           if (desc.bovenkast) {
@@ -2075,6 +2327,7 @@ export function buildWallMesh(wall, floorData, context) {
         leftLeaf.userData.interactiveDoor = {
           wallId: wall.id,
           openingId: `${op.id}_L`,
+          parentOpeningId: op.id,
           baseAngle: 0,
           openAngle: leftAngle,
           isOpen: Math.abs(leftAngle) > 0.05,
@@ -2089,6 +2342,7 @@ export function buildWallMesh(wall, floorData, context) {
         rightLeaf.userData.interactiveDoor = {
           wallId: wall.id,
           openingId: `${op.id}_R`,
+          parentOpeningId: op.id,
           baseAngle: 0,
           openAngle: -Math.PI * 0.42,
           isOpen: Math.abs(rightAngle) > 0.05,
@@ -2124,34 +2378,67 @@ export function buildWallMesh(wall, floorData, context) {
       }
     }
 
-    // Build 2D collision segments (split wall around doors & passages so Walk mode flows through)
-    const passable = openings
-      .map(o => ({ type: resolveOpeningType(o, preset), ...resolveOpeningDims(o, preset) }))
-      .filter(o => o.type === 'door' || o.type === 'passage')
+    // Build 2D collision segments (solid wall spans + dynamic door/passage spans)
+    const passable = openingEntries
+      .filter(oe => oe.opType === 'door' || oe.opType === 'passage')
+      .map(oe => ({
+        id: oe.op.id,
+        type: oe.opType,
+        offset: oe.dims.offset,
+        width: oe.dims.width,
+        alwaysPassable: oe.alwaysPassable,
+        passable: oe.alwaysPassable || oe.isOpen
+      }))
       .sort((a, b) => a.offset - b.offset);
 
     let cursor = 0;
     const ux = dx / len;
     const uz = dz / len;
-    const pushSeg = (a, b) => {
+    const pushSeg = (a, b, doorMeta = null) => {
       if (b - a < 0.08) return;
-      collisionSegments.push({
+      const seg = {
         floor: wall.floor,
         x1: wall.x1 + ux * a,
         z1: wall.z1 + uz * a,
         x2: wall.x1 + ux * b,
         z2: wall.z1 + uz * b
-      });
+      };
+      if (doorMeta) {
+        seg.wallId = wall.id;
+        seg.openingId = doorMeta.id;
+        seg.passable = Boolean(doorMeta.passable);
+        seg.alwaysPassable = Boolean(doorMeta.alwaysPassable);
+      }
+      collisionSegments.push(seg);
     };
 
     for (const p of passable) {
       pushSeg(cursor, p.offset);
-      cursor = p.offset + p.width;
+      pushSeg(p.offset, p.offset + p.width, p);
+      cursor = Math.max(cursor, p.offset + p.width);
     }
     pushSeg(cursor, len);
   }
 
   group.position.set(wall.x1, y0, wall.z1);
   group.rotation.y = -angle;
+
+  const presetScope = computeWallPresetScope(
+    wall,
+    house,
+    preset,
+    context.comparePreset,
+    context.presetSide,
+    context.presetScope
+  );
+  if (presetScope) {
+    group.userData.presetScope = presetScope;
+    group.traverse(obj => {
+      if (obj.isMesh || obj.isInstancedMesh) {
+        obj.userData.presetScope = presetScope;
+      }
+    });
+  }
+
   return group;
 }

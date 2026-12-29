@@ -6,7 +6,21 @@ import { isPrimitiveKind, renderPrimitive2D } from '../scene/primitives/index.js
  */
 
 function isActiveInPreset(item, preset) {
-  return !item.presetOnly || item.presetOnly === preset;
+  if (!item) return false;
+  if (item.presetOnly && item.presetOnly !== preset) return false;
+  if (item.removed) return false;
+  if (preset && Array.isArray(item.removedInScenarios) && item.removedInScenarios.includes(preset)) {
+    return false;
+  }
+  if (
+    preset &&
+    item.presetOverrides &&
+    Object.hasOwn(item.presetOverrides, preset) &&
+    item.presetOverrides[preset]?.removed
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function safeNum(v, fallback = 0) {
@@ -239,7 +253,33 @@ function renderStairs2D(stairs, fid, preset, tx, ty, scale) {
   return out;
 }
 
-function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
+function isFixtureVisibleInPreset(item, preset) {
+  if (!isActiveInPreset(item, preset)) return false;
+  if (Array.isArray(item.hiddenInScenarios) && item.hiddenInScenarios.includes(preset)) return false;
+  if (item.fixtureOverrides?.[preset]?.hidden === true) return false;
+  return true;
+}
+
+function resolveFixtureForPlan(f, preset) {
+  const ov = f?.fixtureOverrides?.[preset];
+  if (!ov || typeof ov !== 'object') return f;
+  const next = { ...f };
+  if (Array.isArray(ov.pos) && ov.pos.length >= 2) {
+    next.pos = [ov.pos[0], ov.pos[1]];
+    if (f.plan) {
+      next.plan = { ...f.plan, pos: [ov.pos[0], ov.pos[1]] };
+    }
+  }
+  if (Number.isFinite(ov.rotY)) next.rotY = ov.rotY;
+  if (Number.isFinite(ov.yOffset)) next.yOffset = ov.yOffset;
+  if (typeof ov.mat === 'string' && ov.mat.trim()) {
+    next.material = ov.mat;
+    next.materialByPreset = { ...(f.materialByPreset || {}), [preset]: ov.mat };
+  }
+  return next;
+}
+
+function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale, selectedFixtureId = null) {
   const plantIcon = (px, pz, r = 0.22) => {
     const cx = tx(px);
     const cy = ty(pz);
@@ -264,15 +304,22 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
   };
 
   let out = '';
-  for (const f of (fixtures || []).filter(item => item.floor === fid && isActiveInPreset(item, preset))) {
+  for (const rawFx of (fixtures || []).filter(item => item.floor === fid && isFixtureVisibleInPreset(item, preset))) {
+    const f = resolveFixtureForPlan(rawFx, preset);
     const plan = f.plan;
     if (!plan || !plan.show || plan.show === 'none') continue;
     if (plan.show === 'furniture' && !showFurniture) continue;
 
+    const isSelFx = Boolean(selectedFixtureId && f.id === selectedFixtureId);
+    const fxCls = isSelFx ? 'fixture-svg selected' : 'fixture-svg';
+    const fxIdAttr = escapeXml(f.id || '');
+    const wrapFixture = itemSvg =>
+      itemSvg ? `<g class="${fxCls}" data-fixture-id="${fxIdAttr}">${itemSvg}</g>` : '';
+
     if (isPrimitiveKind(f.kind)) {
       const primSvg = renderPrimitive2D(f, tx, ty, scale, svgHelpers);
       if (primSvg) {
-        out += primSvg;
+        out += wrapFixture(primSvg);
         continue;
       }
     }
@@ -283,6 +330,7 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
     const pd = safePosNum(plan.size ? plan.size[1] : f.size?.[2], 0);
     const x0 = px - pw / 2;
     const z0 = pz - pd / 2;
+    let itemOut = '';
 
     switch (plan.icon) {
       case 'rect':
@@ -293,10 +341,10 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         const rxVal = Number(plan.rx !== undefined ? plan.rx : plan.icon === 'rounded_rect' ? 2 : 0) || 0;
         const rxAttr = rxVal ? ` rx="${rxVal}"` : '';
         const dashAttr = plan.dash ? ` stroke-dasharray="${sanitizeSvgDash(plan.dash)}"` : '';
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}"${rxAttr} fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dashAttr}/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}"${rxAttr} fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dashAttr}/>`;
         if (plan.label) {
           const fs = Number(plan.labelSize || 8.5) || 8.5;
-          out += `<text x="${tx(px)}" y="${ty(pz) + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${stroke}">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px)}" y="${ty(pz) + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${stroke}">${escapeXml(plan.label)}</text>`;
         }
         break;
       }
@@ -305,62 +353,62 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         const fill = sanitizeSvgPaint(plan.fill, '#fff');
         const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
-        out += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        itemOut += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         if (plan.label) {
           const fs = Number(plan.labelSize || 8.5) || 8.5;
-          out += `<text x="${tx(px)}" y="${ty(pz) + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${stroke}">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px)}" y="${ty(pz) + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${stroke}">${escapeXml(plan.label)}</text>`;
         }
         break;
       }
       case 'plant':
-        out += plantIcon(px, pz, plan.radius || 0.22);
+        itemOut += plantIcon(px, pz, plan.radius || 0.22);
         break;
       case 'wc': {
         const deg = f.rotY ? Math.round((-f.rotY * 180) / Math.PI) : 0;
         const rotAttr = deg ? ` transform="rotate(${deg} ${tx(px)} ${ty(pz)})"` : '';
-        out += `<g${rotAttr}>`;
-        out += `<rect x="${tx(px - 0.19)}" y="${ty(pz + 0.14)}" width="${0.38 * scale}" height="${0.16 * scale}" rx="2" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
-        out += `<ellipse cx="${tx(px)}" cy="${ty(pz - 0.06)}" rx="${0.18 * scale}" ry="${0.22 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
-        out += '</g>';
+        itemOut += `<g${rotAttr}>`;
+        itemOut += `<rect x="${tx(px - 0.19)}" y="${ty(pz + 0.14)}" width="${0.38 * scale}" height="${0.16 * scale}" rx="2" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
+        itemOut += `<ellipse cx="${tx(px)}" cy="${ty(pz - 0.06)}" rx="${0.18 * scale}" ry="${0.22 * scale}" fill="#fff" stroke="#475569" stroke-width="1.1"/>`;
+        itemOut += '</g>';
         break;
       }
       case 'bathtub':
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="5" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
-        out += `<rect x="${tx(x0 + 0.08)}" y="${ty(z0 + 0.07)}" width="${Math.max(0.1, pw - 0.16) * scale}" height="${Math.max(0.1, pd - 0.14) * scale}" rx="12" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
-        out += `<circle cx="${tx(x0 + 0.23)}" cy="${ty(pz)}" r="2.8" fill="#94a3b8"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="5" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
+        itemOut += `<rect x="${tx(x0 + 0.08)}" y="${ty(z0 + 0.07)}" width="${Math.max(0.1, pw - 0.16) * scale}" height="${Math.max(0.1, pd - 0.14) * scale}" rx="12" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+        itemOut += `<circle cx="${tx(x0 + 0.23)}" cy="${ty(pz)}" r="2.8" fill="#94a3b8"/>`;
         break;
       case 'vanity_oval':
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
-        out += `<ellipse cx="${tx(px - 0.01)}" cy="${ty(pz)}" rx="${pw * 0.3 * scale}" ry="${pd * 0.22 * scale}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+        itemOut += `<ellipse cx="${tx(px - 0.01)}" cy="${ty(pz)}" rx="${pw * 0.3 * scale}" ry="${pd * 0.22 * scale}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>`;
         break;
       case 'vanity_rect': {
         const fill = sanitizeSvgPaint(plan.fill, '#fef3c7');
         const stroke = sanitizeSvgPaint(plan.stroke, '#92400e');
         const sw = Number(plan.strokeWidth ?? 1.2) || 1.2;
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-        out += `<rect x="${tx(x0 + pw * 0.17)}" y="${ty(z0 + pd * 0.17)}" width="${pw * 0.62 * scale}" height="${pd * 0.65 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        itemOut += `<rect x="${tx(x0 + pw * 0.17)}" y="${ty(z0 + pd * 0.17)}" width="${pw * 0.62 * scale}" height="${pd * 0.65 * scale}" rx="4" fill="#fff" stroke="#64748b" stroke-width="1"/>`;
         break;
       }
       case 'quarter_shower': {
         const arcCenter = f.params?.arcCenter || [px + pw / 2, pz + pd / 2];
         const r = f.params?.radius || 0.88;
         const [cx, cz] = arcCenter;
-        out += `<path d="M ${tx(cx)} ${ty(cz - r)} A ${r * scale} ${r * scale} 0 0 0 ${tx(cx - r)} ${ty(cz)} L ${tx(cx)} ${ty(cz)} Z" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
-        out += `<circle cx="${tx(cx - r * 0.28)}" cy="${ty(cz - r * 0.35)}" r="2.8" fill="#94a3b8"/>`;
+        itemOut += `<path d="M ${tx(cx)} ${ty(cz - r)} A ${r * scale} ${r * scale} 0 0 0 ${tx(cx - r)} ${ty(cz)} L ${tx(cx)} ${ty(cz)} Z" fill="#fff" stroke="#64748b" stroke-width="1.3"/>`;
+        itemOut += `<circle cx="${tx(cx - r * 0.28)}" cy="${ty(cz - r * 0.35)}" r="2.8" fill="#94a3b8"/>`;
         break;
       }
       case 'linear_drain':
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>`;
         if (plan.label) {
-          out += `<text x="${tx(px - 0.44)}" y="${ty(pz + 0.04)}" text-anchor="middle" font-size="8" fill="#475569">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px - 0.44)}" y="${ty(pz + 0.04)}" text-anchor="middle" font-size="8" fill="#475569">${escapeXml(plan.label)}</text>`;
         }
         break;
       case 'washer_dryer': {
         const drumR = Math.min(pw, pd) * 0.31;
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="3" fill="#fff" stroke="#475569" stroke-width="1.3"/>`;
-        out += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${drumR * scale}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="3" fill="#fff" stroke="#475569" stroke-width="1.3"/>`;
+        itemOut += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${drumR * scale}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
         if (plan.label) {
-          out += `<text x="${tx(px)}" y="${ty(pz) + 3}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px)}" y="${ty(pz) + 3}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${escapeXml(plan.label)}</text>`;
         }
         break;
       }
@@ -368,8 +416,8 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         const fill = sanitizeSvgPaint(plan.fill, '#dbeafe');
         const stroke = sanitizeSvgPaint(plan.stroke, '#1e3a8a');
         const sw = Number(plan.strokeWidth ?? 1.1) || 1.1;
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-        out += `<rect x="${tx(x0 + 0.03)}" y="${ty(z0 + 0.11)}" width="${0.36 * scale}" height="${0.3 * scale}" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        itemOut += `<rect x="${tx(x0 + 0.03)}" y="${ty(z0 + 0.11)}" width="${0.36 * scale}" height="${0.3 * scale}" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1"/>`;
         const hobOffsets = [
           [x0 + pw * 0.6, z0 + pd * 0.33],
           [x0 + pw * 0.81, z0 + pd * 0.33],
@@ -377,7 +425,7 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
           [x0 + pw * 0.81, z0 + pd * 0.66]
         ];
         for (const [bx, bz] of hobOffsets) {
-          out += `<circle cx="${tx(bx)}" cy="${ty(bz)}" r="${0.065 * scale}" fill="none" stroke="#1e293b" stroke-width="1.1"/>`;
+          itemOut += `<circle cx="${tx(bx)}" cy="${ty(bz)}" r="${0.065 * scale}" fill="none" stroke="#1e293b" stroke-width="1.1"/>`;
         }
         break;
       }
@@ -386,55 +434,57 @@ function renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale) {
         const stroke = sanitizeSvgPaint(plan.stroke, '#78350f');
         const sw = Number(plan.strokeWidth ?? 1.2) || 1.2;
         const rx = Number(plan.rx ?? 4) || 0;
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
         for (const frac of [1 / 3, 2 / 3]) {
           const sx = tx(x0 + pw * frac);
-          out += `<line x1="${sx}" y1="${ty(z0 + 0.04)}" x2="${sx}" y2="${ty(z0 + pd - 0.04)}" stroke="#b45309" stroke-width="0.9"/>`;
+          itemOut += `<line x1="${sx}" y1="${ty(z0 + 0.04)}" x2="${sx}" y2="${ty(z0 + pd - 0.04)}" stroke="#b45309" stroke-width="0.9"/>`;
         }
         break;
       }
       case 'spa': {
         const r = plan.radius ?? f.params?.radius ?? 0.74;
-        out += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * scale}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
-        out += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * 0.78 * scale}" fill="none" stroke="#60a5fa" stroke-width="1.1"/>`;
+        itemOut += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * scale}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>`;
+        itemOut += `<circle cx="${tx(px)}" cy="${ty(pz)}" r="${r * 0.78 * scale}" fill="none" stroke="#60a5fa" stroke-width="1.1"/>`;
         if (plan.label) {
-          out += `<text x="${tx(px)}" y="${ty(pz) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px)}" y="${ty(pz) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">${escapeXml(plan.label)}</text>`;
         }
         break;
       }
       case 'bed': {
         const headSouth = f.params?.headSide !== 'north';
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="4" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" rx="4" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
         const blanketZ = headSouth ? z0 + pd * 0.65 : z0 + pd * 0.35;
-        out += `<line x1="${tx(x0)}" y1="${ty(blanketZ)}" x2="${tx(x0 + pw)}" y2="${ty(blanketZ)}" stroke="#94a3b8" stroke-width="1.1"/>`;
+        itemOut += `<line x1="${tx(x0)}" y1="${ty(blanketZ)}" x2="${tx(x0 + pw)}" y2="${ty(blanketZ)}" stroke="#94a3b8" stroke-width="1.1"/>`;
         const pilW = pw * 0.71;
         const pilH = Math.min(0.34, pd * 0.18);
         const pilZ = headSouth ? z0 + pd - pilH - 0.05 : z0 + 0.05;
-        out += `<rect x="${tx(px - pilW / 2)}" y="${ty(pilZ)}" width="${pilW * scale}" height="${pilH * scale}" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>`;
+        itemOut += `<rect x="${tx(px - pilW / 2)}" y="${ty(pilZ)}" width="${pilW * scale}" height="${pilH * scale}" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>`;
         break;
       }
       case 'desk_triple_monitor': {
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="#fff" stroke="#64748b" stroke-width="1.2"/>`;
         const zEdge = z0 + pd - 0.18;
         const zMid = z0 + pd - 0.12;
-        out += `<line x1="${tx(x0 + 0.11)}" y1="${ty(zEdge)}" x2="${tx(x0 + 0.48)}" y2="${ty(zMid - 0.03)}" stroke="#0f172a" stroke-width="2.2"/>`;
-        out += `<line x1="${tx(x0 + 0.51)}" y1="${ty(zMid)}" x2="${tx(x0 + 0.93)}" y2="${ty(zMid)}" stroke="#0f172a" stroke-width="2.2"/>`;
-        out += `<line x1="${tx(x0 + 0.96)}" y1="${ty(zMid - 0.03)}" x2="${tx(x0 + 1.33)}" y2="${ty(zEdge)}" stroke="#0f172a" stroke-width="2.2"/>`;
+        itemOut += `<line x1="${tx(x0 + 0.11)}" y1="${ty(zEdge)}" x2="${tx(x0 + 0.48)}" y2="${ty(zMid - 0.03)}" stroke="#0f172a" stroke-width="2.2"/>`;
+        itemOut += `<line x1="${tx(x0 + 0.51)}" y1="${ty(zMid)}" x2="${tx(x0 + 0.93)}" y2="${ty(zMid)}" stroke="#0f172a" stroke-width="2.2"/>`;
+        itemOut += `<line x1="${tx(x0 + 0.96)}" y1="${ty(zMid - 0.03)}" x2="${tx(x0 + 1.33)}" y2="${ty(zEdge)}" stroke="#0f172a" stroke-width="2.2"/>`;
         break;
       }
       case 'dashed_hatch': {
         const stroke = sanitizeSvgPaint(plan.stroke, '#475569');
         const sw = Number(plan.strokeWidth ?? 1.5) || 1.5;
         const dash = sanitizeSvgDash(plan.dash, '6 4');
-        out += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
+        itemOut += `<rect x="${tx(x0)}" y="${ty(z0)}" width="${pw * scale}" height="${pd * scale}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
         if (plan.label) {
-          out += `<text x="${tx(px)}" y="${ty(pz) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${escapeXml(plan.label)}</text>`;
+          itemOut += `<text x="${tx(px)}" y="${ty(pz) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${escapeXml(plan.label)}</text>`;
         }
         break;
       }
       default:
         break;
     }
+
+    out += wrapFixture(itemOut);
   }
   return out;
 }
@@ -486,14 +536,34 @@ export function updatePlanViewBox(svgEl, state) {
   return vb;
 }
 
-export function renderPlanSVG(svgEl, state) {
-  const { house, floor: fid, preset, activeUnit = 'all', selectedWallId, planPan, showFurniture, showDimensions, showLabels } = state;
+export function renderPlanSVG(svgEl, state, options = {}) {
+  const {
+    house,
+    floor: fid,
+    preset,
+    activeUnit = 'all',
+    selectedWallId,
+    selectedFixtureId = null,
+    planPan,
+    showFurniture,
+    showDimensions,
+    showLabels
+  } = state;
+  const activePreset = options?.presetOverride ?? preset;
+  const rawGridId = typeof options?.gridId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(options.gridId)
+    ? options.gridId
+    : 'cad-grid';
+  const gridId = escapeXml(rawGridId);
+  const skipOverlayLayers = Boolean(options?.skipOverlayLayers);
+
   const floorData = house.floors.find(f => f.id === fid);
   if (!floorData) return;
 
   const matchesUnit = item => activeUnit === 'all' || !item.unitId || item.unitId === activeUnit;
   const rooms = (floorData.rooms || []).filter(matchesUnit);
-  const walls = (house.walls || []).filter(w => w.floor === fid && isActiveInPreset(w, preset) && matchesUnit(w));
+  const walls = (house.walls || []).filter(
+    w => w.floor === fid && (!w.presetOnly || w.presetOnly === activePreset) && matchesUnit(w)
+  );
   const stairs = (house.stairs || []).filter(matchesUnit);
   const fixtures = (house.fixtures || []).filter(matchesUnit);
 
@@ -518,16 +588,16 @@ export function renderPlanSVG(svgEl, state) {
 
   let out = `
     <defs>
-      <pattern id="cad-grid" width="${scale / 2}" height="${scale / 2}" patternUnits="userSpaceOnUse">
+      <pattern id="${gridId}" width="${scale / 2}" height="${scale / 2}" patternUnits="userSpaceOnUse">
         <path d="M ${scale / 2} 0 L 0 0 0 ${scale / 2}" fill="none" stroke="#eef2f6" stroke-width="1"/>
       </pattern>
     </defs>
-    <rect x="-1400" y="-1400" width="3800" height="3800" fill="url(#cad-grid)" />
+    <rect x="-1400" y="-1400" width="3800" height="3800" fill="url(#${gridId})" />
   `;
 
   // Room fills (reads room.planFill string or { current, desired } map)
   for (const r of rooms) {
-    const rawFill = typeof r.planFill === 'string' ? r.planFill : r.planFill?.[preset];
+    const rawFill = typeof r.planFill === 'string' ? r.planFill : r.planFill?.[activePreset];
     const fill = sanitizeSvgPaint(rawFill, '#faf8f3');
     if (r.polygon && r.polygon.length >= 3) {
       const pts = r.polygon.map(([px, pz]) => `${tx(px)},${ty(pz)}`).join(' ');
@@ -539,13 +609,13 @@ export function renderPlanSVG(svgEl, state) {
   }
 
   // Structural infills, dashed overlays, annotations
-  out += renderPlanOverlays(overlays, fid, preset, tx, ty, scale);
+  out += renderPlanOverlays(overlays, fid, activePreset, tx, ty, scale);
 
   // Parametric stairs schematic
-  out += renderStairs2D(stairs, fid, preset, tx, ty, scale);
+  out += renderStairs2D(stairs, fid, activePreset, tx, ty, scale);
 
   // Parametric fixtures & furniture icons (respects plan.show: 'always' | 'furniture')
-  out += renderFixtures2D(fixtures, fid, preset, showFurniture, tx, ty, scale);
+  out += renderFixtures2D(fixtures, fid, activePreset, showFurniture, tx, ty, scale, selectedFixtureId);
 
   // Walls + Openings (clickable)
   for (const w of walls) {
@@ -559,21 +629,34 @@ export function renderPlanSVG(svgEl, state) {
     const nx = -uz;
     const nz = ux;
     const isSel = selectedWallId === w.id;
+    const wallScOv =
+      activePreset && w.presetOverrides && Object.hasOwn(w.presetOverrides, activePreset)
+        ? w.presetOverrides[activePreset]
+        : null;
+    const isRemoved =
+      wallScOv && typeof wallScOv.removed === 'boolean'
+        ? wallScOv.removed
+        : Boolean(
+            w.removed ||
+            (Array.isArray(w.removedInScenarios) && w.removedInScenarios.includes(activePreset))
+          );
     const thickness = w.thickness || 0.14;
     const sw = Math.max(4, thickness * scale);
-    const baseStroke = w.removed ? '#fca5a5' : w.exterior ? '#0f172a' : '#334155';
+    const baseStroke = isRemoved ? '#fca5a5' : w.exterior ? '#0f172a' : '#334155';
     const stroke = isSel ? '#06b6d4' : baseStroke;
     const selClass = isSel ? ' selected' : '';
-    const dash = w.removed ? 'stroke-dasharray="6 5"' : '';
+    const dash = isRemoved ? 'stroke-dasharray="6 5"' : '';
 
     out += `<line class="wall-svg${selClass}" data-wall-id="${escapeXml(w.id)}" data-base-stroke="${baseStroke}" x1="${tx(w.x1)}" y1="${ty(w.z1)}" x2="${tx(w.x2)}" y2="${ty(w.z2)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="square" ${dash}/>`;
 
-    if (!w.removed) {
-      for (const op of (w.openings || []).filter(o => isActiveInPreset(o, preset))) {
-        const opType = preset === 'desired' && op.desiredType ? op.desiredType : op.type;
-        const opStyle = preset === 'desired' && op.desiredStyle ? op.desiredStyle : op.style;
-        const opOff = preset === 'desired' && op.desiredOffset !== undefined ? op.desiredOffset : op.offset;
-        const opW = preset === 'desired' && op.desiredWidth !== undefined ? op.desiredWidth : op.width;
+    if (!isRemoved) {
+      for (const op of (w.openings || []).filter(o => isActiveInPreset(o, activePreset))) {
+        const scOv = op.presetOverrides?.[activePreset];
+        const isDes = activePreset === 'desired';
+        const opType = scOv?.type || (isDes && op.desiredType ? op.desiredType : op.type);
+        const opStyle = scOv?.style || (isDes && op.desiredStyle ? op.desiredStyle : op.style);
+        const opOff = scOv?.offset !== undefined ? scOv.offset : (isDes && op.desiredOffset !== undefined ? op.desiredOffset : op.offset);
+        const opW = scOv?.width !== undefined ? scOv.width : (isDes && op.desiredWidth !== undefined ? op.desiredWidth : op.width);
         const ox1 = w.x1 + ux * opOff;
         const oz1 = w.z1 + uz * opOff;
         const ox2 = w.x1 + ux * (opOff + opW);
@@ -601,7 +684,7 @@ export function renderPlanSVG(svgEl, state) {
       }
 
       // Recessed half-depth wall niches (cutouts on Side A or Side B)
-      for (const n of (w.niches || []).filter(item => isActiveInPreset(item, preset))) {
+      for (const n of (w.niches || []).filter(item => isActiveInPreset(item, activePreset))) {
         const nx1 = w.x1 + ux * n.offset;
         const nz1 = w.z1 + uz * n.offset;
         const nx2 = w.x1 + ux * (n.offset + n.width);
@@ -685,6 +768,10 @@ export function renderPlanSVG(svgEl, state) {
         <text x="${scale * 2}" y="18" text-anchor="middle" font-size="9.5" fill="#475569">2m</text>
       </g>
     `;
+  }
+
+  if (!skipOverlayLayers) {
+    out += '<g id="plan-measure-layer" pointer-events="none"></g><g id="plan-pins-layer"></g>';
   }
 
   svgEl.innerHTML = out;

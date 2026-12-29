@@ -15,6 +15,45 @@
   <div id="viewport-3d"></div>
   <div id="viewport-plan" class="hidden">
     <svg id="plan-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg id="plan-svg-compare" class="plan-svg-compare hidden" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <!-- Before / After Wipe Comparison Overlay & Controls -->
+  <div id="wipe-overlay" class="wipe-overlay hidden" aria-hidden="true">
+    <div class="wipe-label wipe-label-a" id="wipe-label-a">Current</div>
+    <div class="wipe-label wipe-label-b" id="wipe-label-b">Desired</div>
+  </div>
+  <div id="wipe-handle" class="wipe-handle hidden" role="slider" aria-label="Before and After wipe slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+    <div class="wipe-grip">&#8644;</div>
+  </div>
+  <div id="before-after-bar" class="before-after-bar hidden">
+    <select id="ba-scenario-a" aria-label="Before scenario"></select>
+    <span class="ba-vs">vs</span>
+    <select id="ba-scenario-b" aria-label="After scenario"></select>
+    <button id="btn-ba-close" class="btn btn-sm" type="button">Exit Compare</button>
+  </div>
+
+  <!-- Spatial Pin Markers Layer -->
+  <div id="pin-markers-layer" class="pin-markers-layer"></div>
+
+  <!-- Interactive Metric Tape Measure Toolbar & Readout -->
+  <div id="measure-toolbar" class="measure-toolbar hidden">
+    <span id="measure-status">Tap 2 points to measure</span>
+    <button id="btn-measure-clear" class="btn btn-sm outline" type="button">Clear</button>
+    <button id="btn-measure-close" class="btn btn-sm" type="button">Done</button>
+  </div>
+  <div id="measure-readout" class="measure-readout hidden"></div>
+
+  <!-- Guided Presentation Tour Overlay -->
+  <div id="tour-card" class="tour-card hidden" aria-hidden="true"></div>
+
+  <!-- Collapsible Walk / Interior Mini-Map -->
+  <div id="walk-minimap" class="walk-minimap hidden" aria-hidden="true"></div>
+
+  <!-- Autosave Status Pill -->
+  <div id="autosave-status-pill" class="autosave-pill hidden">
+    <span>Unsaved edits</span>
+    <button id="btn-reset-autosave" class="btn btn-xs outline" type="button">Reset</button>
   </div>
 
   <!-- Top Navigation Bar -->
@@ -72,6 +111,14 @@
       <button class="btn" data-mode="exterior">Exterior</button>
       <div class="divider"></div>
       <button class="btn" id="btn-renovate">Renovate / Edit</button>
+    </div>
+
+    <div class="pill seg desktop-actions" id="desktop-tools-seg">
+      <button class="btn btn-sm" id="btn-before-after" type="button" title="Compare Scenarios">Compare</button>
+      <button class="btn btn-sm" id="btn-measure" type="button" title="Metric Tape Measure">Measure</button>
+      <button class="btn btn-sm" id="btn-tour" type="button" title="Guided Presentation Tour">Tour</button>
+      <button class="btn btn-sm" id="btn-pin-notes" type="button" title="Spatial Pin Notes">Pins</button>
+      <button class="btn btn-sm" id="btn-share-link" type="button" title="Share Deep Link">Share</button>
     </div>
   </header>
 
@@ -178,11 +225,26 @@
           <button id="sheet-btn-measure" class="sheet-action-btn" type="button">Measure</button>
           <button id="sheet-btn-tour" class="sheet-action-btn" type="button">Tour</button>
           <button id="sheet-btn-pin-notes" class="sheet-action-btn" type="button">Pin Notes</button>
+          <button id="sheet-btn-share-link" class="sheet-action-btn" type="button">Share Link</button>
           <button id="sheet-btn-renovate" class="sheet-action-btn accent" type="button">Renovate</button>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Phone / Desktop Pin Notes Panel -->
+  <aside id="pin-notes-panel" class="pin-notes-panel hidden" aria-hidden="true">
+    <div class="pin-panel-header">
+      <h3>Pin Notes</h3>
+      <button id="btn-close-pins" class="btn btn-sm outline" type="button">Close</button>
+    </div>
+    <div class="pin-panel-hint">Tap any wall, floor, or object in 3D/Plan to drop a numbered note pin.</div>
+    <div id="pin-notes-list" class="pin-notes-list"></div>
+    <div class="pin-panel-actions">
+      <button id="btn-copy-pin-prompt" class="btn btn-sm" type="button">Copy Gemini Prompt</button>
+      <button id="btn-clear-pins" class="btn btn-sm danger outline" type="button">Clear</button>
+    </div>
+  </aside>
 
   <!-- Walk Virtual Joystick -->
   <div id="joystick-zone"><div id="joystick-knob"></div></div>
@@ -226,15 +288,34 @@
       </div>
     </div>
     <div class="drawer-body">
+      <div class="section-box" id="scenario-controls">
+        <div class="section-title">Scenarios</div>
+        <div class="field-row">
+          <span>Active Scenario</span>
+          <select id="sel-studio-scenario" aria-label="Active Renovation Scenario"></select>
+        </div>
+        <div class="btn-group wrap">
+          <button class="btn btn-sm outline" id="btn-scenario-new" type="button">+ New</button>
+          <button class="btn btn-sm outline" id="btn-scenario-dup" type="button">Duplicate</button>
+          <button class="btn btn-sm outline" id="btn-scenario-rename" type="button">Rename</button>
+          <button class="btn btn-sm danger outline" id="btn-scenario-del" type="button">Delete</button>
+        </div>
+      </div>
+
+      <details class="section-box takeoff-panel" id="takeoff-panel" open>
+        <summary class="section-title takeoff-summary-toggle">Live m&sup2; Takeoff</summary>
+        <div id="takeoff-summary" class="takeoff-summary"></div>
+      </details>
+
       <div class="section-box">
         <div class="section-title">Floor Ceiling Heights</div>
         <div id="floor-ceilings-list" class="ceiling-grid openings-list"></div>
       </div>
 
       <div class="section-box" id="wall-editor-box">
-        <div class="section-title">Selected Wall</div>
+        <div class="section-title">Selection Editor</div>
         <div id="no-wall-msg" class="empty-msg">
-          Click any wall in <strong>Plan</strong> or <strong>3D</strong> mode to highlight it in cyan, slide it, remove/restore it, edit coordinates &amp; finishes, or add doors/windows/passages.
+          Click any wall or furniture item in <strong>Plan</strong> or <strong>3D</strong> mode to highlight and edit it, change finishes, or add doors/windows/passages.
         </div>
         <div id="wall-controls" class="wall-controls">
           <div class="field-row">
@@ -277,14 +358,73 @@
           </div>
           <div id="openings-list" class="openings-list"></div>
         </div>
+
+        <div id="fixture-controls" class="fixture-controls">
+          <div class="field-row">
+            <strong id="sel-fixture-name" class="wall-name"></strong>
+            <button class="btn btn-sm outline" id="btn-toggle-fixture-visible" type="button">Hide in Scenario</button>
+          </div>
+          <div class="field-row">
+            <span>Nudge X (m)</span>
+            <div class="btn-group">
+              <button class="btn btn-sm outline" id="btn-fx-x-m25" data-nudge-dx="-0.25" data-nudge-dz="0" type="button">&minus;.25</button>
+              <button class="btn btn-sm outline" id="btn-fx-x-m05" data-nudge-dx="-0.05" data-nudge-dz="0" type="button">&minus;.05</button>
+              <button class="btn btn-sm outline" id="btn-fx-x-p05" data-nudge-dx="0.05" data-nudge-dz="0" type="button">+.05</button>
+              <button class="btn btn-sm outline" id="btn-fx-x-p25" data-nudge-dx="0.25" data-nudge-dz="0" type="button">+.25</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span>Nudge Z (m)</span>
+            <div class="btn-group">
+              <button class="btn btn-sm outline" id="btn-fx-z-m25" data-nudge-dx="0" data-nudge-dz="-0.25" type="button">&minus;.25</button>
+              <button class="btn btn-sm outline" id="btn-fx-z-m05" data-nudge-dx="0" data-nudge-dz="-0.05" type="button">&minus;.05</button>
+              <button class="btn btn-sm outline" id="btn-fx-z-p05" data-nudge-dx="0" data-nudge-dz="0.05" type="button">+.05</button>
+              <button class="btn btn-sm outline" id="btn-fx-z-p25" data-nudge-dx="0" data-nudge-dz="0.25" type="button">+.25</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span>Rotate</span>
+            <div class="btn-group">
+              <button class="btn btn-sm outline" data-rot-deg="-90" type="button">&minus;90&deg;</button>
+              <button class="btn btn-sm outline" data-rot-deg="-15" type="button">&minus;15&deg;</button>
+              <button class="btn btn-sm outline" data-rot-deg="15" type="button">+15&deg;</button>
+              <button class="btn btn-sm outline" data-rot-deg="90" type="button">+90&deg;</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span>Finish</span>
+            <select id="sel-fixture-mat"></select>
+          </div>
+          <div class="btn-group wrap">
+            <button class="btn btn-sm danger outline" id="btn-delete-fixture" type="button">Delete Item</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box" id="add-fixture-box">
+        <div class="section-title">Add Furniture &amp; Fixtures</div>
+        <div class="field-row">
+          <select id="sel-add-fixture-kind" aria-label="Furniture Catalog Item">
+            <option value="sofa">Sofa</option>
+            <option value="dining_table">Dining Table</option>
+            <option value="bed">Bed</option>
+            <option value="desk">Desk</option>
+            <option value="cabinet">Cabinet</option>
+            <option value="plant">Plant</option>
+            <option value="radiator">Radiator</option>
+            <option value="lamp">Floor Lamp</option>
+          </select>
+          <button class="btn btn-sm outline" id="btn-add-fixture" type="button">+ Add Item</button>
+        </div>
       </div>
 
       <div class="section-box">
-        <div class="section-title">Snapshot &amp; JSON</div>
+        <div class="section-title">Snapshot &amp; Export</div>
         <div class="btn-group wrap">
-          <button class="btn btn-sm outline" id="btn-export-json">Export JSON</button>
-          <button class="btn btn-sm outline" id="btn-import-json">Import JSON</button>
-          <button class="btn btn-sm danger outline" id="btn-reset-house">Reset All</button>
+          <button class="btn btn-sm outline" id="btn-export-json" type="button">Export Snapshot JSON</button>
+          <button class="btn btn-sm outline" id="btn-copy-gemini-diff" type="button">Copy Changes for Gemini</button>
+          <button class="btn btn-sm outline" id="btn-import-json" type="button">Import JSON</button>
+          <button class="btn btn-sm danger outline" id="btn-reset-house" type="button">Reset All</button>
         </div>
         <input type="file" id="file-import-json" accept=".json" class="hidden-file-input" />
       </div>

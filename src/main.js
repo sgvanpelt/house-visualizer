@@ -6,14 +6,31 @@ import {
   composeEstate,
   ensureAllUnitsLoaded,
   ensureUnitLoaded,
+  estateManifest,
   getUnitCatalogEntry,
-  getUnitMeta
+  getUnitMeta,
+  UNIT_DATA
 } from './data/composeEstate.js';
 import * as proceduralMaterials from './materials/proceduralMaterials.js';
 import { buildHouseScene } from './scene/buildHouse.js';
+import { animateDoorToggle } from './scene/wallBuilder.js';
 import { createEnvironmentSystem } from './scene/environment.js';
 import { computePlanViewBox, renderPlanSVG, updatePlanViewBox } from './plan/svgRenderer.js';
-import { WalkController } from './walk/collision.js';
+import { sampleFloorElevationDetail, WalkController } from './walk/collision.js';
+import {
+  applyAutosavedUnitMerge,
+  createAutosaveController,
+  loadAutosaveSnapshot,
+  parseDeepLinkParams,
+  shareOrCopyLink,
+  syncDeepLinkUrl
+} from './utils/persistence.js';
+import { computeFloorAreaSqM } from './utils/takeoff.js';
+import { createBeforeAfterController } from './features/beforeAfter.js';
+import { createGuidedTourController } from './features/guidedTour.js';
+import { createTapeMeasureController } from './features/tapeMeasure.js';
+import { createPinNotesController } from './features/pinNotes.js';
+import { createMiniMapController, findRoomAtPoint } from './features/miniMap.js';
 
 const { getMaterial } = proceduralMaterials;
 
@@ -59,8 +76,35 @@ const state = {
   exteriorIdx: 0,
   renovateOpen: false,
   selectedWallId: null,
-  planPan: { x: 0, y: 0, zoom: 1.0 }
+  selectedFixtureId: null,
+  planPan: { x: 0, y: 0, zoom: 1.0 },
+  beforeAfter: {
+    enabled: false,
+    scenarioA: 'current',
+    scenarioB: 'desired',
+    splitRatio: 0.5
+  },
+  measureActive: false,
+  pinModeActive: false,
+  tourActive: false,
+  openDoors: new Map()
 };
+
+let appBooted = false;
+const initialSearchParams = new URLSearchParams(window.location.search);
+const initialDeepLink = parseDeepLinkParams(window.location.search);
+const explicitResetRequested = initialSearchParams.get('reset') === '1';
+const initialAutosave = !explicitResetRequested ? loadAutosaveSnapshot() : null;
+
+if (initialAutosave?.house) {
+  state.house = initialAutosave.house;
+  const presets = state.house.renovationPresets || {};
+  if (initialAutosave.scenario && Object.hasOwn(presets, initialAutosave.scenario)) {
+    state.preset = initialAutosave.scenario;
+  } else if (state.house.activePreset && Object.hasOwn(presets, state.house.activePreset)) {
+    state.preset = state.house.activePreset;
+  }
+}
 
 // =========================================================================
 // 2. THREE.JS RENDERER, SCENE, CAMERA, ORBIT CONTROLS & ON-DEMAND SCHEDULER
@@ -244,6 +288,8 @@ let builtScene = {
   roofGroup: null,
   wallHitMeshes: [],
   wallSelectionMap: null,
+  fixtureSelectionMap: null,
+  interactiveDoors: null,
   collisionSegments: [],
   interiorLights: [],
   exteriorLights: [],
@@ -251,13 +297,79 @@ let builtScene = {
 };
 
 // =========================================================================
-// 3. WALK CONTROLLER & LAZY RENOVATION STUDIO
+// 3. WALK CONTROLLER, PERSISTENCE, PHASE 4 FEATURES & LAZY STUDIO
 // =========================================================================
+const autosaveStatusPill = document.getElementById('autosave-status-pill');
+
+let pinNotesController = null;
+let miniMapController = null;
+
+function updateAutosavePill(forceVisible = false) {
+  if (!autosaveStatusPill) return;
+  const dirty =
+    forceVisible || autosaveController.hasUnsavedChanges(state.house, houseDataBaseline);
+  autosaveStatusPill.classList.toggle('hidden', !dirty);
+}
+
+const autosaveController = createAutosaveController({
+  delayMs: 500,
+  onStatusChange: status => {
+    if (status === 'cleared') {
+      autosaveStatusPill?.classList.add('hidden');
+    } else if (status === 'saving') {
+      updateAutosavePill(true);
+    } else if (status === 'saved') {
+      updateAutosavePill(false);
+    }
+  }
+});
+
+if (explicitResetRequested) {
+  autosaveController.clearAutosave();
+} else if (initialAutosave?.house) {
+  updateAutosavePill(true);
+}
+
+function scheduleAutosave() {
+  autosaveController.scheduleSave({
+    house: state.house,
+    scenario: state.preset,
+    pins: pinNotesController?.getPins() || []
+  });
+}
+
+function syncDeepLinkFromState() {
+  if (!appBooted) return;
+  const camPreset =
+    state.mode === 'interior' || state.mode === 'walk'
+      ? (state.house.cameraPresets || [])[state.interiorIdx]?.id ?? state.interiorIdx
+      : null;
+  syncDeepLinkUrl({
+    unit: state.activeUnit,
+    mode: state.mode,
+    floor: state.floor,
+    scenario: state.preset,
+    cam: camPreset
+  });
+}
+
 const walkController = new WalkController({
   camera,
   getFloor: () => state.floor,
   getMode: () => state.mode,
   getCollisionSegments: () => builtScene.collisionSegments,
+  getHouse: () => state.house,
+  getActiveUnit: () => state.activeUnit,
+  onFloorChange: newFloorId => {
+    if (!newFloorId || newFloorId === state.floor) return;
+    state.floor = newFloorId;
+    updateFloorButtons();
+    applyVisibilityAndLighting();
+    miniMapController?.render();
+    renderBottomBar();
+    syncDeepLinkFromState();
+    requestRender();
+  },
   onActivity: () => {
     cancelCameraAnimation();
     requestRender();
@@ -279,6 +391,242 @@ function showToast(msg) {
   t._tid = setTimeout(() => t.classList.remove('show'), 2300);
 }
 
+function syncBeforeAfterSelects() {
+  const presets = state.house.renovationPresets || {
+    current: { label: 'Current' },
+    desired: { label: 'Desired' }
+  };
+  const entries = Object.entries(presets);
+  const syncSelect = (elId, key, fallbackIdx) => {
+    const sel = document.getElementById(elId);
+    if (!sel) return;
+    sel.replaceChildren();
+    for (const [id, sc] of entries) {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = sc?.label || id;
+      sel.appendChild(opt);
+    }
+    const curVal = state.beforeAfter[key];
+    if (curVal && Object.hasOwn(presets, curVal)) {
+      sel.value = curVal;
+    } else if (entries.length > 0) {
+      const fb = entries[Math.min(fallbackIdx, entries.length - 1)][0];
+      state.beforeAfter[key] = fb;
+      sel.value = fb;
+    }
+  };
+  syncSelect('ba-scenario-a', 'scenarioA', 0);
+  syncSelect('ba-scenario-b', 'scenarioB', 1);
+}
+
+const beforeAfterController = createBeforeAfterController({
+  state,
+  renderer,
+  scene,
+  camera,
+  requestRender,
+  onChange: ba => {
+    document.getElementById('btn-before-after')?.classList.toggle('cyan-active', ba.enabled);
+    document.getElementById('sheet-btn-before-after')?.classList.toggle('cyan-active', ba.enabled);
+    document.getElementById('before-after-bar')?.classList.toggle('hidden', !ba.enabled);
+    document.getElementById('wipe-handle')?.classList.toggle('hidden', !ba.enabled);
+    syncBeforeAfterSelects();
+    rebuild3D();
+    if (state.mode === 'plan') {
+      renderPlanViews();
+    }
+    requestRender();
+  }
+});
+beforeAfterController.bindHandle(document.getElementById('wipe-handle'));
+
+function getPinMarkersLayerEl() {
+  return document.getElementById('pin-markers-layer');
+}
+
+function updateAllPinMarkers() {
+  if (!pinNotesController) return;
+  pinNotesController.updatePinMarkers(
+    document.getElementById('plan-svg'),
+    getPinMarkersLayerEl(),
+    camera,
+    window.innerWidth,
+    window.innerHeight
+  );
+}
+
+function renderPinNotesPanelList() {
+  const listEl = document.getElementById('pin-notes-list');
+  if (!listEl || !pinNotesController) return;
+  listEl.replaceChildren();
+  const pins = pinNotesController.getPins();
+  if (!pins.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-msg';
+    empty.textContent = 'No pins yet. Tap any wall, floor, or object in 3D/Plan to drop a numbered pin.';
+    listEl.appendChild(empty);
+    return;
+  }
+  pins.forEach((pin, idx) => {
+    const item = document.createElement('div');
+    item.className = 'pin-note-item';
+
+    const info = document.createElement('div');
+    const title = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.textContent = `#${idx + 1} `;
+    const noteSpan = document.createElement('span');
+    noteSpan.textContent = pin.note || '(no note)';
+    title.append(strong, noteSpan);
+
+    const meta = document.createElement('div');
+    meta.className = 'pin-note-meta';
+    const metaParts = [pin.unitId || '1b', pin.floor || '1F'];
+    if (pin.roomId) metaParts.push(pin.roomId);
+    if (pin.wallId) metaParts.push(pin.wallId);
+    meta.textContent = metaParts.join(' · ');
+
+    info.append(title, meta);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-xs danger outline';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', `Delete pin ${idx + 1}`);
+    delBtn.onclick = () => {
+      pinNotesController.deletePin(pin.id);
+    };
+
+    item.append(info, delBtn);
+    listEl.appendChild(item);
+  });
+}
+
+pinNotesController = createPinNotesController({
+  state,
+  camera,
+  houseRoot,
+  getUnitMeta: uid => getUnitMeta(state.house, uid),
+  getActiveCameraPresetId: () => (state.house.cameraPresets || [])[state.interiorIdx]?.id || null,
+  onToast: showToast,
+  onPinsChange: () => {
+    renderPinNotesPanelList();
+    updateAllPinMarkers();
+    if (appBooted) {
+      scheduleAutosave();
+    }
+    requestRender();
+  }
+});
+
+function setPinModeOpen(force) {
+  const next = typeof force === 'boolean' ? force : !pinNotesController.isActive();
+  if (next && tapeMeasureController.isActive()) {
+    tapeMeasureController.toggle(false);
+  }
+  pinNotesController.toggle(next);
+  state.pinModeActive = next;
+  document.getElementById('btn-pin-notes')?.classList.toggle('cyan-active', next);
+  document.getElementById('sheet-btn-pin-notes')?.classList.toggle('cyan-active', next);
+  const panel = document.getElementById('pin-notes-panel');
+  panel?.classList.toggle('hidden', !next);
+  panel?.setAttribute('aria-hidden', next ? 'false' : 'true');
+  if (next) {
+    renderPinNotesPanelList();
+  }
+  updateAllPinMarkers();
+  requestRender();
+}
+
+const tapeMeasureController = createTapeMeasureController({
+  state,
+  scene,
+  camera,
+  houseRoot,
+  getSnapCandidates: (floorId, activeUnit) => {
+    const fid = floorId || state.floor;
+    const uid = activeUnit ?? state.activeUnit ?? 'all';
+    const preset = state.preset || 'current';
+    const floorElev = getFloorData(fid)?.elevation ?? 0;
+    const pts = [];
+    const segs = [];
+    for (const w of state.house.walls || []) {
+      if (w.presetOnly && w.presetOnly !== preset) continue;
+      const scOv = w.presetOverrides?.[preset];
+      const isRem =
+        typeof scOv?.removed === 'boolean'
+          ? scOv.removed
+          : Boolean(w.removed || w.removedInScenarios?.includes(preset));
+      if (isRem) continue;
+      if (fid && w.floor !== fid) continue;
+      if (uid !== 'all' && w.unitId && w.unitId !== uid) continue;
+      const y = w.unitElevation ?? floorElev;
+      pts.push({ x: w.x1, y, z: w.z1 }, { x: w.x2, y, z: w.z2 });
+      segs.push({ x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, y });
+    }
+    return { points: pts, segments: segs };
+  },
+  requestRender,
+  onStatusChange: status => {
+    state.measureActive = Boolean(status?.active);
+    document.getElementById('btn-measure')?.classList.toggle('cyan-active', state.measureActive);
+    document.getElementById('sheet-btn-measure')?.classList.toggle('cyan-active', state.measureActive);
+    document.getElementById('measure-toolbar')?.classList.toggle('hidden', !state.measureActive);
+    const statusEl = document.getElementById('measure-status');
+    if (statusEl) {
+      if (status?.total !== null && status?.total !== undefined) {
+        statusEl.textContent = `${status.total.toFixed(2)} m (tap to re-measure)`;
+      } else if (status?.point1) {
+        statusEl.textContent = 'Tap 2nd point to complete';
+      } else {
+        statusEl.textContent = 'Tap 2 points to measure';
+      }
+    }
+  }
+});
+
+miniMapController = createMiniMapController({
+  containerEl: document.getElementById('walk-minimap'),
+  getHouse: () => state.house,
+  getFloor: () => state.floor,
+  getActiveUnit: () => state.activeUnit,
+  getPreset: () => state.preset,
+  getCameraState: () => ({
+    position: camera.position,
+    yaw: walkController.yaw,
+    fov: camera.fov
+  }),
+  onTeleport: (wx, wz) => {
+    walkController.teleportTo(wx, wz, state.floor);
+    cullNearestLights(true);
+    updateCompassHUD();
+    requestRender();
+  }
+});
+
+const guidedTourController = createGuidedTourController({
+  state,
+  getPresetsForActiveUnit: () => getVisibleCameraPresets(),
+  computeRoomAreaSqM: computeFloorAreaSqM,
+  animateCameraTo: (pos, lookAt, fov, dur) => animateCameraTo(pos, lookAt, fov, dur ?? 550),
+  applyInteriorPreset: (idx, animate, dur) => applyInteriorPreset(idx, animate, dur ?? 550),
+  setMode: (m, opts) => setMode(m, opts),
+  onToggleBeforeAfter: () => beforeAfterController.toggle(),
+  onStateChange: isTour => {
+    state.tourActive = isTour;
+    document.getElementById('btn-tour')?.classList.toggle('cyan-active', isTour);
+    document.getElementById('sheet-btn-tour')?.classList.toggle('cyan-active', isTour);
+    if (isTour) {
+      if (tapeMeasureController.isActive()) tapeMeasureController.toggle(false);
+      if (pinNotesController.isActive()) setPinModeOpen(false);
+      if (state.renovateOpen) renovationStudio?.toggleDrawer(false);
+    }
+    miniMapController?.setVisible(!isTour && (state.mode === 'interior' || state.mode === 'walk'));
+    requestRender();
+  }
+});
+
 let renovationStudio = null;
 let renovationStudioPromise = null;
 
@@ -290,15 +638,28 @@ function ensureRenovationStudio() {
       renovationStudio = new RenovationStudio({
         state,
         baselineHouse: houseDataBaseline,
+        estate: estateManifest,
         onChange: reason => {
           if (reason === 'select') {
             selectWallInPlace(state.selectedWallId);
+            selectFixtureInPlace(state.selectedFixtureId);
             renovationStudio.refreshUI();
+          } else if (reason === 'scenario') {
+            syncAllViews();
+            syncDeepLinkFromState();
+            scheduleAutosave();
           } else {
             syncAllViews();
+            scheduleAutosave();
           }
         },
-        onToast: showToast
+        onToast: showToast,
+        onBeforeAfterToggle: force => beforeAfterController.toggle(force),
+        onScenarioChange: scenarioId => {
+          state.preset = scenarioId;
+          syncBeforeAfterSelects();
+          syncDeepLinkFromState();
+        }
       });
       return renovationStudio;
     })
@@ -384,12 +745,17 @@ function focusExteriorOnActiveUnit(animate = true) {
 }
 
 let activeSelectedWallId = null;
+let activeSelectedFixtureId = null;
 
 function rebuild3D() {
+  const activePreset = state.beforeAfter.enabled ? state.beforeAfter.scenarioA : state.preset;
+  const comparePreset = state.beforeAfter.enabled ? state.beforeAfter.scenarioB : null;
   builtScene = buildHouseScene({
     house: state.house,
-    preset: state.preset,
+    preset: activePreset,
+    comparePreset,
     selectedWallId: state.selectedWallId,
+    selectedFixtureId: state.selectedFixtureId,
     allowSelectionHighlight: state.renovateOpen || state.mode === '3d' || state.mode === 'plan',
     houseRoot,
     exteriorEnvGroup
@@ -398,6 +764,21 @@ function rebuild3D() {
     state.renovateOpen || state.mode === '3d' || state.mode === 'plan'
       ? state.selectedWallId
       : null;
+  activeSelectedFixtureId =
+    state.renovateOpen || state.mode === '3d' || state.mode === 'plan'
+      ? state.selectedFixtureId
+      : null;
+
+  if (state.openDoors.size > 0 && builtScene.interactiveDoors instanceof Map) {
+    for (const [key, isOpen] of state.openDoors.entries()) {
+      const doorInfo = builtScene.interactiveDoors.get(key);
+      if (doorInfo?.pivotGroup) {
+        animateDoorToggle(doorInfo.pivotGroup, isOpen, { immediate: true });
+      }
+    }
+    walkController.updateDoorStates(state.openDoors);
+  }
+
   applyVisibilityAndLighting();
 }
 
@@ -450,6 +831,53 @@ function selectWallInPlace(wallId) {
           }
           line.setAttribute('stroke', baseStroke);
         }
+      });
+    }
+  }
+
+  requestRender();
+}
+
+function selectFixtureInPlace(fixtureId) {
+  const nextId = fixtureId || null;
+  const allowHighlight = state.renovateOpen || state.mode === '3d' || state.mode === 'plan';
+  const targetId = allowHighlight ? nextId : null;
+
+  if (builtScene.fixtureSelectionMap instanceof Map) {
+    if (activeSelectedFixtureId && activeSelectedFixtureId !== targetId) {
+      const prevEntry = builtScene.fixtureSelectionMap.get(activeSelectedFixtureId);
+      if (prevEntry?.group) {
+        prevEntry.group.traverse(child => {
+          if ((child.isMesh || child.isInstancedMesh) && child.userData._origMat !== undefined) {
+            child.material = child.userData._origMat;
+          }
+        });
+      }
+    }
+    if (targetId) {
+      const nextEntry = builtScene.fixtureSelectionMap.get(targetId);
+      if (nextEntry?.group) {
+        const selMat = getMaterial('selected_cyan');
+        nextEntry.group.traverse(child => {
+          if (child.isMesh || child.isInstancedMesh) {
+            if (child.userData._origMat === undefined) {
+              child.userData._origMat = child.material;
+            }
+            child.material = selMat;
+          }
+        });
+      }
+    }
+    activeSelectedFixtureId = targetId;
+  } else if (activeSelectedFixtureId !== targetId) {
+    rebuild3D();
+  }
+
+  if (state.mode === 'plan') {
+    const planSvgEl = document.getElementById('plan-svg');
+    if (planSvgEl) {
+      planSvgEl.querySelectorAll('.fixture-svg').forEach(g => {
+        g.classList.toggle('selected', Boolean(targetId && g.dataset.fixtureId === targetId));
       });
     }
   }
@@ -628,10 +1056,58 @@ function updateUnitButtons() {
   updateBrandSubtitle();
 }
 
+function switchScenario(scenarioId, { notify = true } = {}) {
+  const presets = state.house.renovationPresets || {};
+  if (!scenarioId || !Object.hasOwn(presets, scenarioId)) return;
+  state.preset = scenarioId;
+  state.house.activePreset = scenarioId;
+  syncAllViews();
+  syncDeepLinkFromState();
+  if (notify) {
+    const label = presets[scenarioId]?.label || scenarioId;
+    showToast(
+      scenarioId === 'desired'
+        ? `Switched to ${label} (1b: 1.04 Bath, 1.05/1.02 Openings & 1.07 Hall)`
+        : `Switched to ${label}`
+    );
+  }
+}
+
 function updatePresetButtons() {
-  document.querySelectorAll('#preset-seg .btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.preset === state.preset);
-  });
+  const presetSeg = document.getElementById('preset-seg');
+  if (!presetSeg) return;
+  const presets = state.house.renovationPresets || {
+    current: { label: 'Current' },
+    desired: { label: 'Desired' }
+  };
+  const entries = Object.entries(presets);
+  const existingBtns = [...presetSeg.querySelectorAll('.btn[data-preset]')];
+  const existingIds = existingBtns.map(b => b.dataset.preset);
+  const nextIds = entries.map(([id]) => id);
+  const sameOrder =
+    existingIds.length === nextIds.length && existingIds.every((id, idx) => id === nextIds[idx]);
+
+  if (sameOrder) {
+    existingBtns.forEach((btn, idx) => {
+      const [id, sc] = entries[idx];
+      btn.textContent = sc?.label || id;
+      btn.classList.toggle('active', id === state.preset);
+      if (!btn.onclick) {
+        btn.onclick = () => switchScenario(id, { notify: true });
+      }
+    });
+  } else {
+    presetSeg.replaceChildren();
+    for (const [id, sc] of entries) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-sm${id === state.preset ? ' active' : ''}`;
+      btn.dataset.preset = id;
+      btn.textContent = sc?.label || id;
+      btn.onclick = () => switchScenario(id, { notify: true });
+      presetSeg.appendChild(btn);
+    }
+  }
 }
 
 function updateFloorButtons() {
@@ -664,13 +1140,53 @@ function updateFloorButtons() {
   }
 }
 
+function renderPlanViews() {
+  const planSvgEl = document.getElementById('plan-svg');
+  const compareSvgEl = document.getElementById('plan-svg-compare');
+  if (!planSvgEl) return;
+
+  if (state.beforeAfter.enabled && compareSvgEl) {
+    renderPlanSVG(planSvgEl, state, {
+      gridId: 'cad-grid',
+      presetOverride: state.beforeAfter.scenarioA
+    });
+    renderPlanSVG(compareSvgEl, state, {
+      gridId: 'cad-grid-compare',
+      presetOverride: state.beforeAfter.scenarioB,
+      skipOverlayLayers: true
+    });
+    beforeAfterController.updatePlanSplitClip(compareSvgEl, state.beforeAfter.splitRatio);
+  } else {
+    renderPlanSVG(planSvgEl, state);
+  }
+  tapeMeasureController.renderPlanOverlay();
+  updateAllPinMarkers();
+}
+
+function syncPlanViewBoxes() {
+  const planSvgEl = document.getElementById('plan-svg');
+  const compareSvgEl = document.getElementById('plan-svg-compare');
+  updatePlanViewBox(planSvgEl, state);
+  if (state.beforeAfter.enabled && compareSvgEl) {
+    updatePlanViewBox(compareSvgEl, state);
+  }
+  tapeMeasureController.renderPlanOverlay();
+  updateAllPinMarkers();
+}
+
 function syncAllViews() {
   updateUnitButtons();
   updatePresetButtons();
+  syncBeforeAfterSelects();
   updateFloorButtons();
   rebuild3D();
   if (state.mode === 'plan') {
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    renderPlanViews();
+  } else {
+    updateAllPinMarkers();
+  }
+  if (state.mode === 'interior' || state.mode === 'walk') {
+    miniMapController.render();
   }
   refreshStudioIfLoaded();
 }
@@ -678,7 +1194,7 @@ function syncAllViews() {
 // =========================================================================
 // 5. MODE SWITCHING, UNIT SWITCHING & CAMERA PRESETS
 // =========================================================================
-function applyInteriorPreset(idx, animate = true) {
+function applyInteriorPreset(idx, animate = true, durationMs = 350) {
   const presets = state.house.cameraPresets || [];
   if (!presets.length) return;
   state.interiorIdx = ((idx % presets.length) + presets.length) % presets.length;
@@ -687,7 +1203,7 @@ function applyInteriorPreset(idx, animate = true) {
   updateFloorButtons();
   const targetFov = Number.isFinite(p.fov) ? p.fov : 66;
   if (animate) {
-    animateCameraTo(p.pos, p.lookAt, targetFov, 350);
+    animateCameraTo(p.pos, p.lookAt, targetFov, durationMs);
   } else {
     cancelCameraAnimation();
     walkController.setLookAt(p.pos, p.lookAt);
@@ -697,7 +1213,11 @@ function applyInteriorPreset(idx, animate = true) {
     }
   }
   applyVisibilityAndLighting();
+  if (state.mode === 'interior' || state.mode === 'walk') {
+    miniMapController.render();
+  }
   renderBottomBar();
+  syncDeepLinkFromState();
 }
 
 function stepVisibleInteriorPreset(delta) {
@@ -718,6 +1238,38 @@ function hasUnloadedUnits(unitId) {
   return !(state.house.unitsMeta || []).some(m => m.id === unitId);
 }
 
+async function loadUnitsPreservingAutosave(unitId) {
+  if (unitId === 'all') {
+    await ensureAllUnitsLoaded(houseDataBaseline);
+    let mergedAny = false;
+    for (const entry of estateManifest.houses || []) {
+      if (UNIT_DATA[entry.id]) {
+        const res = applyAutosavedUnitMerge(
+          state.house,
+          houseDataBaseline,
+          entry.id,
+          UNIT_DATA[entry.id],
+          estateManifest
+        );
+        if (res.mergedState || res.preservedAutosave) mergedAny = true;
+      }
+    }
+    return mergedAny;
+  }
+  await ensureUnitLoaded(unitId, houseDataBaseline);
+  if (UNIT_DATA[unitId]) {
+    const res = applyAutosavedUnitMerge(
+      state.house,
+      houseDataBaseline,
+      unitId,
+      UNIT_DATA[unitId],
+      estateManifest
+    );
+    return res.mergedState || res.preservedAutosave;
+  }
+  return false;
+}
+
 async function switchUnit(nextUnit, { animate = true } = {}) {
   if (!nextUnit) return;
   const seq = ++unitSwitchSeq;
@@ -729,11 +1281,7 @@ async function switchUnit(nextUnit, { animate = true } = {}) {
   if (hasUnloadedUnits(nextUnit)) {
     showToast(nextUnit === 'all' ? 'Loading all units…' : `Loading unit ${nextUnit}…`);
     try {
-      if (nextUnit === 'all') {
-        await ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline });
-      } else {
-        await ensureUnitLoaded(nextUnit, { stateHouse: state.house, baselineHouse: houseDataBaseline });
-      }
+      await loadUnitsPreservingAutosave(nextUnit);
     } catch {
       if (seq === unitSwitchSeq) {
         updateUnitButtons();
@@ -760,12 +1308,19 @@ async function switchUnit(nextUnit, { animate = true } = {}) {
       selectWallInPlace(null);
     }
   }
+  if (state.selectedFixtureId && state.activeUnit !== 'all') {
+    const selFx = (state.house.fixtures || []).find(f => f.id === state.selectedFixtureId);
+    if (!selFx || (selFx.unitId || '1b') !== state.activeUnit) {
+      state.selectedFixtureId = null;
+      selectFixtureInPlace(null);
+    }
+  }
 
   updateUnitButtons();
   updateFloorButtons();
 
   if (state.mode === 'plan') {
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    renderPlanViews();
   } else if (state.mode === '3d') {
     focus3DOnActiveUnit(animate);
     applyVisibilityAndLighting();
@@ -776,9 +1331,12 @@ async function switchUnit(nextUnit, { animate = true } = {}) {
     const visible = getVisibleCameraPresets();
     const match = visible.find(v => v.p.floor === state.floor) || visible[0];
     if (match) applyInteriorPreset(match.idx, animate);
+    miniMapController.render();
   }
   renderBottomBar();
   refreshStudioIfLoaded();
+  updateAllPinMarkers();
+  syncDeepLinkFromState();
   const cat = getUnitCatalogEntry(state.house, nextUnit);
   showToast(cat ? `Focused ${cat.label} — ${cat.role}` : 'Showing all 4 units (1c · 1b · 1a/135)');
 }
@@ -790,7 +1348,7 @@ function selectFloor(nextFloor, animate = true) {
   state.floor = nextFloor;
   updateFloorButtons();
   if (state.mode === 'plan') {
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    renderPlanViews();
   } else if (state.mode === '3d') {
     focus3DOnActiveUnit(animate);
     applyVisibilityAndLighting();
@@ -798,7 +1356,13 @@ function selectFloor(nextFloor, animate = true) {
     const visible = getVisibleCameraPresets();
     const match = visible.find(v => v.p.floor === state.floor);
     if (match) applyInteriorPreset(match.idx, animate);
+    else {
+      applyVisibilityAndLighting();
+      miniMapController.render();
+    }
   }
+  updateAllPinMarkers();
+  syncDeepLinkFromState();
 }
 
 function setMode(newMode, { animate = true } = {}) {
@@ -819,7 +1383,8 @@ function setMode(newMode, { animate = true } = {}) {
     planEl?.classList.remove('hidden');
     v3dEl?.classList.add('hidden');
     joyEl?.classList.remove('visible');
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    miniMapController.setVisible(false);
+    renderPlanViews();
   } else {
     planEl?.classList.add('hidden');
     v3dEl?.classList.remove('hidden');
@@ -827,9 +1392,11 @@ function setMode(newMode, { animate = true } = {}) {
 
     if (newMode === '3d') {
       orbit.enabled = true;
+      miniMapController.setVisible(false);
       focus3DOnActiveUnit(animate);
     } else if (newMode === 'exterior') {
       orbit.enabled = true;
+      miniMapController.setVisible(false);
       const presets = state.house.exteriorPresets || [];
       const ep = presets[state.exteriorIdx] || presets[0];
       if (ep) {
@@ -838,7 +1405,7 @@ function setMode(newMode, { animate = true } = {}) {
       if (hasUnloadedUnits('all')) {
         const seq = unitSwitchSeq;
         showToast('Loading full townhouse row…');
-        ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline })
+        loadUnitsPreservingAutosave('all')
           .then(merged => {
             if (seq !== unitSwitchSeq) return;
             if (merged) {
@@ -857,13 +1424,20 @@ function setMode(newMode, { animate = true } = {}) {
         state.selectedWallId = null;
         selectWallInPlace(null);
       }
+      if (state.selectedFixtureId && !state.renovateOpen) {
+        state.selectedFixtureId = null;
+        selectFixtureInPlace(null);
+      }
       const visible = getVisibleCameraPresets();
       const match = visible.find(v => v.idx === state.interiorIdx) || visible[0];
       applyInteriorPreset(match ? match.idx : state.interiorIdx, animate);
+      miniMapController.setVisible(!state.tourActive);
     }
     applyVisibilityAndLighting();
   }
   renderBottomBar();
+  updateAllPinMarkers();
+  syncDeepLinkFromState();
   requestRender();
 }
 
@@ -965,23 +1539,22 @@ function renderBottomBar() {
   bar.replaceChildren();
 
   if (state.mode === 'plan') {
-    const svgEl = document.getElementById('plan-svg');
     const g1 = el('div', 'ctrl-group');
     g1.append(
       makeToggleChip('Furniture', state.showFurniture, () => {
         state.showFurniture = !state.showFurniture;
-        renderPlanSVG(svgEl, state);
+        renderPlanViews();
         renderBottomBar();
         syncToolsSheetUI();
       }),
       makeToggleChip('Dimensions', state.showDimensions, () => {
         state.showDimensions = !state.showDimensions;
-        renderPlanSVG(svgEl, state);
+        renderPlanViews();
         renderBottomBar();
       }),
       makeToggleChip('Labels', state.showLabels, () => {
         state.showLabels = !state.showLabels;
-        renderPlanSVG(svgEl, state);
+        renderPlanViews();
         renderBottomBar();
       })
     );
@@ -993,18 +1566,18 @@ function renderBottomBar() {
     g2.append(
       makeBtn('−', 'btn btn-sm outline', () => {
         state.planPan.zoom = Math.max(0.5, state.planPan.zoom - 0.15);
-        updatePlanViewBox(svgEl, state);
+        syncPlanViewBoxes();
         updatePlanZoomLabel();
       }),
       zoomLabel,
       makeBtn('+', 'btn btn-sm outline', () => {
         state.planPan.zoom = Math.min(2.6, state.planPan.zoom + 0.15);
-        updatePlanViewBox(svgEl, state);
+        syncPlanViewBoxes();
         updatePlanZoomLabel();
       }),
       makeBtn('Reset', 'btn btn-sm outline', () => {
         state.planPan = { x: 0, y: 0, zoom: 1.0 };
-        updatePlanViewBox(svgEl, state);
+        syncPlanViewBoxes();
         updatePlanZoomLabel();
       })
     );
@@ -1135,18 +1708,7 @@ document.getElementById('mobile-unit-select')?.addEventListener('change', e => {
   switchUnit(e.target.value);
 });
 
-document.querySelectorAll('#preset-seg .btn').forEach(btn => {
-  btn.onclick = () => {
-    state.preset = btn.dataset.preset;
-    syncAllViews();
-    const label = state.house.renovationPresets?.[state.preset]?.label || state.preset;
-    showToast(
-      state.preset === 'desired'
-        ? `Switched to ${label} (1b: 1.04 Bath, 1.05/1.02 Openings & 1.07 Hall)`
-        : `Switched to ${label}`
-    );
-  };
-});
+updatePresetButtons();
 
 document.querySelectorAll('#floor-seg .btn').forEach(btn => {
   btn.onclick = () => {
@@ -1209,7 +1771,7 @@ document.getElementById('tools-sheet-backdrop')?.addEventListener('click', () =>
 document.getElementById('sheet-toggle-furniture')?.addEventListener('click', () => {
   state.showFurniture = !state.showFurniture;
   if (state.mode === 'plan') {
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    renderPlanViews();
   } else {
     applyVisibilityAndLighting();
   }
@@ -1246,22 +1808,116 @@ document.getElementById('sheet-sun-slider')?.addEventListener('input', e => {
   syncToolsSheetUI();
 });
 
+function toggleTapeMeasure() {
+  const next = !tapeMeasureController.isActive();
+  if (next && pinNotesController.isActive()) {
+    setPinModeOpen(false);
+  }
+  tapeMeasureController.toggle(next);
+  if (state.mode === 'plan') {
+    tapeMeasureController.renderPlanOverlay();
+  }
+}
+
+function toggleGuidedTour() {
+  if (guidedTourController.isActive()) {
+    guidedTourController.stop();
+  } else {
+    const visible = getVisibleCameraPresets();
+    const curStep = Math.max(0, visible.findIndex(v => v.idx === state.interiorIdx));
+    guidedTourController.start(curStep);
+  }
+}
+
+async function handleShareLink() {
+  syncDeepLinkFromState();
+  const res = await shareOrCopyLink({
+    title: 'Dutch Townhouse Row Visualizer',
+    url: window.location.href
+  });
+  if (res.ok) {
+    showToast(res.method === 'share' ? 'Shared deep link' : 'Copied share link to clipboard');
+  } else if (!res.aborted) {
+    showToast('Copy link from browser address bar');
+  }
+}
+
+document.getElementById('btn-before-after')?.addEventListener('click', () => {
+  beforeAfterController.toggle();
+});
 document.getElementById('sheet-btn-before-after')?.addEventListener('click', () => {
   setToolsSheetOpen(false);
-  showToast('Before / After comparison unlocks in Phase 4');
+  beforeAfterController.toggle();
 });
+document.getElementById('ba-scenario-a')?.addEventListener('change', e => {
+  beforeAfterController.setScenarios({ scenarioA: e.target.value });
+});
+document.getElementById('ba-scenario-b')?.addEventListener('change', e => {
+  beforeAfterController.setScenarios({ scenarioB: e.target.value });
+});
+document.getElementById('btn-ba-close')?.addEventListener('click', () => {
+  beforeAfterController.toggle(false);
+});
+
+document.getElementById('btn-measure')?.addEventListener('click', toggleTapeMeasure);
 document.getElementById('sheet-btn-measure')?.addEventListener('click', () => {
   setToolsSheetOpen(false);
-  showToast('Tape Measure unlocks in Phase 4');
+  toggleTapeMeasure();
 });
+document.getElementById('btn-measure-clear')?.addEventListener('click', () => {
+  tapeMeasureController.clear();
+});
+document.getElementById('btn-measure-close')?.addEventListener('click', () => {
+  tapeMeasureController.toggle(false);
+});
+
+document.getElementById('btn-tour')?.addEventListener('click', toggleGuidedTour);
 document.getElementById('sheet-btn-tour')?.addEventListener('click', () => {
   setToolsSheetOpen(false);
-  showToast('Guided Tour unlocks in Phase 4');
+  toggleGuidedTour();
 });
+
+document.getElementById('btn-pin-notes')?.addEventListener('click', () => setPinModeOpen());
 document.getElementById('sheet-btn-pin-notes')?.addEventListener('click', () => {
   setToolsSheetOpen(false);
-  showToast('Pin Notes unlocks in Phase 4');
+  setPinModeOpen();
 });
+document.getElementById('btn-close-pins')?.addEventListener('click', () => setPinModeOpen(false));
+document.getElementById('btn-copy-pin-prompt')?.addEventListener('click', () => {
+  pinNotesController.exportGeminiPrompt();
+});
+document.getElementById('btn-clear-pins')?.addEventListener('click', () => {
+  pinNotesController.clearPins();
+});
+
+document.getElementById('btn-share-link')?.addEventListener('click', handleShareLink);
+document.getElementById('sheet-btn-share-link')?.addEventListener('click', () => {
+  setToolsSheetOpen(false);
+  handleShareLink();
+});
+
+document.getElementById('btn-reset-autosave')?.addEventListener('click', () => {
+  autosaveController.clearAutosave();
+  state.house = cloneHouseWithLoadedUnits(houseDataBaseline);
+  state.selectedWallId = null;
+  state.selectedFixtureId = null;
+  const presets = state.house.renovationPresets || {};
+  if (!Object.hasOwn(presets, state.preset)) {
+    state.preset = state.house.activePreset || 'current';
+  }
+  state.openDoors.clear();
+  walkController.updateDoorStates(state.openDoors);
+  if (renovationStudio) {
+    renovationStudio.undoStack.length = 0;
+    renovationStudio.redoStack.length = 0;
+    renovationStudio.ensureValidSelections();
+  }
+  syncAllViews();
+  updateAutosavePill(false);
+  syncDeepLinkFromState();
+  showToast('Reset unsaved edits to baseline');
+});
+
 document.getElementById('sheet-btn-renovate')?.addEventListener('click', () => {
   setToolsSheetOpen(false);
   ensureRenovationStudio()
@@ -1272,7 +1928,7 @@ document.getElementById('sheet-btn-renovate')?.addEventListener('click', () => {
 document.getElementById('btn-recenter-cam')?.addEventListener('click', () => {
   if (state.mode === 'plan') {
     state.planPan = { x: 0, y: 0, zoom: 1.0 };
-    updatePlanViewBox(document.getElementById('plan-svg'), state);
+    syncPlanViewBoxes();
     updatePlanZoomLabel();
   } else if (state.mode === '3d') {
     focus3DOnActiveUnit(true);
@@ -1289,47 +1945,175 @@ document.getElementById('btn-recenter-cam')?.addEventListener('click', () => {
   }
 });
 
-// 3D Raycast click to select a wall (distinguish click vs orbit drag)
+// 5-tier pointer precedence & interactive door / wall / fixture helpers
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
+
+function isObjectTreeVisible(obj) {
+  let p = obj;
+  while (p) {
+    if (!p.visible) return false;
+    p = p.parent;
+  }
+  return true;
+}
+
+function findAncestorUserData(obj, key) {
+  let cur = obj;
+  while (cur && cur !== houseRoot) {
+    if (cur.userData && cur.userData[key] !== undefined && cur.userData[key] !== null) {
+      return { node: cur, value: cur.userData[key] };
+    }
+    cur = cur.parent;
+  }
+  return null;
+}
+
+function computeWallOffsetAtPoint(wall, wx, wz) {
+  if (!wall) return null;
+  const dx = wall.x2 - wall.x1;
+  const dz = wall.z2 - wall.z1;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-4) return null;
+  const t = Math.max(0, Math.min(1, ((wx - wall.x1) * dx + (wz - wall.z1) * dz) / (len * len)));
+  return t * len;
+}
+
+function toggleInteractiveDoor(doorInfo) {
+  if (!doorInfo?.pivotGroup) return false;
+  const meta = doorInfo.pivotGroup.userData?.interactiveDoor || doorInfo;
+  const key = doorInfo.key || `${meta.wallId}::${meta.openingId}`;
+  const nextOpen = animateDoorToggle(doorInfo.pivotGroup, undefined, {
+    onFrame: () => requestRender(),
+    onComplete: () => requestRender()
+  });
+  state.openDoors.set(key, nextOpen);
+  const opId = meta.parentOpeningId || meta.openingId;
+  walkController.setDoorPassable(meta.wallId, opId, nextOpen);
+  if (meta.openingId !== opId) {
+    walkController.setDoorPassable(meta.wallId, meta.openingId, nextOpen);
+  }
+  requestRender();
+  return nextOpen;
+}
+
+function addPinAtWorldPoint(wx, wy, wz, { wallId = null, roomId = null, unitId = null } = {}) {
+  const rawNote =
+    typeof window.prompt === 'function' ? window.prompt('Pin note (optional):', '') : '';
+  if (rawNote === null) return null;
+
+  const floorData = getFloorData(state.floor);
+  const resolvedRoom =
+    roomId || findRoomAtPoint(floorData?.rooms || [], wx, wz, 0.08)?.id || null;
+  const wallObj = wallId ? (state.house.walls || []).find(w => w.id === wallId) : null;
+  const wallOffset = wallObj ? computeWallOffsetAtPoint(wallObj, wx, wz) : null;
+  const resolvedUnit =
+    unitId ||
+    wallObj?.unitId ||
+    (state.activeUnit !== 'all' ? state.activeUnit : '1b');
+
+  const pin = pinNotesController.addPinFromHit({
+    worldPos: [wx, wy, wz],
+    unitId: resolvedUnit,
+    floor: state.floor,
+    roomId: resolvedRoom,
+    wallId,
+    wallOffset,
+    note: rawNote
+  });
+  return pin;
+}
 
 renderer.domElement.addEventListener('pointerdown', e => {
   downPos = { x: e.clientX, y: e.clientY };
 });
 
 renderer.domElement.addEventListener('pointerup', e => {
-  if (state.mode !== '3d') return;
+  // Tier 5: Orbit / Walk Look-Drag if pointer moved >= 5px
   if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) >= 5) return;
 
-  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const rw = rect.width > 0 ? rect.width : window.innerWidth;
+  const rh = rect.height > 0 ? rect.height : window.innerHeight;
+  pointer.x = ((e.clientX - rect.left) / rw) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rh) * 2 + 1;
+
+  // Tier 1: Tape Measure
+  if (tapeMeasureController.isActive()) {
+    tapeMeasureController.handlePointerTap3D(pointer.x, pointer.y);
+    return;
+  }
+
   raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster
+    .intersectObject(houseRoot, true)
+    .filter(h => h.object && !h.object.userData?.isTapeMeasure && isObjectTreeVisible(h.object));
 
-  const visibleWalls = builtScene.wallHitMeshes.filter(m => {
-    let p = m;
-    while (p) {
-      if (!p.visible) return false;
-      p = p.parent;
+  // Tier 2: Pin Notes
+  if (pinNotesController.isActive()) {
+    const hit = hits[0];
+    if (!hit) return;
+    const wallHit = findAncestorUserData(hit.object, 'wallId');
+    const roomHit = findAncestorUserData(hit.object, 'roomId');
+    const unitHit = findAncestorUserData(hit.object, 'unitId');
+    addPinAtWorldPoint(hit.point.x, hit.point.y, hit.point.z, {
+      wallId: wallHit?.value || null,
+      roomId: roomHit?.value || null,
+      unitId: unitHit?.value || null
+    });
+    return;
+  }
+
+  // Tier 3: Renovation Studio (when open, or default 3D click)
+  if (state.renovateOpen || state.mode === '3d') {
+    for (const h of hits) {
+      const fxHit = findAncestorUserData(h.object, 'fixtureId');
+      if (fxHit?.value) {
+        const fixtureId = fxHit.value;
+        ensureRenovationStudio()
+          .then(studio => studio.selectFixture(fixtureId))
+          .catch(() => showToast('Failed to load Renovation Studio'));
+        return;
+      }
+      const wallHit = findAncestorUserData(h.object, 'wallId');
+      if (wallHit?.value) {
+        const wallId = wallHit.value;
+        ensureRenovationStudio()
+          .then(studio => studio.selectWall(wallId))
+          .catch(() => showToast('Failed to load Renovation Studio'));
+        return;
+      }
     }
-    return true;
-  });
+    return;
+  }
 
-  const hits = raycaster.intersectObjects(visibleWalls, false);
-  if (hits.length > 0 && hits[0].object.userData.wallId) {
-    const wallId = hits[0].object.userData.wallId;
-    ensureRenovationStudio()
-      .then(studio => studio.selectWall(wallId))
-      .catch(() => showToast('Failed to load Renovation Studio'));
+  // Tier 4: Interactive Door (in Interior / Walk mode)
+  if (state.mode === 'interior' || state.mode === 'walk') {
+    for (const h of hits) {
+      const doorHit = findAncestorUserData(h.object, 'interactiveDoor');
+      if (doorHit?.node && doorHit.value) {
+        const key = `${doorHit.value.wallId}::${doorHit.value.openingId}`;
+        const doorInfo =
+          builtScene.interactiveDoors?.get(key) || {
+            ...doorHit.value,
+            key,
+            pivotGroup: doorHit.node
+          };
+        toggleInteractiveDoor(doorInfo);
+        return;
+      }
+    }
   }
 });
 
-// 2D Plan pan, wheel zoom, pinch zoom, and wall click
+// 2D Plan pan, wheel zoom, pinch zoom, and 5-tier click handler
 const planEl = document.getElementById('viewport-plan');
 const svgEl = document.getElementById('plan-svg');
 let planDrag = false;
 let planMoved = false;
 let planStart = { x: 0, y: 0 };
+let planDownPos = { x: 0, y: 0 };
 const activeTouches = new Map();
 let lastPinchDist = null;
 let lastPinchMid = null;
@@ -1342,12 +2126,36 @@ function getPlanSvgScale(vb) {
   return { rect, rw, rh, unitsPerPx };
 }
 
+function clientToPlanWorld(clientX, clientY) {
+  const rect = svgEl.getBoundingClientRect();
+  const vb = computePlanViewBox(
+    state.house,
+    state.floor,
+    state.activeUnit ?? 'all',
+    state.planPan
+  );
+  const rw = rect.width > 0 ? rect.width : window.innerWidth;
+  const rh = rect.height > 0 ? rect.height : window.innerHeight;
+  const scalePxPerVb = Math.min(rw / vb.vw, rh / vb.vh);
+  const drawnW = vb.vw * scalePxPerVb;
+  const drawnH = vb.vh * scalePxPerVb;
+  const offX = rect.left + (rw - drawnW) / 2;
+  const offY = rect.top + (rh - drawnH) / 2;
+  const vbX = vb.vx + (clientX - offX) / (scalePxPerVb || 1);
+  const vbY = vb.vy + (clientY - offY) / (scalePxPerVb || 1);
+  return {
+    wx: (vbX - vb.ox) / vb.scale,
+    wz: (vbY - vb.oy) / vb.scale
+  };
+}
+
 planEl?.addEventListener('pointerdown', e => {
   activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activeTouches.size === 1) {
     planDrag = true;
     planMoved = false;
     planStart = { x: e.clientX, y: e.clientY };
+    planDownPos = { x: e.clientX, y: e.clientY };
     lastPinchDist = null;
     lastPinchMid = null;
   } else if (activeTouches.size === 2) {
@@ -1408,7 +2216,7 @@ planEl?.addEventListener('pointermove', e => {
 
       lastPinchDist = dist;
       lastPinchMid = { x: midX, y: midY };
-      updatePlanViewBox(svgEl, state);
+      syncPlanViewBoxes();
       updatePlanZoomLabel();
     } else {
       lastPinchDist = dist;
@@ -1420,7 +2228,7 @@ planEl?.addEventListener('pointermove', e => {
   if (!planDrag) return;
   const dx = e.clientX - planStart.x;
   const dy = e.clientY - planStart.y;
-  if (Math.hypot(dx, dy) > 4) planMoved = true;
+  if (Math.hypot(e.clientX - planDownPos.x, e.clientY - planDownPos.y) >= 5) planMoved = true;
   planStart = { x: e.clientX, y: e.clientY };
   const vb = computePlanViewBox(
     state.house,
@@ -1431,7 +2239,7 @@ planEl?.addEventListener('pointermove', e => {
   const { unitsPerPx } = getPlanSvgScale(vb);
   state.planPan.x += dx * unitsPerPx;
   state.planPan.y += dy * unitsPerPx;
-  updatePlanViewBox(svgEl, state);
+  syncPlanViewBoxes();
 });
 
 const clearTouch = e => {
@@ -1450,14 +2258,42 @@ planEl?.addEventListener(
   e => {
     e.preventDefault();
     state.planPan.zoom = Math.max(0.5, Math.min(2.8, state.planPan.zoom + (e.deltaY < 0 ? 0.12 : -0.12)));
-    updatePlanViewBox(svgEl, state);
+    syncPlanViewBoxes();
     updatePlanZoomLabel();
   },
   { passive: false }
 );
 
 planEl?.addEventListener('click', e => {
-  if (planMoved) return;
+  if (planMoved || Math.hypot(e.clientX - planDownPos.x, e.clientY - planDownPos.y) >= 5) return;
+
+  // Tier 1: Tape Measure
+  if (tapeMeasureController.isActive()) {
+    const { wx, wz } = clientToPlanWorld(e.clientX, e.clientY);
+    tapeMeasureController.handlePointerTapPlan(wx, wz);
+    return;
+  }
+
+  // Tier 2: Pin Notes
+  if (pinNotesController.isActive()) {
+    const { wx, wz } = clientToPlanWorld(e.clientX, e.clientY);
+    const wallEl = e.target.closest('.wall-svg');
+    const wallId = wallEl?.dataset?.wallId || null;
+    const floorElev = getFloorData(state.floor)?.elevation ?? 0;
+    addPinAtWorldPoint(wx, floorElev + 0.05, wz, { wallId });
+    return;
+  }
+
+  // Tier 3: Renovation Studio (wall or furniture/fixture selection)
+  const fxEl = e.target.closest('.fixture-svg');
+  if (fxEl && fxEl.dataset.fixtureId) {
+    const fixtureId = fxEl.dataset.fixtureId;
+    ensureRenovationStudio()
+      .then(studio => studio.selectFixture(fixtureId))
+      .catch(() => showToast('Failed to load Renovation Studio'));
+    return;
+  }
+
   const target = e.target.closest('.wall-svg');
   if (target && target.dataset.wallId) {
     const wallId = target.dataset.wallId;
@@ -1631,7 +2467,25 @@ function tick() {
         keepGoing = true;
       }
     } else if (state.mode === 'walk') {
-      if (walkController.isActiveInput()) {
+      let needsWalkUpdate = walkController.isActiveInput();
+      if (!needsWalkUpdate && !camAnim.active) {
+        const currentFootY = camera.position.y - walkController.eyeHeight;
+        const sampled = sampleFloorElevationDetail(
+          state.house,
+          camera.position.x,
+          camera.position.z,
+          state.floor,
+          state.activeUnit,
+          currentFootY
+        );
+        if (
+          Number.isFinite(sampled.elev) &&
+          Math.abs(camera.position.y - (sampled.elev + walkController.eyeHeight)) > 0.004
+        ) {
+          needsWalkUpdate = true;
+        }
+      }
+      if (needsWalkUpdate) {
         walkController.update(dt);
         keepGoing = true;
       }
@@ -1643,15 +2497,30 @@ function tick() {
 
     if (state.mode === 'interior' || state.mode === 'walk') {
       cullNearestLights(false);
+      miniMapController.updateCameraCone();
     }
 
     updateCompassHUD();
 
     if (state.mode !== 'plan') {
-      if (postProcessor && shouldRenderBloom()) {
+      if (state.beforeAfter.enabled) {
+        beforeAfterController.renderDualScissor();
+      } else if (postProcessor && shouldRenderBloom()) {
         postProcessor.render();
       } else {
         renderer.render(scene, camera);
+      }
+      if (tapeMeasureController.isActive()) {
+        tapeMeasureController.updateReadoutPosition();
+      }
+      if (pinNotesController.getPins().length > 0) {
+        pinNotesController.updatePinMarkers(
+          null,
+          getPinMarkersLayerEl(),
+          camera,
+          window.innerWidth,
+          window.innerHeight
+        );
       }
     }
   } finally {
@@ -1705,8 +2574,14 @@ function waitForIdle() {
 async function applyVerifyState(opts = {}) {
   if (!opts || typeof opts !== 'object') return getVerifyState();
 
-  if (opts.preset && opts.preset !== state.preset && (opts.preset === 'current' || opts.preset === 'desired')) {
-    state.preset = opts.preset;
+  const nextPreset = opts.scenario || opts.preset;
+  if (
+    nextPreset &&
+    nextPreset !== state.preset &&
+    Object.hasOwn(state.house.renovationPresets || {}, nextPreset)
+  ) {
+    state.preset = nextPreset;
+    state.house.activePreset = nextPreset;
     syncAllViews();
   }
 
@@ -1719,7 +2594,7 @@ async function applyVerifyState(opts = {}) {
   }
 
   if (opts.mode === 'exterior' && hasUnloadedUnits('all')) {
-    await ensureAllUnitsLoaded({ stateHouse: state.house, baselineHouse: houseDataBaseline });
+    await loadUnitsPreservingAutosave('all');
     rebuild3D();
     updateFloorButtons();
     refreshStudioIfLoaded();
@@ -1764,7 +2639,7 @@ async function applyVerifyState(opts = {}) {
   }
 
   if (state.mode === 'plan') {
-    renderPlanSVG(document.getElementById('plan-svg'), state);
+    renderPlanViews();
   } else {
     applyVisibilityAndLighting();
   }
@@ -1787,6 +2662,10 @@ function getVerifyState() {
     showCeilings: state.showCeilings,
     showFurniture: state.showFurniture,
     showBothFloors: state.showBothFloors,
+    beforeAfter: { ...state.beforeAfter },
+    measureActive: state.measureActive,
+    pinModeActive: state.pinModeActive,
+    tourActive: state.tourActive,
     loadedUnits: state.house.loadedUnits ? [...state.house.loadedUnits] : []
   };
 }
@@ -1823,8 +2702,6 @@ window.__APP_VERIFY__ = {
   waitForIdle
 };
 
-const initialSearchParams = new URLSearchParams(window.location.search);
-
 if (import.meta.env.DEV && initialSearchParams.get('calibrate') === '1') {
   import('./dev/calibrationOverlay.js')
     .then(({ initCalibrationOverlay }) =>
@@ -1837,28 +2714,39 @@ syncAllViews();
 setMode('3d', { animate: false });
 
 {
-  const qPreset = initialSearchParams.get('preset');
-  const qUnit = initialSearchParams.get('unit');
-  const qMode = initialSearchParams.get('mode');
-  const qFloor = initialSearchParams.get('floor');
-  const qCam = initialSearchParams.get('cam');
-  if (qPreset || qUnit || qMode || qFloor || qCam) {
-    const patch = {};
-    if (qPreset === 'current' || qPreset === 'desired') patch.preset = qPreset;
-    if (qUnit) patch.unit = qUnit;
-    if (qMode) patch.mode = qMode;
-    if (qFloor) patch.floor = qFloor;
-    if (qCam !== null) {
-      const asNum = Number(qCam);
-      if (Number.isInteger(asNum)) patch.presetIdx = asNum;
-      else patch.presetId = qCam;
+  const extraUnits = initialAutosave?.house
+    ? (state.house.unitsMeta || []).map(u => u.id).filter(id => id && id !== '1b')
+    : [];
+
+  const baselineSyncPromise = extraUnits.length
+    ? Promise.all(extraUnits.map(uid => loadUnitsPreservingAutosave(uid))).catch(() => {})
+    : Promise.resolve();
+
+  const patch = {};
+  if (initialDeepLink.scenario && Object.hasOwn(state.house.renovationPresets || {}, initialDeepLink.scenario)) {
+    patch.scenario = initialDeepLink.scenario;
+  }
+  if (initialDeepLink.unit) patch.unit = initialDeepLink.unit;
+  if (initialDeepLink.mode) patch.mode = initialDeepLink.mode;
+  if (initialDeepLink.floor) patch.floor = initialDeepLink.floor;
+  if (initialDeepLink.cam !== null && initialDeepLink.cam !== undefined) {
+    if (typeof initialDeepLink.cam === 'number' && Number.isInteger(initialDeepLink.cam)) {
+      patch.presetIdx = initialDeepLink.cam;
+    } else {
+      patch.presetId = String(initialDeepLink.cam);
     }
-    applyVerifyState(patch).finally(() => {
+  }
+
+  const hasDeepLinkPatch = Object.keys(patch).length > 0;
+  Promise.resolve()
+    .then(() => baselineSyncPromise)
+    .then(() => (hasDeepLinkPatch ? applyVerifyState(patch) : null))
+    .finally(() => {
+      appBooted = true;
+      updateAutosavePill(Boolean(initialAutosave?.house));
+      syncDeepLinkFromState();
+      updateAllPinMarkers();
       requestRender();
       window.__APP_STATE_READY__ = true;
     });
-  } else {
-    requestRender();
-    window.__APP_STATE_READY__ = true;
-  }
 }
