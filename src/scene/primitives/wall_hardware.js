@@ -20,6 +20,7 @@ const ALLOWED_VARIANTS = new Set([
   'intercom',
   'wall_clock',
   'led_mirror',
+  'mirror_cabinet',
   'wall_ac_unit',
   'framed_art',
   'dartboard',
@@ -88,6 +89,19 @@ export function build3D(fx, ctx = {}) {
     addRounded(g, mw, mh, md, 0, mh / 2, 0, mats.glass || 'chrome', 0.01);
     addBox(g, 0.025, 0.56, 0.035, -0.025, mh / 2, -md / 2 + 0.06, ledMat, false);
     addBox(g, 0.025, 0.56, 0.035, -0.025, mh / 2, md / 2 - 0.06, ledMat, false);
+  } else if (v === 'mirror_cabinet') {
+    // Double-door mirrored wall cabinet; front faces -Z by default
+    const mw = w || 0.92;
+    const mh = h || 0.54;
+    const md = d || 0.16;
+    const bodyMat = mats.body || 'white_cabinet';
+    const mirrorMat = mats.glass || 'mirror';
+    const seamMat = 'dark_metal';
+    addBox(g, mw, mh, md - 0.02, 0, mh / 2, 0.01, bodyMat, true);
+    const doorW = (mw - 0.008) / 2;
+    addBox(g, doorW, mh - 0.004, 0.018, -doorW / 2 - 0.002, mh / 2, -md / 2 + 0.009, mirrorMat, false);
+    addBox(g, doorW, mh - 0.004, 0.018, doorW / 2 + 0.002, mh / 2, -md / 2 + 0.009, mirrorMat, false);
+    addBox(g, 0.004, mh - 0.004, 0.014, 0, mh / 2, -md / 2 + 0.01, seamMat, false);
   } else if (v === 'wall_ac_unit') {
     buildWallACUnitGroup(g);
   } else if (v === 'framed_art') {

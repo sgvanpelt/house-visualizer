@@ -281,16 +281,33 @@
     {
       "id": "1c_2f_307",
       "floor": "2F",
-      "label": "1c 3.07 East Room & Loft Ladder (Photo 2)",
+      "label": "1c 3.07 Office / Desired Bathroom (Looking East)",
+      "fov": 80,
       "pos": [
-        3.45,
-        6.88,
+        3.38,
+        6.78,
         3.72
       ],
       "lookAt": [
         6,
+        6.72,
+        3.72
+      ]
+    },
+    {
+      "id": "1c_2f_307_west",
+      "floor": "2F",
+      "label": "1c 3.07 Office / Desired Bathroom (Looking West)",
+      "fov": 78,
+      "pos": [
+        5.82,
         6.78,
-        3.82
+        3.72
+      ],
+      "lookAt": [
+        3.35,
+        6.7,
+        3.72
       ]
     }
   ],

@@ -2226,5 +2226,92 @@
       "emissive": "#ff9e36",
       "emissiveIntensity": 1.35
     }
+  },
+  "warm_beige_marble_tile": {
+    "generator": "tile",
+    "label": "Warm Beige Marble Tile",
+    "inStudioMenu": true,
+    "tileSizeMeters": [1.5, 1.12],
+    "color": "#ffffff",
+    "roughness": 1.0,
+    "metalness": 0.01,
+    "envMapIntensity": 0.65,
+    "normalScale": 0.14,
+    "params": {
+      "seed": 3071,
+      "texSize": 512,
+      "baseColor": "#d1c7ba",
+      "groutColor": "#b4a99a",
+      "groutWidth": 1.3,
+      "cols": 2,
+      "rows": 2,
+      "tileJitter": 6,
+      "marbleVeins": true,
+      "cloudCount": 72,
+      "cloudDark": "rgba(162,146,128,0.18)",
+      "cloudLight": "rgba(244,239,232,0.24)",
+      "veinCount": 24,
+      "veinColor": "rgba(148,132,116,0.16)",
+      "veinHighlight": "rgba(242,237,228,0.18)",
+      "tileRoughness": 172,
+      "groutRoughness": 232,
+      "roughnessMap": true
+    }
+  },
+  "grey_terrazzo_tile": {
+    "generator": "tile",
+    "label": "Grey Terrazzo Tile",
+    "inStudioMenu": true,
+    "tileSizeMeters": [1.2, 1.2],
+    "color": "#ffffff",
+    "roughness": 1.0,
+    "metalness": 0.02,
+    "envMapIntensity": 0.72,
+    "normalScale": 0.12,
+    "params": {
+      "seed": 3072,
+      "texSize": 512,
+      "baseColor": "#c3c8c3",
+      "groutColor": "#9fa59f",
+      "groutWidth": 1.2,
+      "cols": 2,
+      "rows": 2,
+      "tileJitter": 5,
+      "terrazzoChips": true,
+      "grainCount": 1900,
+      "chipCount": 640,
+      "chipPalette": [
+        "#636966",
+        "#7d8481",
+        "#979d99",
+        "#b2b8b3",
+        "#4c5250",
+        "#dfe2dd",
+        "#74756d",
+        "#c9ccc5"
+      ],
+      "tileRoughness": 152,
+      "groutRoughness": 232,
+      "roughnessMap": true
+    }
+  },
+  "mirror_panel": {
+    "generator": "glass",
+    "label": "Mirror Cabinet Glass",
+    "inStudioMenu": false,
+    "tileSizeMeters": [1.0, 1.0],
+    "color": "#f4f7f9",
+    "roughness": 0.08,
+    "metalness": 0.25,
+    "envMapIntensity": 1.35,
+    "normalScale": 0,
+    "params": {
+      "transparent": false,
+      "opacity": 1.0,
+      "reflectivity": 0.95,
+      "clearcoat": 0.85,
+      "clearcoatRoughness": 0.04,
+      "sheenGradient": true
+    }
   }
 }

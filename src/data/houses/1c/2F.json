@@ -137,7 +137,8 @@
     },
     {
       "id": "1c_2f_307",
-      "name": "3.07 verblijfsruimte",
+      "name": "3.07 Office Room",
+      "presetOnly": "current",
       "bounds": {
         "x1": 3.25,
         "z1": 2.2,
@@ -159,6 +160,32 @@
         "disc": false
       },
       "blueprintNote": "dakl. · loft hatch"
+    },
+    {
+      "id": "1c_2f_307_desired",
+      "name": "3.07 Bathroom",
+      "presetOnly": "desired",
+      "bounds": {
+        "x1": 3.25,
+        "z1": 2.2,
+        "x2": 6.02,
+        "z2": 5.2
+      },
+      "labelPos": [
+        4.64,
+        3.7
+      ],
+      "floorMaterial": "grey_terrazzo_tile",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#e2e8f0",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 2.35,
+        "distance": 7.5,
+        "disc": false
+      },
+      "blueprintNote": "shower · WC · vanity"
     }
   ],
   "walls": [
@@ -190,6 +217,11 @@
       "sideA": "dutch_brown_brick",
       "sideB": "white_panel_bunny_border",
       "sideBRoom": "1c_2f_307",
+      "presetOverrides": {
+        "desired": {
+          "sideB": "warm_beige_marble_tile"
+        }
+      },
       "openings": []
     },
     {
@@ -219,6 +251,11 @@
       "sideA": "dutch_brown_brick",
       "sideB": "cream_wood_grain_panel",
       "sideBRoom": "1c_2f_307",
+      "presetOverrides": {
+        "desired": {
+          "sideB": "warm_beige_marble_tile"
+        }
+      },
       "openings": [
         {
           "id": "1c_win_2f_307_e",
@@ -227,7 +264,8 @@
           "width": 1.28,
           "sill": 0.86,
           "height": 0.64,
-          "style": "roller_blind_cream"
+          "style": "roller_blind_cream",
+          "desiredStyle": "frosted_high"
         }
       ]
     },
@@ -292,6 +330,11 @@
       "sideB": "cream_wood_grain_panel",
       "sideARoom": "1c_2f_307",
       "sideBRoom": "1c_2f_306",
+      "presetOverrides": {
+        "desired": {
+          "sideA": "warm_beige_marble_tile"
+        }
+      },
       "openings": []
     },
     {
@@ -307,6 +350,11 @@
       "sideB": "white_plaster",
       "sideARoom": "1c_2f_307",
       "sideBRoom": "1c_2f_306",
+      "presetOverrides": {
+        "desired": {
+          "sideA": "warm_beige_marble_tile"
+        }
+      },
       "openings": [
         {
           "id": "1c_door_306_307",
@@ -315,7 +363,8 @@
           "width": 0.82,
           "sill": 0,
           "height": 1.56,
-          "style": "arched_blue_trim"
+          "style": "arched_blue_trim",
+          "desiredStyle": "solid_white_modern"
         }
       ]
     },
@@ -487,6 +536,7 @@
       "roomId": "1c_2f_307",
       "kind": "stair_assembly",
       "layer": "fixtures",
+      "presetOnly": "current",
       "pos": [
         4.28,
         3.7
@@ -499,6 +549,7 @@
       "roomId": "1c_2f_307",
       "kind": "box",
       "layer": "ceilings",
+      "presetOnly": "current",
       "anchorY": "ceiling",
       "yOffset": -0.02,
       "pos": [
@@ -519,6 +570,259 @@
         "icon": "dashed_hatch",
         "label": "dakl."
       }
+    },
+    {
+      "id": "1c_2f_307_wc_cistern",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "sanitary_fixture",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        3.92,
+        2.4
+      ],
+      "size": [
+        0.68,
+        0.92,
+        0.22
+      ],
+      "materials": {
+        "tile": "warm_beige_marble_tile",
+        "trim": "chrome"
+      },
+      "plan": {
+        "show": "always",
+        "icon": "rect",
+        "pos": [
+          3.92,
+          2.4
+        ],
+        "size": [
+          0.68,
+          0.22
+        ]
+      },
+      "variant": "wc_cistern_wall_unit"
+    },
+    {
+      "id": "1c_2f_307_towel_radiator",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "radiator",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        4.58,
+        2.33
+      ],
+      "yOffset": 0.14,
+      "size": [
+        0.48,
+        1.42,
+        0.06
+      ],
+      "material": "ceramic_white",
+      "params": {
+        "rungs": 22
+      },
+      "plan": {
+        "show": "always",
+        "fill": "#ffffff",
+        "stroke": "#475569"
+      },
+      "variant": "towel_ladder"
+    },
+    {
+      "id": "1c_2f_307_walkin_shower",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "sanitary_fixture",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        4.9,
+        2.29
+      ],
+      "size": [
+        1.12,
+        1.6,
+        0.78
+      ],
+      "materials": {
+        "glass": "glass",
+        "chrome": "chrome"
+      },
+      "plan": {
+        "show": "always",
+        "size": [
+          1.12,
+          0.78
+        ]
+      },
+      "variant": "walkin_shower_glass"
+    },
+    {
+      "id": "1c_2f_307_vanity",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "sanitary_fixture",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.08,
+        4.92
+      ],
+      "yOffset": 0.24,
+      "size": [
+        0.96,
+        0.44,
+        0.44
+      ],
+      "materials": {
+        "cabinet": "white_cabinet",
+        "counter": "ceramic_white"
+      },
+      "plan": {
+        "show": "always",
+        "fill": "#f8fafc",
+        "stroke": "#475569"
+      },
+      "variant": "vanity_double_drawer"
+    },
+    {
+      "id": "1c_2f_307_mirror_cabinet",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "wall_hardware",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        5.08,
+        5.06
+      ],
+      "yOffset": 0.98,
+      "size": [
+        0.92,
+        0.54,
+        0.16
+      ],
+      "materials": {
+        "body": "white_cabinet",
+        "glass": "mirror_panel"
+      },
+      "plan": {
+        "show": "none"
+      },
+      "variant": "mirror_cabinet"
+    },
+    {
+      "id": "1c_2f_307_spot_nw",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        3.92,
+        3.0
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
+    },
+    {
+      "id": "1c_2f_307_spot_nm",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        4.78,
+        3.0
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
+    },
+    {
+      "id": "1c_2f_307_spot_ne",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        5.58,
+        3.0
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
+    },
+    {
+      "id": "1c_2f_307_spot_sw",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        3.92,
+        4.42
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
+    },
+    {
+      "id": "1c_2f_307_spot_sm",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        4.78,
+        4.42
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
+    },
+    {
+      "id": "1c_2f_307_spot_se",
+      "floor": "2F",
+      "roomId": "1c_2f_307_desired",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "presetOnly": "desired",
+      "anchorY": "ceiling",
+      "pos": [
+        5.58,
+        4.42
+      ],
+      "params": {
+        "radius": 0.045,
+        "emitLight": false
+      },
+      "variant": "recessed_spot"
     }
   ],
   "planOverlays": {

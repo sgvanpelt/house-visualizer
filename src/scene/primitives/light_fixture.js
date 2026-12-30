@@ -15,6 +15,7 @@ export const kind = 'light_fixture';
 
 const ALLOWED_VARIANTS = new Set([
   'flush_dome',
+  'recessed_spot',
   'ceiling_fandelier',
   'ceiling_fan',
   'linear_pendant',
@@ -213,6 +214,26 @@ export function build3D(fx, ctx = {}) {
     const botGlow = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.016, 0.065), getMaterial('led_warm'));
     botGlow.position.y = -0.125;
     g.add(body, topGlow, botGlow);
+  } else if (v === 'recessed_spot') {
+    const r = p.radius ?? 0.045;
+    const bezel = new THREE.Mesh(
+      new THREE.RingGeometry(r * 0.68, r, 24),
+      getMaterial(mats.bezel || 'white_trim')
+    );
+    bezel.rotation.x = Math.PI / 2;
+    bezel.position.y = -0.004;
+    const glow = new THREE.Mesh(
+      new THREE.CircleGeometry(r * 0.69, 20),
+      getMaterial(mats.glow || 'led_warm')
+    );
+    glow.rotation.x = Math.PI / 2;
+    glow.position.y = -0.003;
+    g.add(bezel, glow);
+    if (p.emitLight) {
+      const pl = new THREE.PointLight(0xfff0d4, p.intensity ?? 1.0, p.distance ?? 4.5, 1.8);
+      pl.position.set(x, baseY - 0.16, z);
+      lights.push(pl);
+    }
   } else {
     // flush_dome
     const r = p.radius ?? 0.15;

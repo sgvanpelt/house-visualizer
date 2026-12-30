@@ -430,6 +430,35 @@ function generateGlass(recipe) {
   }
   if (p.clearcoat !== undefined) opts.clearcoat = p.clearcoat;
   if (p.clearcoatRoughness !== undefined) opts.clearcoatRoughness = p.clearcoatRoughness;
+  if (p.sheenGradient) {
+    opts.map = makeCanvasTexture(256, 256, (ctx, w, h) => {
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0.0, '#c7ced4');
+      bg.addColorStop(0.28, '#e3e8ec');
+      bg.addColorStop(0.5, '#f6f8fa');
+      bg.addColorStop(0.72, '#d5dce2');
+      bg.addColorStop(1.0, '#b9c2ca');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      // Soft architectural specular streak across glass surface
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, 0);
+      ctx.lineTo(w * 0.36, 0);
+      ctx.lineTo(w * 0.12, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.62, 0);
+      ctx.lineTo(w * 0.72, 0);
+      ctx.lineTo(w * 0.48, h);
+      ctx.lineTo(w * 0.38, h);
+      ctx.closePath();
+      ctx.fill();
+    }, 1, 1, true);
+  }
   return new THREE.MeshPhysicalMaterial(opts);
 }
 
@@ -700,8 +729,9 @@ function generateTile(recipe) {
   const cols = p.cols || 4;
   const rows = p.rows || 4;
   const groutW = p.groutWidth ?? 2.5;
+  const texSize = p.texSize || 256;
 
-  const map = makeCanvasTexture(256, 256, (ctx, w, h) => {
+  const map = makeCanvasTexture(texSize, texSize, (ctx, w, h) => {
     ctx.fillStyle = p.baseColor || '#ece5d6';
     ctx.fillRect(0, 0, w, h);
 
@@ -716,16 +746,104 @@ function generateTile(recipe) {
         for (let c = 0; c < cols; c++) {
           const d = Math.floor(rand() * p.tileJitter) - Math.floor(p.tileJitter / 2);
           ctx.fillStyle = `rgb(${r0 + d},${g0 + d},${b0 + d})`;
-          ctx.fillRect(c * sw + 2, r * sh + 2, sw - 4, sh - 4);
+          ctx.fillRect(c * sw + 1, r * sh + 1, sw - 2, sh - 2);
         }
       }
     }
 
-    if (p.veinCount) {
+    if (p.marbleVeins) {
+      // Soft elongated limestone/travertine clouds (no circular dot artifacts)
+      const washes = p.cloudCount ?? 64;
+      for (let i = 0; i < washes; i++) {
+        const cx = rand() * w;
+        const cy = rand() * h;
+        const rx = (0.08 + rand() * 0.24) * w;
+        const ry = (0.025 + rand() * 0.08) * h;
+        const angle = (rand() - 0.5) * 0.75;
+        const isLight = i % 2 === 0;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.scale(1, ry / rx);
+        const grad = ctx.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+        grad.addColorStop(0, isLight ? (p.cloudLight || 'rgba(242,237,229,0.22)') : (p.cloudDark || 'rgba(176,162,146,0.18)'));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Subtle feathered natural marble veins (soft warm taupe, never harsh bright white scratches)
+      const veins = p.veinCount ?? 22;
+      for (let i = 0; i < veins; i++) {
+        const isPale = i % 4 === 0;
+        ctx.strokeStyle = isPale
+          ? (p.veinHighlight || 'rgba(240,235,227,0.18)')
+          : (p.veinColor || 'rgba(150,136,120,0.15)');
+        ctx.lineWidth = (1.2 + rand() * 3.8) * (w / 512);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let vx = rand() * w;
+        let vy = rand() * h;
+        ctx.moveTo(vx, vy);
+        const segs = 3 + Math.floor(rand() * 4);
+        const slope = (rand() - 0.5) * 0.65;
+        for (let s = 0; s < segs; s++) {
+          const stepX = (28 + rand() * 58) * (w / 512);
+          const nx = vx + stepX;
+          const ny = vy + stepX * slope + (rand() - 0.5) * 18 * (h / 512);
+          const cx = (vx + nx) * 0.5 + (rand() - 0.5) * 18;
+          const cy = (vy + ny) * 0.5 + (rand() - 0.5) * 14;
+          ctx.quadraticCurveTo(cx, cy, nx, ny);
+          vx = nx;
+          vy = ny;
+        }
+        ctx.stroke();
+      }
+    } else if (p.veinCount) {
       for (let i = 0; i < p.veinCount; i++) {
         ctx.fillStyle = p.veinColor || 'rgba(190,175,152,0.24)';
         ctx.fillRect(rand() * w, rand() * h, 28, 14);
       }
+    }
+
+    if (p.terrazzoChips) {
+      const palette = p.chipPalette || [
+        '#5d6361', '#777e7c', '#939996', '#b8bdb9',
+        '#434847', '#d8dbd7', '#6c6e68', '#a3a7a2'
+      ];
+      // Fine mineral sand speckle
+      const grainCount = p.grainCount ?? 1800;
+      for (let i = 0; i < grainCount; i++) {
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.globalAlpha = 0.2 + rand() * 0.32;
+        const gs = (0.8 + rand() * 1.8) * (w / 512);
+        ctx.fillRect(rand() * w, rand() * h, gs, gs);
+      }
+      // Fine crisp angular terrazzo stone aggregate chips
+      const chipCount = p.chipCount ?? 620;
+      for (let i = 0; i < chipCount; i++) {
+        const cx = rand() * w;
+        const cy = rand() * h;
+        const r = (1.6 + Math.pow(rand(), 2.0) * 7.8) * (w / 512);
+        const sides = 4 + Math.floor(rand() * 3);
+        const rot = rand() * Math.PI * 2;
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.globalAlpha = 0.55 + rand() * 0.35;
+        ctx.beginPath();
+        for (let k = 0; k < sides; k++) {
+          const a = rot + (k / sides) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+          const rk = r * (0.62 + rand() * 0.52);
+          const px = cx + Math.cos(a) * rk;
+          const py = cy + Math.sin(a) * rk;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
 
     if (p.speckleCount) {
@@ -772,7 +890,7 @@ function generateTile(recipe) {
       }
     }
     ctx.strokeStyle = '#282828';
-    ctx.lineWidth = Math.max(3, groutW + 1.5);
+    ctx.lineWidth = Math.max(2, groutW + 1.0);
     for (let c = 0; c <= cols; c++) {
       const x = (c * w) / cols;
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
