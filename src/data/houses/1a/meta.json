@@ -417,6 +417,54 @@
       ]
     },
     {
+      "id": "1a_2f_bed_208_north",
+      "floor": "2F",
+      "label": "1a 2.08 Second Bedroom → North Beam & Door",
+      "referencePhoto": "current/IMG_1a_2f_tweede_slaapkamer_north.JPEG",
+      "pos": [
+        1.75,
+        6.5,
+        10.15
+      ],
+      "lookAt": [
+        1.55,
+        6.38,
+        5.75
+      ]
+    },
+    {
+      "id": "1a_2f_bed_208_south",
+      "floor": "2F",
+      "label": "1a 2.08 Second Bedroom → South Beam & Window",
+      "referencePhoto": "current/IMG_1a_2f_tweede_slaapkamer_south.JPEG",
+      "pos": [
+        1.75,
+        6.5,
+        6.45
+      ],
+      "lookAt": [
+        1.55,
+        6.38,
+        11.2
+      ]
+    },
+    {
+      "id": "1a_2f_bed_208_west",
+      "floor": "2F",
+      "label": "1a 2.08 Second Bedroom → West Navy Sloped Eaves",
+      "referencePhoto": "current/IMG_1a_2f_tweede_slaapkamer_west.JPEG",
+      "pos": [
+        1.65,
+        6.46,
+        8.24
+      ],
+      "lookAt": [
+        0.22,
+        6.26,
+        8.24
+      ]
+    },
+    {
       "id": "1a_2f_bed_209",
       "floor": "2F",
       "label": "1a 2.09 Main Bedroom → South Beams & Twin Windows",

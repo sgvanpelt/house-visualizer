@@ -51,7 +51,7 @@
     },
     {
       "id": "1a_2f_208",
-      "name": "2.08 Bedroom (Back)",
+      "name": "2.08 Second Bedroom (Back)",
       "bounds": {
         "x1": 0.18,
         "z1": 5.6,
@@ -60,13 +60,16 @@
       },
       "labelPos": [1.38, 8.5],
       "floorMaterial": "warm_oak_laminate",
-      "ceilingMaterial": "white_plaster",
+      "ceilingMaterial": "white_beveled_ceiling_slats",
       "planFill": "#dde5cc",
       "hasCeilingSlab": true,
       "ceilingLight": {
-        "enabled": true
+        "enabled": true,
+        "intensity": 1.35,
+        "distance": 6.5,
+        "disc": false
       },
-      "blueprintNote": "13.7 m² · 9.6dm³/s"
+      "blueprintNote": "13.7 m² · 9.6dm³/s · 2× support beams · West navy sloped eaves · white slatted ceiling"
     },
     {
       "id": "1a_2f_209",
@@ -237,7 +240,10 @@
             },
             "leafA": {
               "material": "cream_door_leaf",
-              "handleSide": "right"
+              "handleSide": "right",
+              "openAngle": 0,
+              "hingeSide": "left",
+              "alwaysPassable": false
             }
           }
         },
@@ -1693,6 +1699,132 @@
       "variant": "flush_dome"
     },
     {
+      "id": "1a_208_west_knee_wall",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [0.19, 8.485],
+      "size": [0.04, 0.52, 5.65],
+      "material": "navy_accent_wall",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_208_west_slope",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "sloped_roof_plane",
+      "layer": "fixtures",
+      "pos": [0.655, 8.485],
+      "yOffset": 0.337,
+      "size": [0.04, 1.366, 5.65],
+      "material": "navy_accent_wall",
+      "variant": "sloped_eaves",
+      "collision": false,
+      "params": {
+        "angle": -0.749,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_208_beam_north",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [1.355, 7.12],
+      "yOffset": 1.32,
+      "size": [2.33, 0.2, 0.16],
+      "material": "white_plaster",
+      "variant": "beam",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "fill": "none",
+        "stroke": "#64748b",
+        "dash": "5 3"
+      }
+    },
+    {
+      "id": "1a_208_truss_cheek_north",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [0.63, 7.12],
+      "rotY": 3.1416,
+      "size": [0.88, 1.32, 0.16],
+      "material": "white_plaster",
+      "variant": "truss_cheek",
+      "collision": false,
+      "params": {
+        "topWidth": 0.88,
+        "bottomWidth": 0.2,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_208_beam_south",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [1.355, 9.36],
+      "yOffset": 1.32,
+      "size": [2.33, 0.2, 0.16],
+      "material": "white_plaster",
+      "variant": "beam",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "fill": "none",
+        "stroke": "#64748b",
+        "dash": "5 3"
+      }
+    },
+    {
+      "id": "1a_208_truss_cheek_south",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [0.63, 9.36],
+      "rotY": 3.1416,
+      "size": [0.88, 1.32, 0.16],
+      "material": "white_plaster",
+      "variant": "truss_cheek",
+      "collision": false,
+      "params": {
+        "topWidth": 0.88,
+        "bottomWidth": 0.2,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_208_light_south",
+      "floor": "2F",
+      "roomId": "1a_2f_208",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [1.82, 10.35],
+      "params": {
+        "radius": 0.16,
+        "emitLight": true,
+        "intensity": 1.25,
+        "distance": 6.0
+      },
+      "variant": "flush_dome"
+    },
+    {
       "id": "1a_209_north_wallpaper_main",
       "floor": "2F",
       "roomId": "1a_2f_209",
@@ -2259,6 +2391,12 @@
       {
         "from": [5.28, 2.75],
         "to": [5.28, 5.54],
+        "stroke": "#64748b",
+        "strokeWidth": 1.2
+      },
+      {
+        "from": [1.12, 5.6],
+        "to": [1.12, 11.32],
         "stroke": "#64748b",
         "strokeWidth": 1.2
       },
