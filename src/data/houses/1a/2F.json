@@ -69,7 +69,7 @@
         "distance": 6.5,
         "disc": false
       },
-      "blueprintNote": "13.7 m² · 9.6dm³/s · 2× support beams · West navy sloped eaves · white slatted ceiling"
+      "blueprintNote": "13.7 m² · 9.6dm³/s · 1× support beam · West navy sloped eaves · white slatted ceiling"
     },
     {
       "id": "1a_2f_209",
@@ -91,7 +91,7 @@
         "distance": 8.5,
         "disc": false
       },
-      "blueprintNote": "20.7 m² · 14.5dm³/s · 2× support beams · higher East sloped eaves (1.06m knee) · twin S windows · botanical N wall"
+      "blueprintNote": "20.7 m² · 14.5dm³/s · 1× support beam · higher East sloped eaves (1.06m knee) · twin S windows · botanical N wall"
     }
   ],
   "walls": [
@@ -1734,7 +1734,7 @@
       "roomId": "1a_2f_208",
       "kind": "structural_member",
       "layer": "fixtures",
-      "pos": [1.355, 7.12],
+      "pos": [1.355, 7.9],
       "yOffset": 1.32,
       "size": [2.33, 0.2, 0.16],
       "material": "white_plaster",
@@ -1756,47 +1756,7 @@
       "roomId": "1a_2f_208",
       "kind": "structural_member",
       "layer": "fixtures",
-      "pos": [0.63, 7.12],
-      "rotY": 3.1416,
-      "size": [0.88, 1.32, 0.16],
-      "material": "white_plaster",
-      "variant": "truss_cheek",
-      "collision": false,
-      "params": {
-        "topWidth": 0.88,
-        "bottomWidth": 0.2,
-        "castShadow": false
-      }
-    },
-    {
-      "id": "1a_208_beam_south",
-      "floor": "2F",
-      "roomId": "1a_2f_208",
-      "kind": "structural_member",
-      "layer": "fixtures",
-      "pos": [1.355, 9.36],
-      "yOffset": 1.32,
-      "size": [2.33, 0.2, 0.16],
-      "material": "white_plaster",
-      "variant": "beam",
-      "collision": false,
-      "params": {
-        "castShadow": false
-      },
-      "plan": {
-        "show": "always",
-        "fill": "none",
-        "stroke": "#64748b",
-        "dash": "5 3"
-      }
-    },
-    {
-      "id": "1a_208_truss_cheek_south",
-      "floor": "2F",
-      "roomId": "1a_2f_208",
-      "kind": "structural_member",
-      "layer": "fixtures",
-      "pos": [0.63, 9.36],
+      "pos": [0.63, 7.9],
       "rotY": 3.1416,
       "size": [0.88, 1.32, 0.16],
       "material": "white_plaster",
@@ -1974,7 +1934,7 @@
       "roomId": "1a_2f_209",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.892, 8.2],
+      "pos": [5.892, 7.45],
       "yOffset": 0.04,
       "size": [0.016, 0.96, 0.64],
       "material": "white_trim",
@@ -2006,7 +1966,7 @@
       "roomId": "1a_2f_209",
       "kind": "structural_member",
       "layer": "fixtures",
-      "pos": [4.01, 7.12],
+      "pos": [4.01, 7.9],
       "yOffset": 1.32,
       "size": [2.74, 0.2, 0.16],
       "material": "white_plaster",
@@ -2028,46 +1988,7 @@
       "roomId": "1a_2f_209",
       "kind": "structural_member",
       "layer": "fixtures",
-      "pos": [5.65, 7.12],
-      "size": [0.74, 1.32, 0.14],
-      "material": "white_plaster",
-      "variant": "truss_cheek",
-      "collision": false,
-      "params": {
-        "topWidth": 0.74,
-        "bottomWidth": 0.18,
-        "castShadow": false
-      }
-    },
-    {
-      "id": "1a_209_beam_south",
-      "floor": "2F",
-      "roomId": "1a_2f_209",
-      "kind": "structural_member",
-      "layer": "fixtures",
-      "pos": [4.01, 9.36],
-      "yOffset": 1.32,
-      "size": [2.74, 0.2, 0.16],
-      "material": "white_plaster",
-      "variant": "beam",
-      "collision": false,
-      "params": {
-        "castShadow": false
-      },
-      "plan": {
-        "show": "always",
-        "fill": "none",
-        "stroke": "#64748b",
-        "dash": "5 3"
-      }
-    },
-    {
-      "id": "1a_209_truss_cheek_south",
-      "floor": "2F",
-      "roomId": "1a_2f_209",
-      "kind": "structural_member",
-      "layer": "fixtures",
-      "pos": [5.65, 9.36],
+      "pos": [5.65, 7.9],
       "size": [0.74, 1.32, 0.14],
       "material": "white_plaster",
       "variant": "truss_cheek",
@@ -2086,7 +2007,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.025,
-      "pos": [4.05, 8.2],
+      "pos": [4.05, 8.35],
       "size": [1.02, 0.022, 0.036],
       "material": "dark_metal",
       "params": {
@@ -2101,7 +2022,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.085,
-      "pos": [3.62, 8.2],
+      "pos": [3.62, 8.35],
       "size": [0.018, 0.06, 0.018],
       "material": "dark_metal",
       "params": {
@@ -2119,7 +2040,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.085,
-      "pos": [4.05, 8.2],
+      "pos": [4.05, 8.35],
       "size": [0.018, 0.06, 0.018],
       "material": "dark_metal",
       "params": {
@@ -2137,7 +2058,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.085,
-      "pos": [4.48, 8.2],
+      "pos": [4.48, 8.35],
       "size": [0.018, 0.06, 0.018],
       "material": "dark_metal",
       "params": {
@@ -2155,7 +2076,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.145,
-      "pos": [3.62, 8.2],
+      "pos": [3.62, 8.35],
       "size": [0.11, 0.12, 0.11],
       "material": "rattan_lamp_glow",
       "params": {
@@ -2173,7 +2094,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.145,
-      "pos": [4.05, 8.2],
+      "pos": [4.05, 8.35],
       "size": [0.11, 0.12, 0.11],
       "material": "rattan_lamp_glow",
       "params": {
@@ -2191,7 +2112,7 @@
       "layer": "ceilings",
       "anchorY": "ceiling",
       "yOffset": -0.145,
-      "pos": [4.48, 8.2],
+      "pos": [4.48, 8.35],
       "size": [0.11, 0.12, 0.11],
       "material": "rattan_lamp_glow",
       "params": {
