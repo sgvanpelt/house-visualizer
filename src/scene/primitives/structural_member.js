@@ -154,22 +154,11 @@ function buildLoft1c306CeilingDetailsGroup(g) {
   const slats = getMaterial('white_beveled_ceiling_slats');
   const alcoveTiles = getMaterial('alcove_ceiling_tiles');
   const whiteTrim = getMaterial('white_trim');
-  const darkMetal = getMaterial('dark_metal');
   const lampGlow = getMaterial('led_warm');
 
   addBox(g, 5.12, 0.08, 2.44, lx(3.46), 0.04, lz(6.3), slats, false);
   addBox(g, 2.38, 0.08, 2.84, lx(2.07), 0.04, lz(3.66), alcoveTiles, false);
   addBox(g, 0.032, 0.022, 2.38, lx(3.88), -0.011, lz(6.3), whiteTrim, false);
-
-  const mainRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.028, 24), darkMetal);
-  mainRim.position.set(lx(3.42), -0.014, lz(6.05));
-  const mainDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.148, 22, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
-    lampGlow
-  );
-  mainDome.scale.set(1, 0.52, 1);
-  mainDome.position.set(lx(3.42), -0.02, lz(6.05));
-  g.add(mainRim, mainDome);
 
   const smBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.016, 16), whiteTrim);
   smBase.position.set(lx(5.42), -0.008, lz(6.32));

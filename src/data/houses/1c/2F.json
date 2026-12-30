@@ -4,6 +4,7 @@
     {
       "id": "1c_2f_306",
       "name": "3.06 verblijfsruimte",
+      "presetOnly": "current",
       "polygon": [
         [
           0.18,
@@ -61,6 +62,78 @@
         "disc": false
       },
       "blueprintNote": "27.5 m² · 19.3dm³/s · AC"
+    },
+    {
+      "id": "1c_2f_306_west",
+      "name": "3.06 West Room",
+      "presetOnly": "desired",
+      "bounds": {
+        "x1": 0.18,
+        "z1": 2.2,
+        "x2": 3.25,
+        "z2": 7.6
+      },
+      "labelPos": [
+        1.72,
+        6.2
+      ],
+      "floorMaterial": "warm_oak_laminate_ew",
+      "ceilingMaterial": "white_beveled_ceiling_slats",
+      "planFill": "#d0dce3",
+      "hasCeilingSlab": false,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 1.8,
+        "distance": 8,
+        "disc": false
+      },
+      "blueprintNote": "sloped W eaves"
+    },
+    {
+      "id": "1c_2f_306_landing",
+      "name": "3.06 Landing",
+      "presetOnly": "desired",
+      "polygon": [
+        [
+          3.25,
+          5.2
+        ],
+        [
+          6.02,
+          5.2
+        ],
+        [
+          6.02,
+          7.6
+        ],
+        [
+          5.2,
+          7.6
+        ],
+        [
+          5.2,
+          6.62
+        ],
+        [
+          3.25,
+          6.62
+        ]
+      ],
+      "labelPos": [
+        4.64,
+        5.91
+      ],
+      "floorMaterial": "warm_oak_laminate_ew",
+      "ceilingMaterial": "white_beveled_ceiling_slats",
+      "planFill": "#dce6ec",
+      "hasCeilingSlab": false,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 0.9,
+        "distance": 5,
+        "disc": false
+      },
+      "blueprintNote": "AC · stairwell"
     },
     {
       "id": "1c_2f_307",
@@ -250,6 +323,7 @@
       "id": "1c_w_2f_sw_eaves",
       "floor": "2F",
       "name": "3.06 SW Eaves Enclosure Wall",
+      "presetOnly": "current",
       "x1": 0.92,
       "z1": 6.48,
       "x2": 0.92,
@@ -258,6 +332,31 @@
       "sideA": "white_plaster",
       "sideB": "white_plaster",
       "openings": []
+    },
+    {
+      "id": "1c_w_2f_306_split_desired",
+      "floor": "2F",
+      "name": "3.06 N-S Split Wall (Desired)",
+      "presetOnly": "desired",
+      "x1": 3.25,
+      "z1": 5.2,
+      "x2": 3.25,
+      "z2": 7.51,
+      "thickness": 0.12,
+      "sideA": "white_plaster",
+      "sideB": "white_plaster",
+      "openings": [
+        {
+          "id": "1c_door_306_split_desired",
+          "type": "door",
+          "offset": 0.24,
+          "width": 0.82,
+          "sill": 0,
+          "height": 1.56,
+          "style": "solid_white_modern",
+          "presetOnly": "desired"
+        }
+      ]
     }
   ],
   "stairs": [],
@@ -328,6 +427,7 @@
       "roomId": "1c_2f_306",
       "kind": "wardrobe",
       "layer": "fixtures",
+      "presetOnly": "current",
       "pos": [
         3.1,
         4.9
@@ -349,6 +449,23 @@
         "stroke": "#334155"
       },
       "variant": "loft_1c_306_architecture",
+      "collision": false
+    },
+    {
+      "id": "1c_2f_306_architecture_desired",
+      "floor": "2F",
+      "roomId": "1c_2f_306",
+      "kind": "wardrobe",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        3.1,
+        4.9
+      ],
+      "plan": {
+        "show": "none"
+      },
+      "variant": "loft_1c_306_architecture_desired",
       "collision": false
     },
     {
@@ -453,6 +570,19 @@
         ],
         "stroke": "#475569",
         "strokeWidth": 1.5
+      },
+      {
+        "from": [
+          0.92,
+          5.08
+        ],
+        "to": [
+          0.92,
+          7.51
+        ],
+        "stroke": "#64748b",
+        "strokeWidth": 1.2,
+        "presetOnly": "desired"
       }
     ]
   }

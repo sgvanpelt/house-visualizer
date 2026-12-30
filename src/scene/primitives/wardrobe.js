@@ -21,7 +21,8 @@ const ALLOWED_VARIANTS = new Set([
   'hallway_1a_north_storage',
   'tech_room_storage',
   'loft_1c_306_kast',
-  'loft_1c_306_architecture'
+  'loft_1c_306_architecture',
+  'loft_1c_306_architecture_desired'
 ]);
 
 export const schema = {
@@ -101,7 +102,7 @@ function buildTechRoomStorageGroup(g) {
   }
 }
 
-function buildLoft1c306ArchitectureGroup(g) {
+function buildLoft1c306ArchitectureGroup(g, { includeCupboard = true } = {}) {
   const ox = 3.1;
   const oz = 4.9;
   const lx = wx => wx - ox;
@@ -156,25 +157,29 @@ function buildLoft1c306ArchitectureGroup(g) {
   );
   wardSlope.rotation.z = slopeTiltZ;
 
-  addBox(g, 0.76, ceilH, 0.045, lx(0.55), ceilH / 2, lz(5.08), plaster, true);
-  addBox(g, 0.075, 0.068, wardD + 0.04, lx(0.92), ceilH - 0.034, lz(5.78), creamPanel, true);
-  addBox(g, 0.055, 0.014, wardD + 0.02, lx(0.92), 0.007, lz(5.78), chrome, false);
-  const doorW = 0.68;
-  const doorH = ceilH - 0.068;
-  addBox(g, 0.028, doorH, doorW, lx(0.925), 0.014 + doorH / 2, lz(6.13), creamPanel, true);
-  addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(5.79), navyTrim, false);
-  addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(6.47), navyTrim, false);
-  addBox(g, 0.034, 0.018, doorW, lx(0.925), 0.018, lz(6.13), navyTrim, false);
+  if (includeCupboard) {
+    addBox(g, 0.76, ceilH, 0.045, lx(0.55), ceilH / 2, lz(5.08), plaster, true);
+    addBox(g, 0.075, 0.068, wardD + 0.04, lx(0.92), ceilH - 0.034, lz(5.78), creamPanel, true);
+    addBox(g, 0.055, 0.014, wardD + 0.02, lx(0.92), 0.007, lz(5.78), chrome, false);
+    const doorW = 0.68;
+    const doorH = ceilH - 0.068;
+    addBox(g, 0.028, doorH, doorW, lx(0.925), 0.014 + doorH / 2, lz(6.13), creamPanel, true);
+    addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(5.79), navyTrim, false);
+    addBox(g, 0.034, doorH, 0.022, lx(0.925), 0.014 + doorH / 2, lz(6.47), navyTrim, false);
+    addBox(g, 0.034, 0.018, doorW, lx(0.925), 0.018, lz(6.13), navyTrim, false);
 
-  const rail = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.014, 0.014, fullKastD - 0.08, 12),
-    chrome
-  );
-  rail.rotation.x = Math.PI / 2;
-  rail.position.set(lx(0.68), 1.44, lz((5.08 + 7.51) / 2));
-  rail.receiveShadow = true;
-  g.add(rail);
-  addBox(g, 0.055, 0.085, 0.065, lx(0.84), 0.22, lz(5.14), whiteTrim, false);
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.014, fullKastD - 0.08, 12),
+      chrome
+    );
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(lx(0.68), 1.44, lz((5.08 + 7.51) / 2));
+    rail.receiveShadow = true;
+    g.add(rail);
+    addBox(g, 0.055, 0.085, 0.065, lx(0.84), 0.22, lz(5.14), whiteTrim, false);
+  } else {
+    addBox(g, 0.025, 0.075, fullKastD, lx(0.225), 0.038, lz((5.08 + 7.51) / 2), whiteTrim, false);
+  }
 
   addBox(g, 2.38, 0.24, 0.14, lx(2.08), 1.6, lz(5.08), greyBeam, true);
   addBox(g, 0.13, ceilH, 0.15, lx(3.25), ceilH / 2, lz(5.08), greyBeam, true);
@@ -289,7 +294,9 @@ export function build3D(fx, ctx = {}) {
   } else if (v === 'tech_room_storage') {
     buildTechRoomStorageGroup(g);
   } else if (v === 'loft_1c_306_architecture') {
-    buildLoft1c306ArchitectureGroup(g);
+    buildLoft1c306ArchitectureGroup(g, { includeCupboard: true });
+  } else if (v === 'loft_1c_306_architecture_desired') {
+    buildLoft1c306ArchitectureGroup(g, { includeCupboard: false });
   } else if (v === 'sliding_closet' || v === 'loft_1c_306_kast') {
     const ww = w || 0.74;
     const wh = h || 1.72;
@@ -347,6 +354,9 @@ export function build3D(fx, ctx = {}) {
 export function render2D(fx, tx, ty, scale, svgHelpers) {
   if (fx.plan?.show === 'none') return null;
   const v = fx.variant || fx.params?.variant || 'hinged_closet';
+  if (v === 'loft_1c_306_architecture_desired') {
+    return null;
+  }
   if (v === 'loft_1c_306_architecture') {
     const h = resolveSvgHelpers(svgHelpers);
     const [fxX, fxZ] = fx.pos || [3.1, 4.9];
@@ -377,6 +387,9 @@ export function getCollisionBoxes(fx) {
   const [x, z] = fx.pos || [0, 0];
   const [w, , d] = fx.size || [0, 0, 0];
   const v = fx.variant || fx.params?.variant || 'hinged_closet';
+  if (v === 'loft_1c_306_architecture_desired') {
+    return [];
+  }
   if (v === 'loft_1c_306_architecture') {
     const [fxX, fxZ] = fx.pos || [3.1, 4.9];
     const box = makeRotatedCollisionBox(fxX - 2.55, fxZ + 1.39, 0.74, 2.43, fx.rotY ?? 0, fx, false);

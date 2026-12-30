@@ -560,7 +560,12 @@ export function renderPlanSVG(svgEl, state, options = {}) {
   if (!floorData) return;
 
   const matchesUnit = item => activeUnit === 'all' || !item.unitId || item.unitId === activeUnit;
-  const rooms = (floorData.rooms || []).filter(matchesUnit);
+  const rooms = (floorData.rooms || []).filter(
+    r =>
+      matchesUnit(r) &&
+      isActiveInPreset(r, activePreset) &&
+      !(Array.isArray(r.hiddenInScenarios) && r.hiddenInScenarios.includes(activePreset))
+  );
   const walls = (house.walls || []).filter(
     w => w.floor === fid && (!w.presetOnly || w.presetOnly === activePreset) && matchesUnit(w)
   );
