@@ -41,7 +41,7 @@
     {
       "id": "1c_1f_living_west",
       "floor": "1F",
-      "label": "1c 3.03 Living (West Windows & Door)",
+      "label": "1c 3.03 Living Room (West Windows & Door)",
       "pos": [
         3.95,
         4.3,
@@ -56,7 +56,7 @@
     {
       "id": "1c_1f_living",
       "floor": "1F",
-      "label": "1c 3.03 Living (North Cutout & Arched Door)",
+      "label": "1c 3.03 Living Room (North Cutout & Arched Door)",
       "pos": [
         1.25,
         4.35,
@@ -71,7 +71,7 @@
     {
       "id": "1c_1f_kitchen",
       "floor": "1F",
-      "label": "1c 3.03 Kitchen & Stairs",
+      "label": "1c 3.03 Living Room (Kitchen & Stairs)",
       "pos": [
         2,
         4.45,
@@ -86,7 +86,7 @@
     {
       "id": "1c_1f_bath",
       "floor": "1F",
-      "label": "1c 3.04 Bathroom (Shower & WC)",
+      "label": "1c 3.04 Bathroom / Laundry Room",
       "pos": [
         2.15,
         4.45,
@@ -101,7 +101,7 @@
     {
       "id": "1c_1f_tech",
       "floor": "1F",
-      "label": "1c 3.05 Tech / CV Room",
+      "label": "1c 3.05 Storage Room (CV)",
       "pos": [
         4.95,
         4.45,
@@ -161,7 +161,7 @@
     {
       "id": "1c_1f_302_entry",
       "floor": "1F",
-      "label": "1c 3.02 verk. ruimte (Entry Hall)",
+      "label": "1c 3.02 Circulation Space (Entry Hall)",
       "pos": [
         2.8,
         4.45,
@@ -176,7 +176,7 @@
     {
       "id": "1c_1f_301_stairs",
       "floor": "1F",
-      "label": "1c 3.01 verk.r. (Stairwell Down)",
+      "label": "1c 3.01 stairwell (Down)",
       "pos": [
         1.72,
         4.48,

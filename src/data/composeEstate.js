@@ -204,6 +204,13 @@ function shiftFixture(fx, ox, oz, unitId) {
     if (f.params.zCenterX !== undefined) f.params.zCenterX += ox;
   }
   if (f.plan?.pos) f.plan.pos = shiftPt(f.plan.pos, ox, oz);
+  if (f.fixtureOverrides && typeof f.fixtureOverrides === 'object') {
+    for (const ov of Object.values(f.fixtureOverrides)) {
+      if (ov && typeof ov === 'object' && Array.isArray(ov.pos)) {
+        ov.pos = shiftPt(ov.pos, ox, oz);
+      }
+    }
+  }
   return f;
 }
 

@@ -3,7 +3,33 @@
   "rooms": [
     {
       "id": "1c_1f_304",
-      "name": "3.04 badruimte",
+      "name": "3.04 Bathroom",
+      "presetOnly": "current",
+      "bounds": {
+        "x1": 0.18,
+        "z1": 0.9,
+        "x2": 4,
+        "z2": 2.2
+      },
+      "labelPos": [
+        2.09,
+        1.55
+      ],
+      "floorMaterial": "dark_charcoal_tile",
+      "ceilingMaterial": "white_plaster",
+      "planFill": "#c7d2da",
+      "hasCeilingSlab": true,
+      "ceilingLight": {
+        "enabled": true,
+        "intensity": 2.4,
+        "distance": 6.5
+      },
+      "blueprintNote": "14dm³/s"
+    },
+    {
+      "id": "1c_1f_304_desired",
+      "name": "3.04 Bathroom (Laundry Room)",
+      "presetOnly": "desired",
       "bounds": {
         "x1": 0.18,
         "z1": 0.9,
@@ -27,7 +53,7 @@
     },
     {
       "id": "1c_1f_303",
-      "name": "3.03 verblijfsruimte (keuken)",
+      "name": "3.03 Living Room (Kitchen)",
       "polygon": [
         [
           0.09,
@@ -72,7 +98,7 @@
     },
     {
       "id": "1c_1f_305",
-      "name": "3.05 tech. ruimte",
+      "name": "3.05 Storage Room",
       "bounds": {
         "x1": 4.15,
         "z1": 4.9,
@@ -96,7 +122,7 @@
     },
     {
       "id": "1c_1f_301",
-      "name": "3.01 verk.r.",
+      "name": "3.01 stairwell",
       "bounds": {
         "x1": 0.18,
         "z1": 7.6,
@@ -122,7 +148,7 @@
     },
     {
       "id": "1c_1f_302",
-      "name": "3.02 verk. ruimte",
+      "name": "3.02 Circulation Space",
       "bounds": {
         "x1": 1.85,
         "z1": 7.6,
@@ -146,7 +172,7 @@
     },
     {
       "id": "1c_1f_308",
-      "name": "3.08 buitenruimte (terrace)",
+      "name": "3.08 Terrace",
       "labelPos": [
         4.1,
         10.2
@@ -218,7 +244,7 @@
     {
       "id": "1c_w_1f_304_e",
       "floor": "1F",
-      "name": "1c 3.04 East Wall (Shower)",
+      "name": "1c 3.04 East Wall (Shower / WC)",
       "x1": 4,
       "z1": 0.9,
       "x2": 4,
@@ -497,7 +523,7 @@
     {
       "id": "1c_w_1f_305_n",
       "floor": "1F",
-      "name": "3.05 Tech North Wall (Kitchen South)",
+      "name": "3.05 Storage Room North Wall (Kitchen South)",
       "x1": 4.15,
       "z1": 4.9,
       "x2": 6.02,
@@ -510,7 +536,7 @@
     {
       "id": "1c_w_1f_305_w",
       "floor": "1F",
-      "name": "3.05 Tech West Wall",
+      "name": "3.05 Storage Room West Wall",
       "x1": 4.15,
       "z1": 4.9,
       "x2": 4.15,
@@ -990,6 +1016,15 @@
         1.55
       ],
       "rotY": -1.5708,
+      "fixtureOverrides": {
+        "desired": {
+          "pos": [
+            3.59,
+            1.55
+          ],
+          "rotY": 1.5708
+        }
+      },
       "plan": {
         "show": "always",
         "icon": "wc"
@@ -997,11 +1032,41 @@
       "variant": "toilet_wc"
     },
     {
+      "id": "1c_washer_dryer_304_desired",
+      "floor": "1F",
+      "roomId": "1c_1f_304_desired",
+      "kind": "sanitary_fixture",
+      "layer": "fixtures",
+      "presetOnly": "desired",
+      "pos": [
+        0.51,
+        1.55
+      ],
+      "rotY": 1.5708,
+      "size": [
+        0.62,
+        1.71,
+        0.62
+      ],
+      "materials": {
+        "body": "ceramic_white",
+        "bezel": "chrome",
+        "drum": "dark_metal"
+      },
+      "plan": {
+        "show": "always",
+        "icon": "washer_dryer",
+        "label": "W/D"
+      },
+      "variant": "stacked_washer_dryer"
+    },
+    {
       "id": "1c_shower_304",
       "floor": "1F",
       "roomId": "1c_1f_304",
       "kind": "sanitary_fixture",
       "layer": "fixtures",
+      "presetOnly": "current",
       "pos": [
         3.5,
         1.55
