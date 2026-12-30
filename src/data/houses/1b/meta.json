@@ -341,6 +341,22 @@
       ]
     },
     {
+      "id": "109_loft_doorway_south",
+      "floor": "2F",
+      "label": "1.09 Loft Room Doorway → 1a 2.06 Fitness Room",
+      "referencePhoto": "current/IMG_1b_2f_loft_room_doorway_south.JPEG",
+      "pos": [
+        3.51,
+        6.68,
+        4.75
+      ],
+      "lookAt": [
+        3.51,
+        6.54,
+        7.45
+      ]
+    },
+    {
       "id": "110_bed",
       "floor": "2F",
       "label": "1.10 Bedroom (Navy Wall)",

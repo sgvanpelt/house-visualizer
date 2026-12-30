@@ -834,7 +834,13 @@ function buildExteriorEnvironment(exteriorEnvGroup, exteriorLights, exterior = {
       addBox(exteriorEnvGroup, bt, bh, 6.4, 0.09, by, 3.2, bandKey, true);
       addBox(exteriorEnvGroup, bt, bh, 6.4, 6.11, by, 3.2, bandKey, true);
       addBox(exteriorEnvGroup, 6.0, bh, bt, 3.1, by, 0.09, bandKey, true);
-      addBox(exteriorEnvGroup, 6.0, bh, bt, 3.1, by, 6.31, bandKey, true);
+      if (by > 5.0) {
+        // Leave open passage gap (x=3.12..3.90) between 1b 1.09 Loft Room and 1a 2.06 Fitness Room
+        addBox(exteriorEnvGroup, 3.02, bh, bt, 1.61, by, 6.31, bandKey, true);
+        addBox(exteriorEnvGroup, 2.2, bh, bt, 5.0, by, 6.31, bandKey, true);
+      } else {
+        addBox(exteriorEnvGroup, 6.0, bh, bt, 3.1, by, 6.31, bandKey, true);
+      }
     });
   }
 

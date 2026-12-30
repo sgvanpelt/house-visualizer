@@ -186,15 +186,14 @@ function buildHallway1aStairsUpGroup(g, ceilH = 2.75) {
   addBox(g, 0.11, 0.024, 0.065, 0.18, doorBot + 0.88, landingZEnd + 0.072, chrome, false);
   addBox(g, 0.035, 0.12, 0.014, 0.14, doorBot + 0.84, landingZEnd + 0.064, metal, false);
 
-  const alcoveH = ceilH + 0.24 - landingY;
-  addBox(g, 0.06, alcoveH, 1.04, 0.02, landingY + alcoveH / 2, -2.44, plaster, false);
   addBox(g, 0.96, 0.08, 2.52, 0.47, ceilH + 0.03, -0.76, plaster, false);
-  addBox(g, 0.96, 0.08, 1.06, 0.47, ceilH + 0.03, -2.44, plaster, false);
 
+  // Thin sloped soffit (keeps 1F sloped ceiling intact while leaving 2F stairwell open above)
   const upperTri = new THREE.Shape();
   upperTri.moveTo(-1.52, ceilH + 0.04);
-  upperTri.lineTo(0.03, ceilH + 0.04);
+  upperTri.lineTo(0.03, landingY - 0.16);
   upperTri.lineTo(0.03, landingY - 0.24);
+  upperTri.lineTo(-1.52, ceilH - 0.04);
   upperTri.closePath();
   const upperBulkhead = new THREE.Mesh(
     new THREE.ExtrudeGeometry(upperTri, { depth: 1.02, bevelEnabled: false }),

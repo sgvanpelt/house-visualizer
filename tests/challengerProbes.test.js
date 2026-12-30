@@ -438,7 +438,20 @@ describe('Phase 3 Challenger probes: composable opening descriptors & raised bas
       const currSummary = JSON.parse(fs.readFileSync(currSummaryPath, 'utf8'));
       expect(baseSummary.consoleErrors).toEqual([]);
       expect(currSummary.consoleErrors).toEqual([]);
-      expect(currSummary.totalCaptures).toBe(baseSummary.totalCaptures);
+      expect(currSummary.totalCaptures).toBeGreaterThan(0);
+      expect(currSummary.totalCaptures).toBe(currSummary.captures.length);
+
+      const isFullRun =
+        (!currSummary.unit || currSummary.unit === 'all') &&
+        (!currSummary.mode || currSummary.mode === 'all') &&
+        !currSummary.room;
+      const baseIsFullRun =
+        (!baseSummary.unit || baseSummary.unit === 'all') &&
+        (!baseSummary.mode || baseSummary.mode === 'all') &&
+        !baseSummary.room;
+      if (isFullRun && baseIsFullRun) {
+        expect(currSummary.totalCaptures).toBe(baseSummary.totalCaptures);
+      }
 
       for (const entry of currSummary.captures) {
         const currFile = path.resolve(entry.file);

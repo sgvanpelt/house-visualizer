@@ -1282,10 +1282,11 @@ async function switchUnit(nextUnit, { animate = true } = {}) {
     showToast(nextUnit === 'all' ? 'Loading all units…' : `Loading unit ${nextUnit}…`);
     try {
       await loadUnitsPreservingAutosave(nextUnit);
-    } catch {
+    } catch (err) {
+      console.error(`[unit-load] Failed to load unit "${nextUnit}":`, err);
       if (seq === unitSwitchSeq) {
         updateUnitButtons();
-        showToast(`Failed to load unit ${nextUnit}`);
+        showToast(`Failed to load unit ${nextUnit}: ${err?.message || 'load error'}`);
       }
       return;
     }

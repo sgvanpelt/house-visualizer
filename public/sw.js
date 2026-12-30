@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const PAGE_CACHE = `townhouse-pages-${CACHE_VERSION}`;
 const ASSET_CACHE = `townhouse-assets-${CACHE_VERSION}`;
 const STATIC_CACHE = `townhouse-static-${CACHE_VERSION}`;

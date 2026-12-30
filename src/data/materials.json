@@ -1395,6 +1395,18 @@
     "normalScale": 0,
     "params": {}
   },
+  "fire_red": {
+    "generator": "solid",
+    "label": "Fire Extinguisher Red",
+    "inStudioMenu": false,
+    "tileSizeMeters": [1.0, 1.0],
+    "color": "#b91c1c",
+    "roughness": 0.32,
+    "metalness": 0.25,
+    "envMapIntensity": 0.95,
+    "normalScale": 0,
+    "params": {}
+  },
   "dartboard": {
     "generator": "artwork",
     "label": "Dartboard",

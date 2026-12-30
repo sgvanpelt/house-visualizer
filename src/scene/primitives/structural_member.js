@@ -102,8 +102,9 @@ function buildHallway1aCeilingGroup(g) {
   const woodCeil = getMaterial('honey_wood_plank_ceiling');
   const whiteSlats = getMaterial('white_horizontal_shiplap');
   addBox(g, 2.47, 0.06, 1.75, 0, 0.03, 1.035, woodCeil, false);
-  addBox(g, 0.8, 0.06, 2.07, -0.835, 0.03, -0.875, woodCeil, false);
-  addBox(g, 0.79, 0.06, 2.07, -0.04, 0.03, -0.875, whiteSlats, false);
+  // Stop hallway ceiling strips at stairwell South edge (z=1.22 local -> -0.87 relative) so 2F stairs down stay open
+  addBox(g, 0.8, 0.06, 1.03, -0.835, 0.03, -0.355, woodCeil, false);
+  addBox(g, 0.79, 0.06, 1.03, -0.04, 0.03, -0.355, whiteSlats, false);
   const lamp = new THREE.Mesh(
     new THREE.CylinderGeometry(0.19, 0.19, 0.04, 24),
     getMaterial('led_warm')

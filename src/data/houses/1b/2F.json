@@ -396,7 +396,7 @@
     {
       "id": "w_2f_south_109",
       "floor": "2F",
-      "name": "1.09 South Exterior Wall",
+      "name": "1.09 South Party Wall (to 1a 2.06)",
       "x1": 3.08,
       "z1": 6.31,
       "x2": 6.11,
@@ -405,7 +405,22 @@
       "exterior": true,
       "sideA": "white_plaster",
       "sideB": "dutch_brown_brick",
-      "openings": []
+      "openings": [
+        {
+          "id": "pass_109_to_1a",
+          "type": "passage",
+          "offset": 0.04,
+          "width": 0.78,
+          "sill": 0,
+          "height": 1.58,
+          "style": "flush_white",
+          "descriptor": {
+            "frame": {
+              "material": "white_trim"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "w_2f_east_109",
@@ -851,6 +866,62 @@
         "axis": "z"
       },
       "variant": "wall_disc"
+    },
+    {
+      "id": "doorway_109_1a_trim_top",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [3.51, 6.2],
+      "yOffset": 1.56,
+      "size": [1.06, 0.18, 0.03],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "doorway_109_1a_trim_l",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [3.05, 6.2],
+      "yOffset": 0.0,
+      "size": [0.14, 1.72, 0.03],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "doorway_109_1a_trim_r",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [3.97, 6.2],
+      "yOffset": 0.0,
+      "size": [0.14, 1.72, 0.03],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "doorway_109_1a_light",
+      "floor": "2F",
+      "roomId": "1.09",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [3.51, 6.18],
+      "yOffset": 1.61,
+      "size": [0.09, 0.09, 0.025],
+      "material": "led_warm",
+      "params": {
+        "castShadow": false
+      }
     },
     {
       "id": "column_se_109",
