@@ -1398,6 +1398,16 @@ export function buildWallMesh(wall, floorData, context) {
             mullionH.position.set(cx, oy + oh * 0.56, 0);
             group.add(mullionH);
           }
+          if (desc.glazing?.type === 'frosted_lower') {
+            const frostRatio = Math.max(0.1, Math.min(0.9, desc.glazing.splitRatio || 0.44));
+            const frostH = Math.max(0.08, (oh - 0.06) * frostRatio);
+            const frostPane = new THREE.Mesh(
+              new THREE.BoxGeometry(ow - 0.06, frostH, 0.022),
+              getMaterial('frosted_glass')
+            );
+            frostPane.position.set(cx, oy + 0.03 + frostH / 2, 0);
+            group.add(frostPane);
+          }
         } else if (style === 'double_casement_white_sash') {
           const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.06, oh - 0.04, frameT - 0.02), trimMat);
           mullionV.position.set(cx, oy + oh / 2, 0);

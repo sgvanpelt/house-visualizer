@@ -2154,5 +2154,77 @@
       "speckleCount": 900,
       "speckleSize": 4
     }
+  },
+  "white_checker_ceiling_tiles": {
+    "generator": "slats_panel",
+    "label": "White Checker Slatted Ceiling Tiles",
+    "inStudioMenu": false,
+    "tileSizeMeters": [1.14, 1.14],
+    "color": "#ffffff",
+    "roughness": 0.88,
+    "metalness": 0.02,
+    "envMapIntensity": 0.72,
+    "normalScale": 0.85,
+    "params": {
+      "variant": "checker_slats",
+      "cells": 2,
+      "groovesPerCell": 12,
+      "texSize": 512,
+      "heightSize": 256,
+      "baseColor": "#f0ede6",
+      "grooveColor": "rgba(110, 102, 88, 0.44)"
+    }
+  },
+  "botanical_leaf_wallpaper": {
+    "generator": "slats_panel",
+    "label": "Botanical Leaf Wallpaper",
+    "inStudioMenu": true,
+    "tileSizeMeters": [1.0, 1.0],
+    "color": "#ffffff",
+    "roughness": 0.9,
+    "metalness": 0.01,
+    "envMapIntensity": 0.52,
+    "normalScale": 0.12,
+    "params": {
+      "variant": "botanical_wallpaper",
+      "seed": 2091,
+      "texSize": 512,
+      "heightSize": 128,
+      "baseColor": "#a7a078",
+      "leafCount": 260
+    }
+  },
+  "beige_curtain_fabric": {
+    "generator": "curtain_pleat",
+    "label": "Beige Curtain Fabric",
+    "inStudioMenu": false,
+    "tileSizeMeters": [1.0, 1.0],
+    "color": "#ffffff",
+    "roughness": 0.92,
+    "metalness": 0.0,
+    "envMapIntensity": 0.42,
+    "normalScale": 0.42,
+    "params": {
+      "baseColor": "#d6c8b0",
+      "pleatCount": 9,
+      "pleatDarkAlpha": 0.22,
+      "pleatHighlightAlpha": 0.12,
+      "side": "double"
+    }
+  },
+  "rattan_lamp_glow": {
+    "generator": "solid",
+    "label": "Woven Rattan Lamp Glow",
+    "inStudioMenu": false,
+    "tileSizeMeters": [1.0, 1.0],
+    "color": "#f5b864",
+    "roughness": 0.65,
+    "metalness": 0.0,
+    "envMapIntensity": 0.4,
+    "normalScale": 0,
+    "params": {
+      "emissive": "#ff9e36",
+      "emissiveIntensity": 1.35
+    }
   }
 }

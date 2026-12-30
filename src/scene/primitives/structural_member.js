@@ -20,6 +20,7 @@ const ALLOWED_VARIANTS = new Set([
   'rafter',
   'roof_rafter',
   'knee_brace',
+  'truss_cheek',
   'column',
   'pier',
   'bulkhead',
@@ -91,6 +92,12 @@ export function validate(fx) {
   }
   if (p.rotX !== undefined && !hasFiniteRange(p.rotX, -Math.PI * 2, Math.PI * 2)) {
     errors.push('Invalid structural_member rotX');
+  }
+  if (p.topWidth !== undefined && !hasFiniteRange(p.topWidth, 0.05, 10.0)) {
+    errors.push('Invalid structural_member topWidth');
+  }
+  if (p.bottomWidth !== undefined && !hasFiniteRange(p.bottomWidth, 0.05, 10.0)) {
+    errors.push('Invalid structural_member bottomWidth');
   }
   if (p.yBottom !== undefined && !hasFiniteRange(p.yBottom, -50, 50)) {
     errors.push('Invalid structural_member yBottom');
@@ -258,6 +265,32 @@ export function build3D(fx, ctx = {}) {
     const hdrH = Math.max(0.2, unitCeil - (yBottom + 0.004));
     addBox(g, w, hdrH, d, 0, hdrH / 2, 0, matKey, p.castShadow ?? false);
     g.position.set(x, unitElev + yBottom, z);
+    if (rotY) g.rotation.y = rotY;
+    return { group: g };
+  }
+
+  if (v === 'truss_cheek') {
+    // Solid right-trapezoid roof truss cheek wall extruded along Z.
+    // Right edge sits at +w/2 (East wall), bottom sits at y=0, top sits at y=h.
+    // Slopes inward along the West face from (bottomWidth) at y=0 to (topWidth) at y=h.
+    const ch = h || 1.32;
+    const cd = d || 0.14;
+    const botW = p.bottomWidth ?? 0.22;
+    const topW = p.topWidth ?? w ?? 0.82;
+    const rightX = Math.max(botW, topW) / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(rightX - botW, 0);
+    shape.lineTo(rightX, 0);
+    shape.lineTo(rightX, ch);
+    shape.lineTo(rightX - topW, ch);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: cd, bevelEnabled: false });
+    const mesh = new THREE.Mesh(geo, getMaterial(matKey));
+    mesh.position.z = -cd / 2;
+    mesh.castShadow = p.castShadow ?? false;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+    g.position.set(x, baseY, z);
     if (rotY) g.rotation.y = rotY;
     return { group: g };
   }

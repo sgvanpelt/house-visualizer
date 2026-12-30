@@ -1146,6 +1146,107 @@ function generateSlatsPanel(recipe) {
         ctx.fillStyle = grad;
         ctx.fillRect(0, y0, w, sh);
       }
+    } else if (variant === 'checker_slats') {
+      const cells = p.cells || 2;
+      const grooves = p.groovesPerCell || 10;
+      const cw = w / cells;
+      const ch = h / cells;
+      ctx.fillStyle = p.baseColor || '#f0ede6';
+      ctx.fillRect(0, 0, w, h);
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const x0 = c * cw;
+          const y0 = r * ch;
+          const horiz = (r + c) % 2 === 0;
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#f3f0e9' : '#eae6de';
+          ctx.fillRect(x0, y0, cw, ch);
+          const step = (horiz ? ch : cw) / grooves;
+          for (let i = 0; i < grooves; i++) {
+            ctx.fillStyle = p.grooveColor || 'rgba(115, 108, 96, 0.42)';
+            if (horiz) {
+              ctx.fillRect(x0, y0 + i * step, cw, 2.2);
+              ctx.fillStyle = 'rgba(255,255,255,0.45)';
+              ctx.fillRect(x0, y0 + i * step + 2.2, cw, 1.2);
+            } else {
+              ctx.fillRect(x0 + i * step, y0, 2.2, ch);
+              ctx.fillStyle = 'rgba(255,255,255,0.45)';
+              ctx.fillRect(x0 + i * step + 2.2, y0, 1.2, ch);
+            }
+          }
+          ctx.strokeStyle = 'rgba(95, 88, 78, 0.45)';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x0 + 1, y0 + 1, cw - 2, ch - 2);
+        }
+      }
+    } else if (variant === 'botanical_wallpaper') {
+      ctx.fillStyle = p.baseColor || '#a7a078';
+      ctx.fillRect(0, 0, w, h);
+      const leafPalette = [
+        '#555f3d',
+        '#6c784d',
+        '#414a2f',
+        '#8d8f62',
+        '#a58d64',
+        '#b57d5a',
+        '#7b8258',
+        '#c2b68a',
+        '#625d42'
+      ];
+      const leafCount = p.leafCount || 240;
+      // Soft dark foliage under-wash for lush full-coverage look
+      for (let i = 0; i < 40; i++) {
+        const bx = rand() * w;
+        const by = rand() * h;
+        const br = 28 + rand() * 38;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(65, 72, 46, 0.22)' : 'rgba(130, 126, 88, 0.22)';
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < leafCount; i++) {
+        const cx = rand() * w;
+        const cy = rand() * h;
+        const rx = 18 + rand() * 32;
+        const ry = 7 + rand() * 13;
+        const ang = rand() * Math.PI * 2;
+        const col = leafPalette[Math.floor(rand() * leafPalette.length)];
+        // Draw wrapped across edges so tiling is seamless
+        for (const ox of [-w, 0, w]) {
+          for (const oy of [-h, 0, h]) {
+            const px = cx + ox;
+            const py = cy + oy;
+            if (px < -rx * 2 || px > w + rx * 2 || py < -rx * 2 || py > h + rx * 2) continue;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(ang);
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(34, 40, 22, 0.42)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-rx * 0.9, 0);
+            ctx.lineTo(rx * 0.9, 0);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(235, 226, 192, 0.34)';
+            ctx.lineWidth = 0.85;
+            for (let v = -rx * 0.6; v <= rx * 0.6; v += rx * 0.28) {
+              ctx.beginPath();
+              ctx.moveTo(v, 0);
+              ctx.lineTo(v + 5, -ry * 0.75);
+              ctx.moveTo(v, 0);
+              ctx.lineTo(v + 5, ry * 0.75);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      }
+      // Subtle vertical wallpaper seams
+      ctx.fillStyle = 'rgba(55, 52, 36, 0.14)';
+      ctx.fillRect(0, 0, 1.5, h);
+      ctx.fillRect(w / 2, 0, 1.5, h);
     } else if (variant === 'wood_grain_panel') {
       ctx.fillStyle = p.baseColor || '#eae5d8';
       ctx.fillRect(0, 0, w, h);
@@ -1318,6 +1419,29 @@ function generateSlatsPanel(recipe) {
         g.addColorStop(1.0, '#181818');
         ctx.fillStyle = g;
         ctx.fillRect(0, y0, w, sh);
+      }
+    } else if (variant === 'checker_slats') {
+      const cells = p.cells || 2;
+      const grooves = p.groovesPerCell || 10;
+      const cw = w / cells;
+      const ch = h / cells;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const x0 = c * cw;
+          const y0 = r * ch;
+          const horiz = (r + c) % 2 === 0;
+          const step = (horiz ? ch : cw) / grooves;
+          ctx.fillStyle = '#d4d4d4';
+          ctx.fillRect(x0, y0, cw, ch);
+          ctx.fillStyle = '#222222';
+          for (let i = 0; i < grooves; i++) {
+            if (horiz) ctx.fillRect(x0, y0 + i * step, cw, 2);
+            else ctx.fillRect(x0 + i * step, y0, 2, ch);
+          }
+          ctx.strokeStyle = '#181818';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x0, y0, cw, ch);
+        }
       }
     } else if (variant === 'wood_grain_panel' || variant === 'bunny_border') {
       ctx.fillStyle = '#606060';

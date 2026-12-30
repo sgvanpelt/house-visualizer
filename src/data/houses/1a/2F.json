@@ -70,7 +70,7 @@
     },
     {
       "id": "1a_2f_209",
-      "name": "2.09 Bedroom (Front)",
+      "name": "2.09 Main Bedroom (Front)",
       "bounds": {
         "x1": 2.58,
         "z1": 5.6,
@@ -79,13 +79,16 @@
       },
       "labelPos": [4.3, 8.5],
       "floorMaterial": "warm_oak_laminate",
-      "ceilingMaterial": "white_plaster",
+      "ceilingMaterial": "white_checker_ceiling_tiles",
       "planFill": "#d4dec0",
       "hasCeilingSlab": true,
       "ceilingLight": {
-        "enabled": true
+        "enabled": true,
+        "intensity": 1.65,
+        "distance": 8.5,
+        "disc": false
       },
-      "blueprintNote": "20.7 m² · 14.5dm³/s"
+      "blueprintNote": "20.7 m² · 14.5dm³/s · 2× support beams · higher East sloped eaves (1.06m knee) · twin S windows · botanical N wall"
     }
   ],
   "walls": [
@@ -141,13 +144,42 @@
           "style": "double_casement_white"
         },
         {
+          "id": "1a_win_2f_s3",
+          "type": "window",
+          "offset": 2.83,
+          "width": 0.9,
+          "sill": 0.24,
+          "height": 1.06,
+          "style": "double_casement_white",
+          "descriptor": {
+            "frame": {
+              "material": "white_trim",
+              "sillMaterial": "white_trim"
+            },
+            "glazing": {
+              "type": "frosted_lower",
+              "splitRatio": 0.44
+            }
+          }
+        },
+        {
           "id": "1a_win_2f_s2",
           "type": "window",
-          "offset": 3.8,
-          "width": 1.12,
-          "sill": 0.28,
-          "height": 1.04,
-          "style": "double_casement_white"
+          "offset": 4.53,
+          "width": 0.94,
+          "sill": 0.24,
+          "height": 1.06,
+          "style": "double_casement_white",
+          "descriptor": {
+            "frame": {
+              "material": "white_trim",
+              "sillMaterial": "white_trim"
+            },
+            "glazing": {
+              "type": "frosted_lower",
+              "splitRatio": 0.44
+            }
+          }
         }
       ]
     },
@@ -674,7 +706,7 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [0.22, 2.89],
-      "size": [0.06, 0.62, 5.42],
+      "size": [0.06, 1.06, 5.42],
       "material": "white_plaster",
       "params": {
         "castShadow": false
@@ -687,7 +719,7 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [0.24, 2.89],
-      "yOffset": 0.62,
+      "yOffset": 1.05,
       "size": [0.04, 0.035, 5.42],
       "material": "white_trim",
       "params": {
@@ -700,14 +732,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.56, 0.82],
-      "yOffset": 0.62,
-      "size": [0.04, 1.15, 1.28],
+      "pos": [0.55, 0.82],
+      "yOffset": 0.86,
+      "size": [0.04, 0.86, 1.28],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -717,14 +749,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.56, 3.84],
-      "yOffset": 0.62,
-      "size": [0.04, 1.15, 3.52],
+      "pos": [0.55, 3.84],
+      "yOffset": 0.86,
+      "size": [0.04, 0.86, 3.52],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -734,14 +766,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.32, 1.77],
-      "yOffset": 0.62,
-      "size": [0.04, 0.34, 0.62],
+      "pos": [0.251, 1.77],
+      "yOffset": 1.016,
+      "size": [0.04, 0.13, 0.62],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -751,14 +783,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.79, 1.77],
-      "yOffset": 1.24,
-      "size": [0.04, 0.32, 0.62],
+      "pos": [0.849, 1.77],
+      "yOffset": 1.434,
+      "size": [0.04, 0.13, 0.62],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -768,19 +800,19 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.54, 1.77],
-      "yOffset": 0.86,
-      "size": [0.03, 0.56, 0.58],
+      "pos": [0.55, 1.77],
+      "yOffset": 1.0,
+      "size": [0.03, 0.58, 0.58],
       "material": "frosted_glass",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       },
       "plan": {
         "show": "always",
-        "pos": [0.54, 1.77],
+        "pos": [0.55, 1.77],
         "size": [0.46, 0.58],
         "fill": "#e0f2fe",
         "stroke": "#0284c7"
@@ -792,14 +824,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.49, 1.77],
-      "yOffset": 0.86,
-      "size": [0.02, 0.56, 0.58],
+      "pos": [0.533, 1.77],
+      "yOffset": 1.025,
+      "size": [0.02, 0.58, 0.58],
       "material": "white_trim",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -809,14 +841,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.56, 1.47],
-      "yOffset": 0.62,
-      "size": [0.16, 1.15, 0.04],
+      "pos": [0.55, 1.47],
+      "yOffset": 0.98,
+      "size": [0.14, 0.62, 0.04],
       "material": "white_trim",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -826,14 +858,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [0.56, 2.07],
-      "yOffset": 0.62,
-      "size": [0.16, 1.15, 0.04],
+      "pos": [0.55, 2.07],
+      "yOffset": 0.98,
+      "size": [0.14, 0.62, 0.04],
       "material": "white_trim",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": -0.675,
+        "angle": -0.962,
         "castShadow": false
       }
     },
@@ -908,7 +940,7 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.96, 1.99],
-      "size": [0.12, 0.66, 1.54],
+      "size": [0.12, 1.06, 1.54],
       "material": "white_plaster",
       "params": {
         "castShadow": false
@@ -921,7 +953,7 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.9, 1.99],
-      "yOffset": 0.66,
+      "yOffset": 1.05,
       "size": [0.24, 0.035, 1.54],
       "material": "white_trim",
       "params": {
@@ -934,14 +966,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.6, 1.38],
-      "yOffset": 0.66,
-      "size": [0.04, 1.12, 0.34],
+      "pos": [5.62, 1.38],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 0.34],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -951,14 +983,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.6, 2.58],
-      "yOffset": 0.66,
-      "size": [0.04, 1.12, 0.34],
+      "pos": [5.62, 2.58],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 0.34],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -968,14 +1000,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.86, 1.98],
-      "yOffset": 0.66,
-      "size": [0.04, 0.3, 0.88],
+      "pos": [5.912, 1.98],
+      "yOffset": 1.02,
+      "size": [0.04, 0.12, 0.88],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -985,20 +1017,20 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.58, 1.98],
-      "yOffset": 0.84,
-      "size": [0.02, 0.68, 0.86],
+      "pos": [5.604, 1.98],
+      "yOffset": 0.992,
+      "size": [0.02, 0.62, 0.86],
       "material": "glass_clear",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       },
       "plan": {
         "show": "always",
-        "pos": [5.58, 1.98],
-        "size": [0.58, 0.86],
+        "pos": [5.604, 1.98],
+        "size": [0.54, 0.86],
         "fill": "#e0f2fe",
         "stroke": "#0284c7"
       }
@@ -1010,8 +1042,8 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.99, 1.98],
-      "yOffset": 0.91,
-      "size": [0.03, 0.3, 0.9],
+      "yOffset": 1.08,
+      "size": [0.03, 0.24, 0.9],
       "material": "dutch_red_brick",
       "params": {
         "castShadow": false
@@ -1024,8 +1056,8 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.98, 1.98],
-      "yOffset": 1.21,
-      "size": [0.06, 0.045, 0.9],
+      "yOffset": 1.32,
+      "size": [0.06, 0.04, 0.9],
       "material": "pale_grey_beam",
       "params": {
         "castShadow": false
@@ -1037,9 +1069,9 @@
       "roomId": "1a_2f_206",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.99, 1.98],
-      "yOffset": 1.255,
-      "size": [0.02, 0.28, 0.9],
+      "pos": [5.66, 1.98],
+      "yOffset": 1.502,
+      "size": [0.68, 0.014, 0.86],
       "material": "white_trim",
       "params": {
         "castShadow": false
@@ -1051,14 +1083,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.6, 1.54],
-      "yOffset": 0.66,
-      "size": [0.1, 1.12, 0.04],
+      "pos": [5.604, 1.54],
+      "yOffset": 0.972,
+      "size": [0.1, 0.66, 0.04],
       "material": "white_trim",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1068,14 +1100,14 @@
       "roomId": "1a_2f_206",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.6, 2.42],
-      "yOffset": 0.66,
-      "size": [0.1, 1.12, 0.04],
+      "pos": [5.604, 2.42],
+      "yOffset": 0.972,
+      "size": [0.1, 0.66, 0.04],
       "material": "white_trim",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.675,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1085,8 +1117,8 @@
       "roomId": "1a_2f_206",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.79, 1.98],
-      "yOffset": 0.89,
+      "pos": [5.86, 1.98],
+      "yOffset": 1.095,
       "size": [0.06, 0.04, 0.88],
       "material": "white_trim",
       "params": {
@@ -1099,8 +1131,8 @@
       "roomId": "1a_2f_206",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.37, 1.98],
-      "yOffset": 1.44,
+      "pos": [5.34, 1.98],
+      "yOffset": 1.47,
       "size": [0.06, 0.04, 0.88],
       "material": "white_trim",
       "params": {
@@ -1284,7 +1316,7 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.96, 3.545],
-      "size": [0.12, 0.66, 1.47],
+      "size": [0.12, 1.06, 1.47],
       "material": "white_plaster",
       "params": {
         "castShadow": false
@@ -1322,14 +1354,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.58, 3.02],
-      "yOffset": 0.5,
-      "size": [0.04, 1.18, 0.42],
+      "pos": [5.62, 3.02],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 0.42],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1339,14 +1371,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.58, 4.005],
-      "yOffset": 0.5,
-      "size": [0.04, 1.18, 0.55],
+      "pos": [5.62, 4.005],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 0.55],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1356,14 +1388,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.58, 4.91],
-      "yOffset": 0.5,
-      "size": [0.04, 1.18, 1.26],
+      "pos": [5.62, 4.91],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 1.26],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1373,14 +1405,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.858, 3.48],
-      "yOffset": 0.605,
-      "size": [0.04, 0.34, 0.5],
+      "pos": [5.904, 3.48],
+      "yOffset": 1.016,
+      "size": [0.04, 0.14, 0.5],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1390,14 +1422,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.236, 3.48],
-      "yOffset": 1.41,
-      "size": [0.04, 0.14, 0.5],
+      "pos": [5.328, 3.48],
+      "yOffset": 1.44,
+      "size": [0.04, 0.12, 0.5],
       "material": "white_plaster",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1407,19 +1439,19 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.56, 3.48],
-      "yOffset": 0.855,
-      "size": [0.02, 0.7, 0.48],
+      "pos": [5.612, 3.48],
+      "yOffset": 1.006,
+      "size": [0.02, 0.58, 0.48],
       "material": "glass_clear",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       },
       "plan": {
         "show": "always",
-        "pos": [5.56, 3.48],
+        "pos": [5.612, 3.48],
         "size": [0.46, 0.5],
         "fill": "#e0f2fe",
         "stroke": "#0284c7"
@@ -1431,14 +1463,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.535, 3.235],
-      "yOffset": 0.835,
-      "size": [0.09, 0.72, 0.036],
+      "pos": [5.612, 3.235],
+      "yOffset": 0.996,
+      "size": [0.09, 0.6, 0.036],
       "material": "oak_wood",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1448,14 +1480,14 @@
       "roomId": "1a_2f_207",
       "kind": "sloped_roof_plane",
       "layer": "fixtures",
-      "pos": [5.535, 3.725],
-      "yOffset": 0.835,
-      "size": [0.09, 0.72, 0.036],
+      "pos": [5.612, 3.725],
+      "yOffset": 0.996,
+      "size": [0.09, 0.6, 0.036],
       "material": "oak_wood",
       "variant": "sloped_eaves",
       "collision": false,
       "params": {
-        "angle": 0.724,
+        "angle": 0.948,
         "castShadow": false
       }
     },
@@ -1465,8 +1497,8 @@
       "roomId": "1a_2f_207",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.755, 3.48],
-      "yOffset": 0.905,
+      "pos": [5.845, 3.48],
+      "yOffset": 1.108,
       "size": [0.08, 0.038, 0.52],
       "material": "oak_wood",
       "params": {
@@ -1479,8 +1511,8 @@
       "roomId": "1a_2f_207",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.31, 3.48],
-      "yOffset": 1.405,
+      "pos": [5.375, 3.48],
+      "yOffset": 1.448,
       "size": [0.08, 0.038, 0.52],
       "material": "oak_wood",
       "params": {
@@ -1493,8 +1525,8 @@
       "roomId": "1a_2f_207",
       "kind": "box",
       "layer": "fixtures",
-      "pos": [5.33, 3.48],
-      "yOffset": 1.39,
+      "pos": [5.39, 3.48],
+      "yOffset": 1.432,
       "size": [0.025, 0.028, 0.44],
       "material": "cream_roller_blind",
       "params": {
@@ -1508,9 +1540,23 @@
       "kind": "box",
       "layer": "fixtures",
       "pos": [5.99, 3.48],
-      "yOffset": 0.78,
-      "size": [0.03, 0.72, 0.72],
+      "yOffset": 1.06,
+      "size": [0.03, 0.5, 0.72],
       "material": "dutch_red_brick",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_207_east_skylight_sky_cap",
+      "floor": "2F",
+      "roomId": "1a_2f_207",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [5.68, 3.48],
+      "yOffset": 1.502,
+      "size": [0.62, 0.014, 0.48],
+      "material": "white_trim",
       "params": {
         "castShadow": false
       }
@@ -1645,6 +1691,522 @@
         "distance": 5.5
       },
       "variant": "flush_dome"
+    },
+    {
+      "id": "1a_209_north_wallpaper_main",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [4.7, 5.664],
+      "size": [2.52, 1.52, 0.008],
+      "material": "botanical_leaf_wallpaper",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_north_wallpaper_header",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [3.04, 5.664],
+      "yOffset": 1.4,
+      "size": [0.8, 0.12, 0.008],
+      "material": "botanical_leaf_wallpaper",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_west_panel",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [2.644, 8.485],
+      "size": [0.008, 1.52, 5.65],
+      "material": "white_vertical_beadboard",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_south_panel_header",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [4.28, 11.304],
+      "yOffset": 1.3,
+      "size": [3.28, 0.22, 0.012],
+      "material": "white_vertical_beadboard",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_south_panel_west_pier",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [2.78, 11.304],
+      "yOffset": 0.24,
+      "size": [0.28, 1.06, 0.012],
+      "material": "white_vertical_beadboard",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_south_panel_mid_pier",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [4.22, 11.304],
+      "yOffset": 0.24,
+      "size": [0.8, 1.06, 0.012],
+      "material": "white_vertical_beadboard",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_south_panel_east_pier",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [5.76, 11.304],
+      "yOffset": 0.24,
+      "size": [0.4, 1.06, 0.012],
+      "material": "white_vertical_beadboard",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_south_sill_boxing",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [4.27, 11.26],
+      "size": [3.26, 0.24, 0.1],
+      "material": "white_trim",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_east_knee_wall",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [5.96, 8.485],
+      "size": [0.12, 1.06, 5.65],
+      "material": "white_vertical_beadboard",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_east_knee_rail",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [5.89, 8.485],
+      "yOffset": 1.05,
+      "size": [0.03, 0.025, 5.65],
+      "material": "white_trim",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_east_knee_hatch_trim",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [5.892, 8.2],
+      "yOffset": 0.04,
+      "size": [0.016, 0.96, 0.64],
+      "material": "white_trim",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_east_slope",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "sloped_roof_plane",
+      "layer": "fixtures",
+      "pos": [5.62, 8.485],
+      "yOffset": 0.87,
+      "size": [0.04, 0.84, 5.65],
+      "material": "white_vertical_beadboard",
+      "variant": "sloped_eaves",
+      "collision": false,
+      "params": {
+        "angle": 0.948,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_beam_north",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [4.01, 7.12],
+      "yOffset": 1.32,
+      "size": [2.74, 0.2, 0.16],
+      "material": "white_plaster",
+      "variant": "beam",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "fill": "none",
+        "stroke": "#64748b",
+        "dash": "5 3"
+      }
+    },
+    {
+      "id": "1a_209_truss_cheek_north",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [5.65, 7.12],
+      "size": [0.74, 1.32, 0.14],
+      "material": "white_plaster",
+      "variant": "truss_cheek",
+      "collision": false,
+      "params": {
+        "topWidth": 0.74,
+        "bottomWidth": 0.18,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_beam_south",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [4.01, 9.36],
+      "yOffset": 1.32,
+      "size": [2.74, 0.2, 0.16],
+      "material": "white_plaster",
+      "variant": "beam",
+      "collision": false,
+      "params": {
+        "castShadow": false
+      },
+      "plan": {
+        "show": "always",
+        "fill": "none",
+        "stroke": "#64748b",
+        "dash": "5 3"
+      }
+    },
+    {
+      "id": "1a_209_truss_cheek_south",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "structural_member",
+      "layer": "fixtures",
+      "pos": [5.65, 9.36],
+      "size": [0.74, 1.32, 0.14],
+      "material": "white_plaster",
+      "variant": "truss_cheek",
+      "collision": false,
+      "params": {
+        "topWidth": 0.74,
+        "bottomWidth": 0.18,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_rail",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.025,
+      "pos": [4.05, 8.2],
+      "size": [1.02, 0.022, 0.036],
+      "material": "dark_metal",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_stem1",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [3.62, 8.2],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_stem2",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [4.05, 8.2],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_stem3",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [4.48, 8.2],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_s1",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.145,
+      "pos": [3.62, 8.2],
+      "size": [0.11, 0.12, 0.11],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.042,
+        "radiusBottom": 0.056,
+        "height": 0.12,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_s2",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.145,
+      "pos": [4.05, 8.2],
+      "size": [0.11, 0.12, 0.11],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.042,
+        "radiusBottom": 0.056,
+        "height": 0.12,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_center_s3",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.145,
+      "pos": [4.48, 8.2],
+      "size": [0.11, 0.12, 0.11],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.042,
+        "radiusBottom": 0.056,
+        "height": 0.12,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_rail",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "box",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.025,
+      "pos": [4.08, 10.42],
+      "size": [0.92, 0.022, 0.036],
+      "material": "dark_metal",
+      "params": {
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_stem1",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [3.7, 10.42],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_stem2",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [4.08, 10.42],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_stem3",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.085,
+      "pos": [4.46, 10.42],
+      "size": [0.018, 0.06, 0.018],
+      "material": "dark_metal",
+      "params": {
+        "radiusTop": 0.008,
+        "radiusBottom": 0.008,
+        "height": 0.06,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_s1",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.14,
+      "pos": [3.7, 10.42],
+      "size": [0.1, 0.11, 0.1],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.05,
+        "height": 0.11,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_s2",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.14,
+      "pos": [4.08, 10.42],
+      "size": [0.1, 0.11, 0.1],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.05,
+        "height": 0.11,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_south_s3",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "cylinder",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "yOffset": -0.14,
+      "pos": [4.46, 10.42],
+      "size": [0.1, 0.11, 0.1],
+      "material": "rattan_lamp_glow",
+      "params": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.05,
+        "height": 0.11,
+        "castShadow": false
+      }
+    },
+    {
+      "id": "1a_209_light_north_spot",
+      "floor": "2F",
+      "roomId": "1a_2f_209",
+      "kind": "light_fixture",
+      "layer": "ceilings",
+      "anchorY": "ceiling",
+      "pos": [3.85, 6.85],
+      "params": {
+        "radius": 0.06,
+        "emitLight": true,
+        "intensity": 0.9,
+        "distance": 4.2
+      },
+      "variant": "flush_dome"
     }
   ],
   "planOverlays": {
@@ -1677,8 +2239,8 @@
     ],
     "dashedLines": [
       {
-        "from": [0.92, 0.18],
-        "to": [0.92, 5.6],
+        "from": [0.88, 0.18],
+        "to": [0.88, 5.6],
         "stroke": "#64748b",
         "strokeWidth": 1.2
       },
@@ -1689,14 +2251,20 @@
         "strokeWidth": 1.2
       },
       {
-        "from": [5.18, 1.22],
-        "to": [5.18, 2.75],
+        "from": [5.28, 1.22],
+        "to": [5.28, 2.75],
         "stroke": "#64748b",
         "strokeWidth": 1.2
       },
       {
-        "from": [5.19, 2.75],
-        "to": [5.19, 5.54],
+        "from": [5.28, 2.75],
+        "to": [5.28, 5.54],
+        "stroke": "#64748b",
+        "strokeWidth": 1.2
+      },
+      {
+        "from": [5.28, 5.6],
+        "to": [5.28, 11.32],
         "stroke": "#64748b",
         "strokeWidth": 1.2
       }

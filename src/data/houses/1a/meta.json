@@ -419,16 +419,49 @@
     {
       "id": "1a_2f_bed_209",
       "floor": "2F",
-      "label": "1a 2.09 Front Bedroom",
+      "label": "1a 2.09 Main Bedroom → South Beams & Twin Windows",
+      "referencePhoto": "current/IMG_1a_2f_slaapkamer_south.JPEG",
       "pos": [
-        4.3,
-        6.69,
-        6.6
+        4.45,
+        6.56,
+        7.55
       ],
       "lookAt": [
-        4.3,
-        6.49,
-        10.8
+        4.26,
+        6.4,
+        11.2
+      ]
+    },
+    {
+      "id": "1a_2f_bed_209_north",
+      "floor": "2F",
+      "label": "1a 2.09 Main Bedroom → North Beam & Botanical Wall",
+      "referencePhoto": "current/IMG_1a_2f_slaapkamer_north.JPEG",
+      "pos": [
+        4.22,
+        6.52,
+        9.05
+      ],
+      "lookAt": [
+        4.22,
+        6.44,
+        5.75
+      ]
+    },
+    {
+      "id": "1a_2f_bed_209_windows",
+      "floor": "2F",
+      "label": "1a 2.09 Main Bedroom → Twin South Windows",
+      "referencePhoto": "current/IMG_1a_2f_slaapkamer_windows_south.JPEG",
+      "pos": [
+        4.22,
+        6.5,
+        9.55
+      ],
+      "lookAt": [
+        4.22,
+        6.44,
+        11.3
       ]
     },
     {

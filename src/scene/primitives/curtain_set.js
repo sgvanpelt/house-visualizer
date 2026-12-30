@@ -154,7 +154,7 @@ export function build3D(fx, ctx = {}) {
   }
 
   if (v === 'gathered_drapes' || v === 'pelmet_drapes') {
-    if (p.hasRod || v === 'gathered_drapes') {
+    if (p.hasRod === true || (v === 'gathered_drapes' && p.hasRod !== false)) {
       const rod = new THREE.Mesh(
         new THREE.CylinderGeometry(0.01, 0.01, cw, 10),
         getMaterial(rodMat)
@@ -181,11 +181,24 @@ export function build3D(fx, ctx = {}) {
       }
     } else {
       const pleats = Math.max(2, Math.min(40, p.pleats ?? Math.round(cw / 0.11)));
+      const slopeDrop = p.slopeTopDrop ?? 0; // positive = top drops lower toward +X (East)
       for (let i = 0; i < pleats; i++) {
-        const px = -cw / 2 + 0.05 + (i / Math.max(1, pleats - 1)) * Math.max(0.02, cw - 0.1);
-        foldMatrices.push(
-          new THREE.Matrix4().makeTranslation(px, dropH / 2, i % 2 === 0 ? 0.012 : -0.01)
-        );
+        const t = pleats === 1 ? 0.5 : i / (pleats - 1);
+        const px = -cw / 2 + 0.04 + t * Math.max(0.02, cw - 0.08);
+        if (slopeDrop !== 0) {
+          const localH = Math.max(0.2, dropH - (slopeDrop > 0 ? t * slopeDrop : (1 - t) * -slopeDrop));
+          const m = new THREE.Matrix4();
+          m.compose(
+            new THREE.Vector3(px, localH / 2, i % 2 === 0 ? 0.012 : -0.01),
+            new THREE.Quaternion(),
+            new THREE.Vector3(1, localH / dropH, 1)
+          );
+          foldMatrices.push(m);
+        } else {
+          foldMatrices.push(
+            new THREE.Matrix4().makeTranslation(px, dropH / 2, i % 2 === 0 ? 0.012 : -0.01)
+          );
+        }
       }
     }
     if (foldMatrices.length > 0) {
