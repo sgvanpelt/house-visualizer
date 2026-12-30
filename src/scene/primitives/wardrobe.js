@@ -176,8 +176,8 @@ function buildLoft1c306ArchitectureGroup(g) {
   g.add(rail);
   addBox(g, 0.055, 0.085, 0.065, lx(0.84), 0.22, lz(5.14), whiteTrim, false);
 
-  addBox(g, 1.68, 0.24, 0.14, lx(1.73), 1.6, lz(5.08), greyBeam, true);
-  addBox(g, 0.13, ceilH, 0.15, lx(2.55), ceilH / 2, lz(5.08), greyBeam, true);
+  addBox(g, 2.38, 0.24, 0.14, lx(2.08), 1.6, lz(5.08), greyBeam, true);
+  addBox(g, 0.13, ceilH, 0.15, lx(3.25), ceilH / 2, lz(5.08), greyBeam, true);
   addBox(g, 0.075, ceilH, 0.09, lx(0.92), ceilH / 2, lz(5.08), greyBeam, true);
   const rafter = addBox(
     g,

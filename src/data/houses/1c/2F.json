@@ -10,11 +10,11 @@
           2.2
         ],
         [
-          2.55,
+          3.25,
           2.2
         ],
         [
-          2.55,
+          3.25,
           5.2
         ],
         [
@@ -66,13 +66,13 @@
       "id": "1c_2f_307",
       "name": "3.07 verblijfsruimte",
       "bounds": {
-        "x1": 2.55,
+        "x1": 3.25,
         "z1": 2.2,
         "x2": 6.02,
         "z2": 5.2
       },
       "labelPos": [
-        4.28,
+        4.64,
         3.7
       ],
       "floorMaterial": "warm_oak_laminate_ew",
@@ -95,7 +95,7 @@
       "name": "1c 2F North Wall (3.06 NW Alcove)",
       "x1": 0.09,
       "z1": 2.2,
-      "x2": 2.55,
+      "x2": 3.25,
       "z2": 2.2,
       "thickness": 0.18,
       "exterior": true,
@@ -108,7 +108,7 @@
       "id": "1c_w_2f_north_307",
       "floor": "2F",
       "name": "1c 2F North Wall (3.07 Room)",
-      "x1": 2.55,
+      "x1": 3.25,
       "z1": 2.2,
       "x2": 6.11,
       "z2": 2.2,
@@ -210,9 +210,9 @@
       "id": "1c_w_2f_307_w",
       "floor": "2F",
       "name": "3.07 West Wall (NW Alcove Divider)",
-      "x1": 2.55,
+      "x1": 3.25,
       "z1": 2.2,
-      "x2": 2.55,
+      "x2": 3.25,
       "z2": 5.2,
       "thickness": 0.12,
       "sideA": "white_panel_bunny_border",
@@ -225,7 +225,7 @@
       "id": "1c_w_2f_307_s",
       "floor": "2F",
       "name": "3.07 South Wall (Sky-Blue Trimmed Door)",
-      "x1": 2.55,
+      "x1": 3.25,
       "z1": 5.2,
       "x2": 6.02,
       "z2": 5.2,
@@ -448,7 +448,7 @@
           5.08
         ],
         "to": [
-          2.55,
+          3.25,
           5.08
         ],
         "stroke": "#475569",

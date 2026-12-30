@@ -158,7 +158,7 @@ function buildLoft1c306CeilingDetailsGroup(g) {
   const lampGlow = getMaterial('led_warm');
 
   addBox(g, 5.12, 0.08, 2.44, lx(3.46), 0.04, lz(6.3), slats, false);
-  addBox(g, 1.68, 0.08, 2.84, lx(1.72), 0.04, lz(3.66), alcoveTiles, false);
+  addBox(g, 2.38, 0.08, 2.84, lx(2.07), 0.04, lz(3.66), alcoveTiles, false);
   addBox(g, 0.032, 0.022, 2.38, lx(3.88), -0.011, lz(6.3), whiteTrim, false);
 
   const mainRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.028, 24), darkMetal);
@@ -180,7 +180,7 @@ function buildLoft1c306CeilingDetailsGroup(g) {
     lampGlow
   );
   alcDome.scale.set(1, 0.55, 1);
-  alcDome.position.set(lx(1.7), -0.01, lz(2.86));
+  alcDome.position.set(lx(2.07), -0.01, lz(2.86));
   g.add(alcDome);
 }
 
