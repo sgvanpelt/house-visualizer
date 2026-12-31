@@ -379,25 +379,26 @@
       "kind": "straight",
       "fromFloor": "1F",
       "toFloor": "2F",
-      "fromElevation": 4.07,
-      "toElevation": 5.69,
+      "fromElevation": 4.068,
+      "toElevation": 5.688,
       "direction": "x",
-      "steps": 9,
-      "stepWidth": 0.84,
+      "steps": 8,
+      "stepWidth": 0.876,
+      "treadDepth": 0.148,
       "start": {
-        "x": 5.65,
-        "z": 0.72
+        "x": 5.045,
+        "z": 0.7
       },
       "end": {
-        "x": 3.65,
-        "z": 0.72
+        "x": 3.995,
+        "z": 0.7
       },
       "material": "charcoal_ribbed_carpet",
       "plan": {
         "bounds": {
-          "x1": 3.65,
-          "z1": 0.3,
-          "x2": 5.65,
+          "x1": 3.92,
+          "z1": 0.26,
+          "x2": 5.12,
           "z2": 1.14
         },
         "up": {
@@ -419,16 +420,16 @@
         "down": {
           "floor": "2F",
           "arrowFrom": [
-            3.8,
-            0.72
+            4.02,
+            0.7
           ],
           "arrowTo": [
-            5.55,
-            0.72
+            5.02,
+            0.7
           ],
           "labelPos": [
-            4.7,
-            0.72
+            4.52,
+            0.7
           ],
           "label": "1F↓"
         }
@@ -513,6 +514,27 @@
         3.12
       ],
       "variant": "hallway_1a_stairs_up"
+    },
+    {
+      "id": "1a_202_upper_door_landing",
+      "floor": "1F",
+      "roomId": "1a_1f_202",
+      "kind": "box",
+      "layer": "fixtures",
+      "pos": [
+        5.57,
+        0.69
+      ],
+      "yOffset": 1.246,
+      "size": [
+        0.9,
+        0.08,
+        1.02
+      ],
+      "material": "warm_oak_laminate",
+      "params": {
+        "castShadow": false
+      }
     },
     {
       "id": "1a_202_stairwell_down",
