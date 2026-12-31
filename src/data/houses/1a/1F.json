@@ -3,7 +3,7 @@
   "rooms": [
     {
       "id": "1a_1f_202",
-      "name": "2.02 verkeers.r.",
+      "name": "2.02 Hallway",
       "polygon": [
         [
           3.55,
@@ -48,7 +48,7 @@
     },
     {
       "id": "1a_1f_203",
-      "name": "2.03 tech. ruimte",
+      "name": "2.03 Tech Room",
       "bounds": {
         "x1": 3.55,
         "z1": 4,
@@ -71,7 +71,7 @@
     },
     {
       "id": "1a_1f_204",
-      "name": "2.04 verblijfsruimte",
+      "name": "2.04 Living Room",
       "polygon": [
         [
           0.18,
@@ -116,7 +116,7 @@
     },
     {
       "id": "1a_1f_205",
-      "name": "2.05 keuken / verblijfsr.",
+      "name": "2.05 Kitchen",
       "bounds": {
         "x1": 4.08,
         "z1": 6.4,
